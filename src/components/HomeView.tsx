@@ -1,0 +1,419 @@
+import { useState } from 'react';
+import { ArrowRight, BookOpen, CheckCircle2, Clock, MapPin, ShieldCheck, Truck } from 'lucide-react';
+import type { Category, DeliveryZone, PublicProduct } from '../shared/types';
+import type { AppRoute } from './Header';
+import { ProductCard } from './ProductCard';
+
+const HERO_IMG = '/src/assets/images/hero_grocery_banner_1797751074989.jpg';
+const IMG_PRODUCE = '/src/assets/images/cat_fresh_produce_1797751074930.jpg';
+const IMG_DAIRY = '/src/assets/images/cat_dairy_bakery_1797751075199.jpg';
+const IMG_PANTRY = '/src/assets/images/cat_pantry_grains_1797751075599.jpg';
+const IMG_MEAT = '/src/assets/images/cat_meat_beverages_1797751077143.jpg';
+const IMG_HOME = '/src/assets/images/cat_household_care_1797751076525.jpg';
+const IMG_FURNITURE = '/src/assets/images/cat_furniture_home_1797756664486.jpg';
+const IMG_ELECTRONICS = '/src/assets/images/cat_electronics_appliances_1797756665266.jpg';
+
+interface HomeViewProps {
+  products: PublicProduct[];
+  categories: Category[];
+  zones: DeliveryZone[];
+  selectedZoneId: string;
+  wishlistIds: string[];
+  onSelectZone: (zoneId: string) => void;
+  onAdd: (product: PublicProduct) => void;
+  onToggleWishlist: (productId: string) => void;
+  onOpenDetail: (product: PublicProduct) => void;
+  onNavigate: (
+    route: AppRoute,
+    opts?: { category?: string; policyTab?: string; dashboardRole?: 'customer' | 'sales' | 'admin' }
+  ) => void;
+}
+
+const FEATURED_AISLES = [
+  { label: 'Fruits and vegetables', catId: 'cat-produce', countText: 'Harvested daily', img: IMG_PRODUCE },
+  { label: 'Dairy and eggs', catId: 'cat-dairy-eggs', countText: 'Chilled & farm fresh', img: IMG_DAIRY },
+  { label: 'Cereals and dry foods', catId: 'cat-cereals-dry', countText: 'Kenyan pantry staples', img: IMG_PANTRY },
+  { label: 'Meat, poultry and fish', catId: 'cat-meat-fish', countText: 'Butcher & chilled cuts', img: IMG_MEAT },
+  { label: 'Cleaning and household', catId: 'cat-clean', countText: 'Home essentials', img: IMG_HOME },
+];
+
+export function HomeView({
+  products,
+  categories,
+  zones,
+  selectedZoneId,
+  wishlistIds,
+  onSelectZone,
+  onAdd,
+  onToggleWishlist,
+  onOpenDetail,
+  onNavigate,
+}: HomeViewProps) {
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const featured = products.filter((p) => p.featured).slice(0, 6);
+  const activeZones = zones.filter((z) => z.active);
+  const currentZone = activeZones.find((z) => z.id === selectedZoneId) ?? activeZones[0];
+  const activeCountyCount = new Set(activeZones.map((z) => z.county)).size;
+
+  return (
+    <div>
+      {/* Editorial Hero Split */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10">
+        <div className="grid lg:grid-cols-12 gap-8 items-stretch">
+          <div className="lg:col-span-5 flex flex-col justify-center py-4 lg:py-8">
+            <p className="text-sm font-medium text-[#1F6E4A]">
+              Nairobi same-day groceries · Furniture &amp; Electronics across {activeCountyCount} Kenyan counties
+            </p>
+            <h1 className="mt-3 font-display text-[clamp(2.25rem,3.6vw,3.4rem)] font-bold leading-[1.08] tracking-tight text-[#14452F]">
+              Shop smart. Delivered to your doorstep.
+            </h1>
+            <p className="mt-4 text-[16px] leading-relaxed text-[#55635B] max-w-[46ch]">
+              Fresh farm produce and pantry staples delivered same-day in Nairobi, plus Furniture &amp; Electronics shipped insured to Mombasa, Kisumu, Nakuru, Eldoret, Kiambu, Machakos, and more.
+            </p>
+
+            {/* Zone Selector */}
+            <div className="mt-6 max-w-md">
+              <label htmlFor="hero-zone-select" className="block text-xs font-medium text-[#55635B] mb-1.5">
+                Delivery location ({activeZones.length} zones · {activeCountyCount} counties)
+              </label>
+              <div className="relative flex items-center">
+                <MapPin className="w-4 h-4 text-[#14452F] absolute left-3 pointer-events-none" />
+                <select
+                  id="hero-zone-select"
+                  value={currentZone?.id ?? ''}
+                  onChange={(e) => onSelectZone(e.target.value)}
+                  className="w-full h-11 pl-9 pr-8 rounded-lg border border-[#E0E7E2] bg-white text-sm text-[#17201B] focus:border-[#14452F]"
+                >
+                  {activeZones.map((z) => (
+                    <option key={z.id} value={z.id}>
+                      {z.county === 'Nairobi' ? z.name : `${z.county} — ${z.name}`} ({z.etaWindow})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {currentZone && (
+                <p className="mt-1.5 text-xs text-[#55635B] tabular-nums">
+                  Delivery KSh {currentZone.fee} · Free over KSh {currentZone.freeDeliveryThreshold.toLocaleString('en-KE')}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => onNavigate('shop')}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#14452F] text-white text-sm font-semibold hover:bg-[#1A563B] transition-colors cursor-pointer"
+              >
+                <span>Shop groceries</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('digests')}
+                className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-[#14452F] hover:underline underline-offset-4 cursor-pointer"
+              >
+                <BookOpen className="w-4 h-4" />
+                <span>Open Gmail digests</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 rounded-2xl overflow-hidden bg-[#E6F0EA] min-h-[280px] lg:min-h-[440px]">
+            {!heroImgFailed ? (
+              <img
+                src={HERO_IMG}
+                alt="Fresh grocery basket with avocados, vine tomatoes, kale, milk, and sourdough bread on a kitchen counter"
+                referrerPolicy="no-referrer"
+                onError={() => setHeroImgFailed(true)}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center p-10 text-[#14452F] font-display text-2xl font-semibold">
+                Online Doorstep Supermarket
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Full-width 4-column service strip below hero */}
+        <div className="mt-10 pt-8 border-t border-[#E0E7E2] grid grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="flex items-start gap-3">
+            <Truck className="w-5 h-5 text-[#14452F] shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-[#17201B]">Same-day dispatch</p>
+              <p className="text-xs text-[#55635B] mt-0.5">45–90 minute delivery windows</p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="w-5 h-5 text-[#14452F] shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-[#17201B]">{products.length} essentials stocked</p>
+              <p className="text-xs text-[#55635B] mt-0.5">{categories.length} supermarket aisles ready</p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-[#14452F] shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-[#17201B]">Flexible Kenyan payments</p>
+              <p className="text-xs text-[#55635B] mt-0.5">M-Pesa, Cash on Delivery & Bank</p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3">
+            <Clock className="w-5 h-5 text-[#14452F] shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-[#17201B]">Use code KARIBU10</p>
+              <p className="text-xs text-[#55635B] mt-0.5">10% off orders above KSh 1,000</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Curated Aisles */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="flex items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17201B]">
+              Shop by aisle
+            </h2>
+            <p className="text-sm text-[#55635B] mt-1">
+              Explore fresh produce, pantry staples, dairy, and household essentials.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('categories')}
+            className="text-sm font-medium text-[#14452F] hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            All {categories.length} categories
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+          {FEATURED_AISLES.map((aisle) => (
+            <button
+              key={aisle.catId}
+              type="button"
+              onClick={() => onNavigate('shop', { category: aisle.catId })}
+              className="group text-left bg-white border border-[#E0E7E2] rounded-xl overflow-hidden hover:border-[#14452F]/40 transition-colors cursor-pointer"
+            >
+              <div className="aspect-[4/3] bg-[#F2F7F4] overflow-hidden">
+                <img
+                  src={aisle.img}
+                  alt={aisle.label}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                />
+              </div>
+              <div className="p-3.5">
+                <p className="font-display text-sm font-semibold text-[#17201B] group-hover:text-[#14452F]">
+                  {aisle.label}
+                </p>
+                <p className="text-xs text-[#55635B] mt-0.5">{aisle.countText}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Nationwide Expansion Banner: Furniture & Electronics */}
+        <div className="mt-10 grid md:grid-cols-2 gap-5">
+          {[
+            {
+              catId: 'cat-furniture',
+              title: 'Furniture',
+              subtitle: 'Sofas, dining sets, office chairs & beds — insured freight to 10 Kenyan counties.',
+              cta: 'Shop Furniture',
+              img: IMG_FURNITURE,
+              accent: 'bg-[#14452F]',
+            },
+            {
+              catId: 'cat-electronics',
+              title: 'Electronics',
+              subtitle: 'Smart TVs, refrigerators, microwaves, laptops & audio — shipped nationwide.',
+              cta: 'Shop Electronics',
+              img: IMG_ELECTRONICS,
+              accent: 'bg-[#1E3A8A]',
+            },
+          ].map((dept) => (
+            <button
+              key={dept.catId}
+              type="button"
+              onClick={() => onNavigate('shop', { category: dept.catId })}
+              className="group relative text-left rounded-2xl overflow-hidden border border-[#E0E7E2] bg-[#0F172A] min-h-[210px] cursor-pointer"
+            >
+              <img
+                src={dept.img}
+                alt={dept.title}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04]"
+              />
+              <div className="relative h-full bg-gradient-to-r from-[#0B1215]/85 via-[#0B1215]/55 to-transparent p-6 flex flex-col justify-end min-h-[210px]">
+                <span className={`inline-flex w-fit px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-white ${dept.accent}`}>
+                  Nationwide Delivery
+                </span>
+                <h3 className="mt-2 font-display text-2xl font-bold text-white">{dept.title}</h3>
+                <p className="mt-1 text-xs sm:text-sm text-white/85 max-w-[38ch]">{dept.subtitle}</p>
+                <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-white group-hover:underline underline-offset-4">
+                  <span>{dept.cta}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Featured Products */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-[#E0E7E2]">
+        <div className="flex items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17201B]">
+              Featured picks this week
+            </h2>
+            <p className="text-sm text-[#55635B] mt-1">
+              Seasonal favourites priced transparently in Kenyan shillings.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('shop')}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#14452F] hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span>Browse all {products.length}</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {featured.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              isWishlisted={wishlistIds.includes(product.id)}
+              onAdd={onAdd}
+              onToggleWishlist={onToggleWishlist}
+              onOpenDetail={onOpenDetail}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Unified Store + Gmail Digest & Operations Section */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-[#E0E7E2]">
+        <div className="grid md:grid-cols-2 gap-8 items-stretch">
+          <div className="bg-white border border-[#E0E7E2] rounded-2xl p-8 flex flex-col justify-between">
+            <div>
+              <p className="text-xs font-medium text-[#1F6E4A]">Calm Reading Queue</p>
+              <h2 className="mt-2 font-display text-2xl font-bold text-[#17201B]">
+                Your Gmail newsletter digests, neatly organized.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#55635B]">
+                Connect Gmail with your permission to gather subscribed newsletters, weekly food briefings, and order confirmations into a serene magazine-style reading experience.
+              </p>
+            </div>
+            <div className="mt-6">
+              <button
+                type="button"
+                onClick={() => onNavigate('digests')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-[#14452F] text-[#14452F] text-sm font-semibold hover:bg-[#14452F] hover:text-white transition-colors cursor-pointer"
+              >
+                <span>Open digest reader</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-[#14452F] text-white rounded-2xl p-8 flex flex-col justify-between">
+            <div>
+              <p className="text-xs font-medium text-[#A9D6BC]">Role-Based Dashboards</p>
+              <h2 className="mt-2 font-display text-2xl font-bold">
+                Dedicated workspaces for customers, sales staff, and admins.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-white/80">
+                Track deliveries and reorder in the Customer Dashboard, run counter POS and order prep in the Sales Person Dashboard, or manage inventory, riders, and P&amp;L in the Admin Dashboard.
+              </p>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => onNavigate('dashboards', { dashboardRole: 'customer' })}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white text-[#14452F] text-sm font-semibold hover:bg-[#F2F7F4] transition-colors cursor-pointer"
+              >
+                <span>Customer</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('dashboards', { dashboardRole: 'sales' })}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white/15 text-white text-sm font-semibold hover:bg-white/25 transition-colors cursor-pointer border border-white/25"
+              >
+                <span>Sales Person</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('dashboards', { dashboardRole: 'admin' })}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white/15 text-white text-sm font-semibold hover:bg-white/25 transition-colors cursor-pointer border border-white/25"
+              >
+                <span>Admin</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Clean Footer */}
+      <footer className="border-t border-[#E0E7E2] bg-white">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/src/assets/images/doorstep_trolley_logo_1797752779499.jpg"
+                alt="Online Doorstep Supermarket trolley logo"
+                className="w-9 h-9 rounded-lg object-contain bg-white border border-[#E0E7E2] p-0.5 shrink-0"
+              />
+              <p className="font-display text-lg font-bold text-[#14452F]">Online Doorstep</p>
+            </div>
+            <p className="mt-2 text-sm text-[#55635B] leading-relaxed">
+              Shop Smart. Order Easy. Delivered to Your Doorstep across Nairobi.
+            </p>
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-[#17201B]">Shopping</p>
+            <ul className="mt-3 space-y-2 text-sm text-[#55635B]">
+              <li><button type="button" onClick={() => onNavigate('shop')} className="hover:text-[#14452F] cursor-pointer">All Products</button></li>
+              <li><button type="button" onClick={() => onNavigate('categories')} className="hover:text-[#14452F] cursor-pointer">Categories</button></li>
+              <li><button type="button" onClick={() => onNavigate('orders')} className="hover:text-[#14452F] cursor-pointer">Track an Order</button></li>
+              <li><button type="button" onClick={() => onNavigate('dashboards', { dashboardRole: 'customer' })} className="hover:text-[#14452F] cursor-pointer">Customer Dashboard</button></li>
+              <li><button type="button" onClick={() => onNavigate('dashboards', { dashboardRole: 'sales' })} className="hover:text-[#14452F] cursor-pointer">Sales Person Dashboard</button></li>
+              <li><button type="button" onClick={() => onNavigate('dashboards', { dashboardRole: 'admin' })} className="hover:text-[#14452F] cursor-pointer">Admin Dashboard</button></li>
+            </ul>
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-[#17201B]">Customer Care</p>
+            <ul className="mt-3 space-y-2 text-sm text-[#55635B]">
+              <li><button type="button" onClick={() => onNavigate('support')} className="hover:text-[#14452F] cursor-pointer">Support Centre & FAQs</button></li>
+              <li><button type="button" onClick={() => onNavigate('policy', { policyTab: 'delivery' })} className="hover:text-[#14452F] cursor-pointer">Delivery & Returns</button></li>
+              <li><button type="button" onClick={() => onNavigate('policy', { policyTab: 'privacy' })} className="hover:text-[#14452F] cursor-pointer">Privacy Policy</button></li>
+              <li><button type="button" onClick={() => onNavigate('policy', { policyTab: 'terms' })} className="hover:text-[#14452F] cursor-pointer">Terms & Conditions</button></li>
+            </ul>
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-[#17201B]">Nairobi Hubs</p>
+            <p className="mt-3 text-sm text-[#55635B] leading-relaxed">
+              Kilimani Flagship, Argwings Kodhek Rd<br />
+              Westlands Hub, Woodvale Grove<br />
+              Karen &amp; Lang’ata Hub, Karen Centre
+            </p>
+            <p className="mt-2 text-xs text-[#55635B]">
+              Sample catalogue data is labelled for preview. Payment integrations run in sandbox mode.
+            </p>
+          </div>
+        </div>
+        <div className="border-t border-[#E0E7E2] py-5 px-4 sm:px-6 lg:px-8 text-center text-xs text-[#55635B]">
+          © {new Date().getFullYear()} Online Doorstep Supermarket. All rights reserved.
+        </div>
+      </footer>
+    </div>
+  );
+}

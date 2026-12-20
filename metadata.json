@@ -1,0 +1,6 @@
+{
+  "name": "Online Doorstep Supermarket",
+  "description": "Online Doorstep Supermarket — Shop Smart. Order Easy. Delivered to Your Doorstep. Full Kenyan online grocery store, POS, inventory, delivery management, analytics, and Gmail newsletter digest reader.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

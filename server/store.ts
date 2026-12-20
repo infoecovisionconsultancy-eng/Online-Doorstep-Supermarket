@@ -1,0 +1,458 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import type { AdminProduct, PublicProduct, StaffRole } from '../src/shared/types';
+import {
+  buildNationwideSampleOrders,
+  buildSeedProducts,
+  buildSeedState,
+  CATEGORY_SUPPLIER_MAP,
+  DEFAULT_BANK_ACCOUNTS,
+  defaultSecurityState,
+  EXTENDED_SUPPLIERS,
+  INITIAL_CATEGORIES,
+  LEGACY_CATEGORY_MAP,
+  type DatabaseState,
+} from './seedData';
+import { buildExtendedSeedLocations, buildSeedLocations, KENYA_EXTENDED_ZONES, NAIROBI_15_ZONES } from './nairobiDirectory';
+
+const DATA_DIR = path.resolve(process.cwd(), '.data');
+const DATA_FILE = path.join(DATA_DIR, 'doorstep_store.json');
+
+// Session signing secret from env or ephemeral CSPRNG per runtime
+const SESSION_SECRET = process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
+
+const SCRYPT_KEYLEN = 64;
+const SCRYPT_OPTIONS: crypto.ScryptOptions = { N: 16384, r: 8, p: 1 };
+
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, SCRYPT_KEYLEN, SCRYPT_OPTIONS).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+export function verifyPassword(password: string, storedHash: string | null | undefined): boolean {
+  if (!storedHash || typeof password !== 'string') return false;
+  const [salt, hex] = storedHash.split(':');
+  if (!salt || !hex) return false;
+  try {
+    const derived = crypto.scryptSync(password, salt, SCRYPT_KEYLEN, SCRYPT_OPTIONS);
+    const expected = Buffer.from(hex, 'hex');
+    if (derived.length !== expected.length) return false;
+    return crypto.timingSafeEqual(derived, expected);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Timing-safe verification against a configured environment secret/password.
+ * Hashes both sides with SHA-256 so comparison length never leaks.
+ */
+export function verifyEnvSecret(candidate: string, configuredSecret: string): boolean {
+  if (!candidate || !configuredSecret) return false;
+  const a = crypto.createHash('sha256').update(candidate, 'utf8').digest();
+  const b = crypto.createHash('sha256').update(configuredSecret, 'utf8').digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+/** Optional AES-256-GCM encryption for sensitive fields when DATA_ENCRYPTION_KEY is set. */
+export function getDataEncryptionKey(): Buffer | null {
+  const raw = process.env.DATA_ENCRYPTION_KEY?.trim();
+  if (!raw || raw.length < 16) return null;
+  return crypto.createHash('sha256').update(raw, 'utf8').digest();
+}
+
+export function encryptSensitiveField(plaintext: string): string {
+  const key = getDataEncryptionKey();
+  if (!key) return plaintext;
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const encrypted = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `enc:v1:${iv.toString('base64')}:${tag.toString('base64')}:${encrypted.toString('base64')}`;
+}
+
+export function decryptSensitiveField(value: string): string {
+  if (!value.startsWith('enc:v1:')) return value;
+  const key = getDataEncryptionKey();
+  if (!key) return '';
+  const parts = value.split(':');
+  if (parts.length !== 5) return '';
+  try {
+    const iv = Buffer.from(parts[2], 'base64');
+    const tag = Buffer.from(parts[3], 'base64');
+    const data = Buffer.from(parts[4], 'base64');
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+    decipher.setAuthTag(tag);
+    return Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8');
+  } catch {
+    return '';
+  }
+}
+
+export function getEnvAdminPassword(): string {
+  return process.env.ADMIN_DASHBOARD_PASSWORD?.trim() || '';
+}
+
+export interface SessionPayload {
+  userId: string;
+  email: string;
+  fullName: string;
+  kind: 'customer' | 'staff';
+  role: 'customer' | StaffRole;
+  tv: number;
+  iat: number;
+  exp: number;
+}
+
+export function signSessionToken(
+  payload: Omit<SessionPayload, 'exp' | 'iat' | 'tv'>,
+  opts?: { ttlMs?: number; tokenVersion?: number }
+): string {
+  const now = Date.now();
+  const defaultTtl = payload.kind === 'staff' ? 1000 * 60 * 60 : 1000 * 60 * 60 * 24 * 7;
+  const body: SessionPayload = {
+    ...payload,
+    tv: opts?.tokenVersion ?? 1,
+    iat: now,
+    exp: now + (opts?.ttlMs ?? defaultTtl),
+  };
+  const encoded = Buffer.from(JSON.stringify(body), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(encoded).digest('base64url');
+  return `${encoded}.${sig}`;
+}
+
+export function verifySessionToken(token: string | undefined | null): SessionPayload | null {
+  if (!token) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [encoded, sig] = parts;
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update(encoded).digest('base64url');
+  if (sig.length !== expected.length) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as SessionPayload;
+    if (!parsed || typeof parsed.exp !== 'number' || parsed.exp < Date.now()) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function toPublicProduct(p: AdminProduct): PublicProduct {
+  const { buyingPrice: _bp, supplierId: _sid, supplierName: _sn, ...rest } = p;
+  void _bp;
+  void _sid;
+  void _sn;
+  return rest;
+}
+
+let cachedState: DatabaseState | null = null;
+
+function ensureSecurityState(state: Partial<DatabaseState>): boolean {
+  if (!state.security || typeof state.security !== 'object') {
+    state.security = defaultSecurityState();
+    return true;
+  }
+  const defaults = defaultSecurityState();
+  let changed = false;
+  if (typeof state.security.tokenVersion !== 'number' || state.security.tokenVersion < 1) {
+    state.security.tokenVersion = defaults.tokenVersion;
+    changed = true;
+  }
+  if (typeof state.security.sessionTimeoutMinutes !== 'number' || state.security.sessionTimeoutMinutes < 15) {
+    state.security.sessionTimeoutMinutes = defaults.sessionTimeoutMinutes;
+    changed = true;
+  }
+  if (typeof state.security.failedLoginAttempts !== 'number') {
+    state.security.failedLoginAttempts = 0;
+    changed = true;
+  }
+  if (state.security.adminPasswordHash === undefined) {
+    state.security.adminPasswordHash = null;
+    changed = true;
+  }
+  return changed;
+}
+
+export function getStore(): DatabaseState {
+  if (cachedState) return cachedState;
+  try {
+    if (fs.existsSync(DATA_FILE)) {
+      const raw = fs.readFileSync(DATA_FILE, 'utf8');
+      const parsed = JSON.parse(raw) as DatabaseState;
+      if (parsed && parsed.version === 1 && Array.isArray(parsed.products)) {
+        if (!Array.isArray(parsed.bankAccounts)) {
+          parsed.bankAccounts = DEFAULT_BANK_ACCOUNTS.map((b) => ({ ...b }));
+        }
+        const hasNonNairobiBranch =
+          !Array.isArray(parsed.branches) ||
+          parsed.branches.some((b) => b.county !== 'Nairobi' || !b.id.startsWith('br-nbo-'));
+        if (hasNonNairobiBranch) {
+          const fresh = buildSeedState(hashPassword);
+          const customBankAccounts = parsed.bankAccounts.filter((b) => !b.isDemoData);
+          const customProducts = parsed.products
+            .filter((p) => !p.isDemoData)
+            .map((p) => ({
+              ...p,
+              branchStock: {
+                'br-nbo-kil': p.branchStock['br-nbo-kil'] ?? p.branchStock['br-nbo'] ?? p.availableQuantity,
+                'br-nbo-wst': p.branchStock['br-nbo-wst'] ?? p.branchStock['br-ksi'] ?? 0,
+                'br-nbo-krn': p.branchStock['br-nbo-krn'] ?? p.branchStock['br-hmb'] ?? 0,
+              },
+            }));
+          fresh.bankAccounts = [...customBankAccounts, ...fresh.bankAccounts];
+          if (customProducts.length > 0) {
+            fresh.products = [...customProducts, ...fresh.products];
+          }
+          if (parsed.security) fresh.security = parsed.security;
+          ensureSecurityState(fresh);
+          cachedState = fresh;
+          persistStore();
+          return cachedState;
+        }
+        let migrated = false;
+        if (!Array.isArray(parsed.locations) || parsed.locations.length === 0) {
+          parsed.locations = buildSeedLocations();
+          migrated = true;
+        }
+        const allSeedZones = [...NAIROBI_15_ZONES, ...KENYA_EXTENDED_ZONES];
+        if (!Array.isArray(parsed.zones)) {
+          parsed.zones = allSeedZones.map((z) => ({ ...z }));
+          migrated = true;
+        } else {
+          const existingZoneIds = new Set(parsed.zones.map((z) => z.id));
+          for (const seedZone of allSeedZones) {
+            if (!existingZoneIds.has(seedZone.id)) {
+              parsed.zones.push({ ...seedZone, neighbourhoods: seedZone.neighbourhoods ? [...seedZone.neighbourhoods] : undefined });
+              migrated = true;
+            } else {
+              const target = parsed.zones.find((z) => z.id === seedZone.id)!;
+              if (!Array.isArray(target.neighbourhoods) || target.neighbourhoods.length === 0) {
+                target.neighbourhoods = seedZone.neighbourhoods ? [...seedZone.neighbourhoods] : [];
+                target.baseDistanceKm = target.baseDistanceKm ?? seedZone.baseDistanceKm;
+                target.perKmFee = target.perKmFee ?? seedZone.perKmFee;
+                target.name = seedZone.name;
+                target.estate = seedZone.estate;
+                migrated = true;
+              }
+            }
+          }
+        }
+        // Append unverified regional county landmarks if missing
+        const existingLocIds = new Set(parsed.locations.map((l) => l.id));
+        for (const extLoc of buildExtendedSeedLocations()) {
+          if (!existingLocIds.has(extLoc.id)) {
+            parsed.locations.push(extLoc);
+            migrated = true;
+          }
+        }
+        if (ensureSecurityState(parsed)) {
+          migrated = true;
+        }
+        // Neutralize legacy weak demo staff passwords if still present on disk
+        if (Array.isArray(parsed.staff)) {
+          for (const member of parsed.staff) {
+            if (
+              member.passwordHash &&
+              (verifyPassword('Admin123!', member.passwordHash) ||
+                verifyPassword('Staff123!', member.passwordHash) ||
+                verifyPassword('Rider123!', member.passwordHash))
+            ) {
+              member.passwordHash = '';
+              migrated = true;
+            }
+          }
+        }
+        // Non-destructive migration to the 14 product categories (12 supermarket + Furniture & Electronics)
+        const existingCatIds = new Set(Array.isArray(parsed.categories) ? parsed.categories.map((c) => c.id) : []);
+        const expectedCatIds = new Set(INITIAL_CATEGORIES.map((c) => c.id));
+        const hasAllExpectedCats =
+          Array.isArray(parsed.categories) &&
+          INITIAL_CATEGORIES.every((c) => existingCatIds.has(c.id)) &&
+          parsed.categories.every((c) => expectedCatIds.has(c.id));
+        if (!hasAllExpectedCats) {
+          parsed.categories = INITIAL_CATEGORIES.map((c) => ({ ...c }));
+          const newCatLookup = new Map(INITIAL_CATEGORIES.map((c) => [c.id, c]));
+          for (const p of parsed.products) {
+            const mappedId = LEGACY_CATEGORY_MAP[p.categoryId] || (newCatLookup.has(p.categoryId) ? p.categoryId : 'cat-cereals-dry');
+            const cat = newCatLookup.get(mappedId)!;
+            p.categoryId = cat.id;
+            p.categoryName = cat.name;
+            p.categorySlug = cat.slug;
+          }
+          migrated = true;
+        }
+        // Ensure Furniture & Electronics suppliers exist
+        if (Array.isArray(parsed.suppliers)) {
+          const existingSupIds = new Set(parsed.suppliers.map((s) => s.id));
+          for (const sup of EXTENDED_SUPPLIERS) {
+            if (!existingSupIds.has(sup.id)) {
+              parsed.suppliers.push({ ...sup });
+              migrated = true;
+            }
+          }
+        }
+        // Append any missing Home, Furniture, or Electronics seed products (preserving existing custom items)
+        const seedProducts = buildSeedProducts();
+        const existingNames = new Set(parsed.products.map((p) => p.name.toLowerCase()));
+        for (const sp of seedProducts) {
+          if (
+            (sp.categoryId === 'cat-home' || sp.categoryId === 'cat-furniture' || sp.categoryId === 'cat-electronics') &&
+            !existingNames.has(sp.name.toLowerCase())
+          ) {
+            parsed.products.push(sp);
+            existingNames.add(sp.name.toLowerCase());
+            migrated = true;
+          }
+        }
+        // Append sample nationwide Furniture & Electronics orders if missing
+        if (Array.isArray(parsed.orders) && Array.isArray(parsed.payments)) {
+          const existingOrderIds = new Set(parsed.orders.map((o) => o.id));
+          const existingPayOrderIds = new Set(parsed.payments.map((p) => p.orderId));
+          for (const ord of buildNationwideSampleOrders(parsed.products)) {
+            if (!existingOrderIds.has(ord.id)) {
+              parsed.orders.push(ord);
+              migrated = true;
+            }
+            if (!existingPayOrderIds.has(ord.id)) {
+              parsed.payments.push({
+                id: `pay-${ord.id.replace('ord-', '')}`,
+                orderId: ord.id,
+                orderNumber: ord.orderNumber,
+                customerName: ord.customerName,
+                method: ord.paymentMethod,
+                amount: ord.totalAmount,
+                status: ord.paymentStatus,
+                reference: ord.paymentReference ?? `REF-${ord.orderNumber}`,
+                phoneNumber: ord.customerPhone,
+                channelNote:
+                  ord.paymentMethod === 'bank_transfer'
+                    ? 'Nationwide Bank Transfer / RTGS'
+                    : ord.paymentMethod === 'mpesa'
+                    ? 'Daraja Sandbox Simulation (Demo)'
+                    : 'Cash Collected on Delivery',
+                verifiedBy: ord.paymentStatus === 'Successful' ? 'System (Demo)' : undefined,
+                createdAt: ord.createdAt,
+                isDemoData: true,
+              });
+              migrated = true;
+            }
+          }
+        }
+        // Backfill internal supplier & primary branchId on existing products
+        for (const p of parsed.products) {
+          if (!p.supplierId || !p.supplierName) {
+            const sup = CATEGORY_SUPPLIER_MAP[p.categoryId] ?? { id: 'sup-3', name: 'Unga & Mwea Staples Distributors' };
+            p.supplierId = sup.id;
+            p.supplierName = sup.name;
+            migrated = true;
+          }
+          if (!p.branchId) {
+            p.branchId = 'br-nbo-kil';
+            migrated = true;
+          }
+        }
+        // Decrypt bank accounts if encrypted on disk with DATA_ENCRYPTION_KEY
+        if (Array.isArray(parsed.bankAccounts)) {
+          for (const b of parsed.bankAccounts) {
+            if (b.accountNumber.startsWith('enc:v1:')) {
+              const dec = decryptSensitiveField(b.accountNumber);
+              if (dec) b.accountNumber = dec;
+            }
+          }
+        }
+        cachedState = parsed;
+        if (migrated) persistStore();
+        return cachedState;
+      }
+    }
+  } catch {
+    // Fall back to fresh seed
+  }
+  cachedState = buildSeedState(hashPassword);
+  ensureSecurityState(cachedState);
+  persistStore();
+  return cachedState;
+}
+
+export function persistStore(): void {
+  if (!cachedState) return;
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
+    }
+    try {
+      fs.chmodSync(DATA_DIR, 0o700);
+    } catch {
+      // ignore chmod failures on restricted filesystems
+    }
+    // Encrypt sensitive bank account numbers on disk when DATA_ENCRYPTION_KEY is configured
+    const serializable: DatabaseState = getDataEncryptionKey()
+      ? {
+          ...cachedState,
+          bankAccounts: cachedState.bankAccounts.map((b) => ({
+            ...b,
+            accountNumber: b.accountNumber.startsWith('enc:v1:')
+              ? b.accountNumber
+              : encryptSensitiveField(b.accountNumber),
+          })),
+        }
+      : cachedState;
+
+    const tmp = `${DATA_FILE}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(serializable, null, 2), { encoding: 'utf8', mode: 0o600 });
+    fs.renameSync(tmp, DATA_FILE);
+    try {
+      fs.chmodSync(DATA_FILE, 0o600);
+    } catch {
+      // ignore chmod failures
+    }
+  } catch {
+    // In read-only sandboxes keep in-memory state alive
+  }
+}
+
+export function resetDemoStore(): DatabaseState {
+  const prevSecurity = cachedState?.security ?? defaultSecurityState();
+  cachedState = buildSeedState(hashPassword);
+  // Preserve claimed admin password & tokenVersion across demo data resets
+  cachedState.security = { ...prevSecurity };
+  persistStore();
+  return cachedState;
+}
+
+export function clearDemoOrdersAndRecords(): DatabaseState {
+  const store = getStore();
+  store.orders = store.orders.filter((o) => !o.isDemoData);
+  store.payments = store.payments.filter((p) => !p.isDemoData);
+  store.demoCleared = true;
+  store.auditLogs.unshift({
+    id: `aud-${Date.now()}`,
+    actor: 'Administrator',
+    role: 'Super Administrator',
+    action: 'DEMO_DATA_CLEARED',
+    entity: 'Orders & Payments',
+    details: 'Cleared demonstration orders and payment records while preserving catalogue and configuration.',
+    createdAt: new Date().toISOString(),
+  });
+  persistStore();
+  return store;
+}
+
+export function addAuditLog(actor: string, role: string, action: string, entity: string, details: string): void {
+  const store = getStore();
+  store.auditLogs.unshift({
+    id: `aud-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+    actor,
+    role,
+    action,
+    entity,
+    details,
+    createdAt: new Date().toISOString(),
+  });
+  if (store.auditLogs.length > 200) {
+    store.auditLogs = store.auditLogs.slice(0, 200);
+  }
+}

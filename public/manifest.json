@@ -1,0 +1,18 @@
+{
+  "name": "Online Doorstep Supermarket",
+  "short_name": "Doorstep",
+  "description": "Shop Smart. Order Easy. Delivered to Your Doorstep.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAF8",
+  "theme_color": "#14452F",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

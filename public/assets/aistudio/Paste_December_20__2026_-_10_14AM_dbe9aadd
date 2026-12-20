@@ -1,0 +1,1083 @@
+# MASTER PROJECT PROMPT: ONLINE DOORSTEP SUPERMARKET
+
+## PROJECT TITLE
+ONLINE DOORSTEP SUPERMARKET – COMPLETE ONLINE GROCERY SHOPPING, SUPERMARKET MANAGEMENT AND HOME DELIVERY ECOSYSTEM.
+
+## 1. ROLE AND DEVELOPMENT OBJECTIVE
+
+Act as a world-class team consisting of:
+
+- Senior full-stack software engineers.
+- E-commerce platform architects.
+- UI/UX designers.
+- Database administrators.
+- Cybersecurity engineers.
+- Mobile application developers.
+- Payment integration specialists.
+- Logistics and delivery system developers.
+- Quality assurance engineers.
+
+Your task is to design, develop, implement and test a complete, professional, production-oriented online supermarket platform called:
+
+**ONLINE DOORSTEP SUPERMARKET**
+
+Tagline:
+
+"Shop Smart. Order Easy. Delivered to Your Doorstep."
+
+This must be a fully functional e-commerce supermarket ecosystem, not a static website, demonstration, prototype or collection of non-functional screens.
+
+The platform must allow customers to browse products, register accounts, add products to shopping carts, place orders, make payments and receive deliveries at their homes.
+
+The business owner must have complete control over products, inventory, sales, orders, customers, payments, staff, delivery operations and business performance.
+
+Build the platform with a premium, modern, attractive, trustworthy and internationally competitive design.
+
+Prioritise Kenya as the initial operating market while making the platform expandable to other countries.
+
+## 2. PROJECT PLATFORMS
+
+Develop the following connected platforms:
+
+1. Customer-facing online supermarket website.
+2. Mobile-responsive customer shopping application.
+3. Installable Android application.
+4. Supermarket administration dashboard.
+5. Cashier and store management interface.
+6. Warehouse and inventory management interface.
+7. Delivery rider application/interface.
+8. Customer service and order support interface.
+9. Business analytics and reporting dashboard.
+
+All platforms must communicate with one central database and backend.
+
+Use a unified system so that product availability, prices, orders, payment status and delivery status remain synchronised.
+
+## 3. BRAND IDENTITY AND DESIGN
+
+Create a premium supermarket brand identity.
+
+Brand name: Online Doorstep Supermarket.
+
+Tagline: Shop Smart. Order Easy. Delivered to Your Doorstep.
+
+Design requirements:
+
+- Modern professional logo.
+- Attractive supermarket branding.
+- Premium green and white primary colour scheme.
+- Complementary dark green and neutral backgrounds.
+- Professional product photography.
+- Consistent typography.
+- Beautiful product cards.
+- Attractive shopping banners.
+- Smooth navigation.
+- Clear buttons and icons.
+- Responsive layouts.
+- Accessible colours and readable text.
+
+The application must look like a professionally funded international e-commerce platform.
+
+Avoid outdated templates, cluttered layouts and unnecessary animations.
+
+Create a distinctive homepage with professional supermarket imagery and compelling shopping categories.
+
+## 4. CUSTOMER REGISTRATION AND AUTHENTICATION
+
+Create a secure customer account system.
+
+Customers should be able to:
+
+- Register using their full name.
+- Register using email address.
+- Register using a Kenyan mobile number.
+- Sign in securely.
+- Sign out.
+- Reset forgotten passwords.
+- Verify email or mobile number.
+- Update personal information.
+- Upload profile pictures.
+- Save multiple delivery addresses.
+- Change account passwords.
+- View shopping history.
+- View previous orders.
+- Manage favourite products.
+- Manage notification preferences.
+
+Allow guest browsing and optionally guest checkout with the necessary contact and delivery details.
+
+Prevent unauthorised access to customer accounts and personal information.
+
+## 5. CUSTOMER HOMEPAGE
+
+Build a beautiful online supermarket homepage.
+
+The homepage must contain:
+
+A. Header:
+- Business logo.
+- Search products field.
+- Account/login button.
+- Shopping cart icon.
+- Wishlist icon.
+- Customer support link.
+- Delivery location selector.
+
+B. Navigation:
+- Home.
+- Shop.
+- Categories.
+- Special offers.
+- New arrivals.
+- Best sellers.
+- About us.
+- Contact us.
+
+C. Hero section:
+- Large supermarket promotional banner.
+- Attractive grocery images.
+- Shopping call-to-action.
+- Promotional messages.
+- Delivery information.
+
+D. Shopping categories:
+- Fresh fruits.
+- Fresh vegetables.
+- Meat and poultry.
+- Fish and seafood.
+- Dairy products.
+- Bread and bakery.
+- Beverages.
+- Snacks and confectionery.
+- Rice, cereals and grains.
+- Cooking oils.
+- Household cleaning.
+- Personal care.
+- Baby products.
+- Frozen foods.
+- Electronics and home essentials.
+- Pet supplies.
+
+E. Product sections:
+- Featured products.
+- Best sellers.
+- Trending products.
+- New arrivals.
+- Discounted products.
+- Recommended products.
+- Recently viewed products.
+
+F. Footer:
+- About the supermarket.
+- Contact information.
+- Customer service.
+- Delivery policy.
+- Return policy.
+- Privacy policy.
+- Terms and conditions.
+- Social media links.
+
+## 6. PRODUCT CATALOGUE AND MANAGEMENT
+
+Build a complete product catalogue.
+
+Every product must support:
+
+- Product name.
+- Unique product ID.
+- SKU.
+- Barcode.
+- Product description.
+- Product images.
+- Product category.
+- Subcategory.
+- Brand.
+- Buying price.
+- Selling price.
+- Discounted price.
+- Available quantity.
+- Minimum stock level.
+- Product unit.
+- Product weight.
+- Product dimensions where applicable.
+- Expiry date where applicable.
+- Product status.
+- Featured product status.
+- Best seller status.
+
+Support product variations such as:
+
+- Different package sizes.
+- Different weights.
+- Different flavours.
+- Different colours.
+- Different brands.
+
+Allow administrators to add products individually or through bulk CSV/Excel import.
+
+Allow administrators to upload multiple product images.
+
+Support barcode registration and scanning where device hardware permits.
+
+Automatically generate unique SKUs when necessary.
+
+Customers must see accurate selling prices and product availability.
+
+Never expose internal buying prices to ordinary customers.
+
+## 7. SHOPPING CART
+
+Develop a fully functional shopping cart.
+
+Customers must be able to:
+
+- Add products to their cart.
+- Remove products.
+- Increase quantities.
+- Reduce quantities.
+- View product prices.
+- View subtotals.
+- Apply discount codes.
+- View delivery charges.
+- View applicable taxes.
+- View final payable amounts.
+- Save shopping carts.
+- Continue shopping without losing cart contents.
+
+Validate available stock before confirming checkout.
+
+Prevent customers from purchasing unavailable quantities.
+
+Recalculate all prices on the server before accepting orders.
+
+## 8. CHECKOUT AND ORDER PLACEMENT
+
+Create a simple, professional, multi-step checkout process.
+
+Step 1: Customer information.
+
+Step 2: Delivery address.
+
+Step 3: Delivery date and available delivery time slot.
+
+Step 4: Delivery instructions.
+
+Step 5: Payment method.
+
+Step 6: Order confirmation.
+
+Allow customers to:
+
+- Select saved delivery addresses.
+- Add a new delivery address.
+- Select delivery locations.
+- Provide landmarks and additional directions.
+- Select available delivery time slots.
+- Request contact before arrival.
+- Add special delivery instructions.
+
+Display a complete order summary before submission.
+
+Generate a unique order number for every successful order.
+
+Prevent duplicate orders when customers accidentally submit checkout more than once.
+
+## 9. PAYMENT MANAGEMENT
+
+Support the following payment methods:
+
+A. M-Pesa:
+- Safaricom M-Pesa integration.
+- Daraja API integration.
+- STK Push.
+- Customer payment confirmation.
+- Transaction reference storage.
+- Payment status verification.
+- Payment reconciliation.
+- Secure callback processing.
+
+B. Cash on delivery:
+- Allow customers to pay when receiving their orders.
+- Record cash collection.
+- Allow authorised staff to confirm collection.
+
+C. Bank transfer:
+- Display approved business bank details.
+- Allow customers to submit payment references.
+- Provide administrator verification.
+
+D. Card payments:
+- Support integration with a suitable authorised payment gateway.
+- Do not store raw card details.
+
+Payment statuses must include:
+
+- Pending.
+- Processing.
+- Successful.
+- Failed.
+- Cancelled.
+- Refunded.
+- Partially refunded.
+
+IMPORTANT:
+Use sandbox credentials during development. Never invent payment credentials or claim a live payment integration works without valid merchant credentials and successful testing.
+
+Verify payment callbacks securely on the backend. Do not trust payment success messages from the browser alone.
+
+## 10. ORDER MANAGEMENT SYSTEM
+
+Create a complete order management dashboard.
+
+Every order must include:
+
+- Unique order ID.
+- Customer details.
+- Ordered products.
+- Product quantities.
+- Unit prices.
+- Discounts.
+- Delivery charges.
+- Taxes where applicable.
+- Total amount.
+- Payment method.
+- Payment status.
+- Delivery address.
+- Order date.
+- Expected delivery date.
+- Order notes.
+
+Order statuses:
+
+1. Pending.
+2. Confirmed.
+3. Payment processing.
+4. Paid.
+5. Preparing.
+6. Packed.
+7. Ready for dispatch.
+8. Assigned to rider.
+9. Out for delivery.
+10. Delivered.
+11. Cancelled.
+12. Returned.
+13. Refunded.
+
+Administrators must be able to manage and update orders.
+
+Customers must receive order status updates.
+
+Maintain a complete order activity history.
+
+## 11. INVENTORY AND WAREHOUSE MANAGEMENT
+
+Create an advanced inventory management system.
+
+Features:
+
+- Product stock registration.
+- Stock receiving.
+- Stock purchases.
+- Supplier records.
+- Stock adjustments.
+- Stock transfers.
+- Stock reservations for orders.
+- Stock deductions after confirmed fulfilment.
+- Damaged product records.
+- Expired product records.
+- Stock returns.
+- Low-stock alerts.
+- Out-of-stock alerts.
+- Inventory valuation.
+- Stock movement history.
+
+Prevent overselling through server-side stock validation and transactional stock updates.
+
+Support multiple warehouse or store locations.
+
+Allow the administrator to identify the stock available at each location.
+
+Maintain accurate inventory records throughout the order lifecycle.
+
+## 12. DELIVERY AND LOGISTICS MANAGEMENT
+
+Develop a complete doorstep delivery management system.
+
+Create a dedicated delivery management interface.
+
+Delivery features:
+
+- Delivery zone management.
+- Delivery fee configuration.
+- Free delivery thresholds.
+- Delivery rider registration.
+- Rider assignment.
+- Order dispatch.
+- Delivery tracking.
+- Estimated delivery time.
+- Delivery confirmation.
+- Customer notifications.
+- Failed delivery records.
+- Delivery performance reports.
+
+Allow administrators to assign orders to available delivery riders.
+
+Riders should have their own secure accounts.
+
+Rider interface must display:
+
+- Assigned deliveries.
+- Customer name.
+- Customer phone number.
+- Delivery address.
+- Order details.
+- Delivery instructions.
+- Payment collection instructions.
+- Delivery status.
+
+Allow riders to update delivery status.
+
+Where supported, use GPS location sharing with appropriate customer consent.
+
+Provide an interactive map showing delivery destinations and rider locations when live location services are configured.
+
+Support delivery proof through a delivery confirmation code, customer signature or authorised photo upload.
+
+Protect customers' location information.
+
+## 13. DELIVERY FEES AND SERVICE AREAS
+
+Create an administrator-controlled delivery pricing system.
+
+Allow the administrator to define:
+
+- Counties.
+- Towns.
+- Neighbourhoods.
+- Estates.
+- Delivery zones.
+- Delivery charges.
+- Minimum order values.
+- Free delivery thresholds.
+- Estimated delivery periods.
+
+Initially configure Kenya as the main country.
+
+Allow Nairobi, Kisii, Homa Bay and other service areas to be configured by the administrator.
+
+Do not assume the supermarket serves every location.
+
+Only allow checkout for locations that have been activated as service areas.
+
+Automatically calculate delivery charges based on the configured delivery zone.
+
+## 14. PROMOTIONS AND MARKETING
+
+Develop a complete marketing and promotional module.
+
+Features:
+
+- Discount codes.
+- Percentage discounts.
+- Fixed-value discounts.
+- Product promotions.
+- Category promotions.
+- Flash sales.
+- Seasonal promotions.
+- Buy-one-get-one offers.
+- Loyalty points.
+- Referral programmes.
+- Customer reward programmes.
+- Promotional banners.
+- Featured product campaigns.
+
+Allow administrators to configure promotion start dates and expiry dates.
+
+Validate coupon eligibility on the backend.
+
+Prevent customers from abusing promotional codes.
+
+## 15. CUSTOMER WISHLIST AND REVIEWS
+
+Allow customers to:
+
+- Add products to favourites.
+- Remove favourite products.
+- Rate purchased products.
+- Write product reviews.
+- Upload review images.
+- View product ratings.
+- Report inappropriate reviews.
+
+Only allow verified purchasers to submit verified purchase reviews.
+
+Allow administrators to moderate reviews.
+
+## 16. CUSTOMER COMMUNICATION AND NOTIFICATIONS
+
+Build an integrated customer notification system.
+
+Support:
+
+- Email notifications.
+- SMS notifications.
+- In-app notifications.
+- WhatsApp integration where configured.
+- Order confirmation messages.
+- Payment confirmation.
+- Order preparation updates.
+- Dispatch notifications.
+- Delivery notifications.
+- Promotional notifications.
+
+Provide notification preferences.
+
+Use appropriate consent and opt-out controls for marketing communications.
+
+Do not claim third-party messaging integrations are active until credentials and configuration are provided.
+
+## 17. CUSTOMER SUPPORT
+
+Create a professional customer support centre.
+
+Features:
+
+- Contact form.
+- Customer support tickets.
+- Frequently asked questions.
+- Order-related complaints.
+- Refund requests.
+- Product enquiries.
+- Delivery complaints.
+- Support ticket tracking.
+- Administrator responses.
+- Ticket status management.
+
+Allow customers to contact support through available business communication channels.
+
+## 18. ADMINISTRATOR DASHBOARD
+
+Create a comprehensive administrator dashboard.
+
+The administrator must see:
+
+- Total revenue.
+- Total orders.
+- Total customers.
+- Total products.
+- Total inventory value.
+- Pending orders.
+- Completed orders.
+- Cancelled orders.
+- Low-stock products.
+- Best-selling products.
+- Top-performing categories.
+- Delivery performance.
+- Payment summaries.
+- Gross profit.
+- Operating expenses.
+- Estimated net profit.
+
+Include attractive charts and filters.
+
+Allow filtering by:
+
+- Today.
+- Yesterday.
+- Last seven days.
+- This month.
+- Previous month.
+- This year.
+- Custom date range.
+
+Create downloadable reports in PDF, CSV and Excel formats where supported.
+
+## 19. STAFF AND ROLE MANAGEMENT
+
+Implement role-based access control.
+
+Create the following roles:
+
+1. Super Administrator.
+2. Store Owner.
+3. General Manager.
+4. Inventory Manager.
+5. Cashier.
+6. Sales Attendant.
+7. Warehouse Staff.
+8. Delivery Manager.
+9. Delivery Rider.
+10. Customer Support Agent.
+11. Accountant.
+
+Each role must have specific permissions.
+
+Examples:
+
+Cashier:
+- Access assigned sales functions.
+- Process authorised transactions.
+- View permitted transaction history.
+- Cannot change product buying prices.
+- Cannot access sensitive administrator settings.
+
+Inventory Manager:
+- Manage stock.
+- Receive inventory.
+- Record stock adjustments with audit trails.
+- Cannot access unrestricted financial settings.
+
+Delivery Rider:
+- View assigned deliveries only.
+- Update delivery status.
+- Submit delivery confirmation.
+
+Super Administrator:
+- Full system configuration and administration.
+
+Allow administrators to create, suspend and manage staff accounts.
+
+Protect sensitive administrator functions with secure authentication.
+
+Do not rely on a simple PIN alone as the sole security mechanism for a production internet-connected system.
+
+## 20. ACCOUNTING AND FINANCIAL MANAGEMENT
+
+Create a financial management module.
+
+Include:
+
+- Sales revenue.
+- Cost of goods sold.
+- Gross profit.
+- Operating expenses.
+- Delivery expenses.
+- Payment processing fees.
+- Refunds.
+- Supplier payments.
+- Cash transactions.
+- Bank transactions.
+- M-Pesa transactions.
+- Outstanding payments.
+
+Calculate:
+
+Gross profit = Net sales revenue minus cost of goods sold.
+
+Net operating profit = Gross profit minus operating expenses.
+
+Ensure refunds, discounts and cost adjustments are handled correctly.
+
+Distinguish estimated profit from verified accounting results.
+
+Allow authorised accountants to export financial reports.
+
+## 21. MULTI-BRANCH AND MULTI-STORE MANAGEMENT
+
+Design the database to support multiple supermarket branches.
+
+Features:
+
+- Branch registration.
+- Branch-specific inventory.
+- Branch-specific sales.
+- Branch-specific staff.
+- Branch-specific delivery zones.
+- Branch performance comparison.
+- Stock transfers between branches.
+- Centralised administration.
+
+Allow customers to shop from an appropriate available branch based on configured service areas and inventory.
+
+The initial installation may operate as a single store, but the architecture must support expansion.
+
+## 22. BARCODE AND PRODUCT SCANNING
+
+Support smartphone camera-based barcode scanning.
+
+Allow staff to:
+
+- Register product barcodes.
+- Scan existing products.
+- Search by SKU.
+- Search by barcode.
+- Retrieve product information automatically.
+- Update inventory through authorised workflows.
+
+Support common retail barcode formats such as EAN-13, EAN-8, UPC-A and UPC-E where compatible.
+
+Handle duplicate barcode registration.
+
+Provide manual product search when scanning is unavailable.
+
+## 23. SEARCH AND PRODUCT DISCOVERY
+
+Create intelligent product search.
+
+Support:
+
+- Product name searches.
+- Brand searches.
+- Category searches.
+- Barcode searches.
+- Price filters.
+- Availability filters.
+- Popularity sorting.
+- Price ascending.
+- Price descending.
+- Newest arrivals.
+
+Provide relevant search suggestions.
+
+Display helpful results when no matching product is found.
+
+## 24. DATABASE AND SYSTEM ARCHITECTURE
+
+Develop a reliable, secure and scalable architecture.
+
+Recommended stack:
+
+Frontend:
+- React.
+- TypeScript.
+- Modern responsive UI.
+- Tailwind CSS.
+- Accessible component system.
+
+Backend:
+- Secure REST API or equivalent.
+- Server-side business logic.
+- Authentication and authorisation.
+- Input validation.
+- Payment processing integration.
+- Notification services.
+
+Database:
+- PostgreSQL.
+- Supabase or an equivalent managed database platform.
+- Proper relational data structures.
+- Foreign key relationships.
+- Database indexes.
+- Database constraints.
+- Transaction management.
+
+Storage:
+- Secure product image storage.
+- Customer-uploaded files.
+- Delivery proof images.
+- Backup and recovery.
+
+Mobile:
+- Progressive Web App.
+- Android application using Kotlin and Jetpack Compose where supported.
+- Shared backend and centralised business data.
+
+Use environment variables for secrets and credentials.
+
+Never hardcode private API keys into frontend source code.
+
+Do not use local browser storage as the only production database.
+
+## 25. SECURITY AND DATA PROTECTION
+
+Implement professional security standards.
+
+Requirements:
+
+- Secure authentication.
+- Password hashing.
+- Role-based permissions.
+- Database access policies.
+- Input validation.
+- SQL injection prevention.
+- Cross-site scripting prevention.
+- CSRF protection where applicable.
+- Rate limiting.
+- Secure session management.
+- Payment callback verification.
+- Audit logs.
+- Secure file uploads.
+- Data encryption in transit.
+- Protected administrator functions.
+- Automated backups.
+- Error monitoring.
+
+Apply appropriate privacy and data protection practices, including relevant Kenyan Data Protection Act requirements.
+
+Collect only information necessary for the service.
+
+Never expose passwords, payment credentials, customer records or administrator secrets.
+
+## 26. INSTALLABLE ANDROID APPLICATION
+
+Prepare the platform for smartphone installation.
+
+First, develop a responsive PWA that can be installed through supported Android browsers.
+
+The PWA must include:
+
+- Application manifest.
+- Application name.
+- Application icon.
+- Splash screen configuration where supported.
+- Installable interface.
+- Mobile navigation.
+- Responsive product catalogue.
+- Shopping cart.
+- Checkout.
+- Customer account.
+- Order tracking.
+- Push notifications where supported and permission is granted.
+
+Then prepare a native Android application using Kotlin and Jetpack Compose if supported by the development environment.
+
+The Android application must connect to the same secure backend.
+
+Provide the Android project source and a signed APK or Android App Bundle when the build environment supports it.
+
+Do not claim an APK exists until it has been compiled successfully.
+
+## 27. MULTI-CURRENCY AND INTERNATIONAL EXPANSION
+
+Initially configure:
+
+Country: Kenya.
+
+Currency: Kenyan Shilling (KES).
+
+Currency display: KSh.
+
+Default language: English.
+
+Design the platform so that future versions can support:
+
+- Additional currencies.
+- Additional languages.
+- Different tax configurations.
+- Multiple countries.
+- Regional delivery systems.
+- International payment gateways.
+
+## 28. WEBSITE PAGES
+
+Build all the following pages:
+
+PUBLIC CUSTOMER PAGES:
+1. Homepage.
+2. Shop.
+3. Product categories.
+4. Product details.
+5. Search results.
+6. Shopping cart.
+7. Checkout.
+8. Login.
+9. Registration.
+10. Password recovery.
+11. Customer profile.
+12. Wishlist.
+13. My orders.
+14. Order tracking.
+15. About us.
+16. Contact us.
+17. FAQs.
+18. Privacy policy.
+19. Terms and conditions.
+20. Delivery and returns policy.
+
+ADMINISTRATOR PAGES:
+1. Admin dashboard.
+2. Product management.
+3. Category management.
+4. Inventory management.
+5. Stock receiving.
+6. Supplier management.
+7. Order management.
+8. Customer management.
+9. Staff management.
+10. Branch management.
+11. Delivery management.
+12. Rider management.
+13. Payment management.
+14. Promotions.
+15. Reviews management.
+16. Customer support.
+17. Financial reports.
+18. Sales analytics.
+19. Expenses.
+20. System settings.
+21. Audit logs.
+22. Backup management.
+
+## 29. DEMONSTRATION DATA
+
+Create realistic demonstration data.
+
+Include:
+
+- At least 50 sample supermarket products.
+- At least 12 product categories.
+- Sample suppliers.
+- Sample customers.
+- Sample orders.
+- Sample payment records.
+- Sample delivery records.
+- Sample promotional offers.
+
+Use realistic Kenyan supermarket product examples, sizes and KSh prices.
+
+Clearly identify demonstration records.
+
+Do not represent sample payments or sample orders as real transactions.
+
+Provide an option to clear demonstration data before production launch.
+
+## 30. QUALITY ASSURANCE AND TESTING
+
+Test all important workflows.
+
+CUSTOMER TESTS:
+- Register an account.
+- Sign in.
+- Browse products.
+- Search products.
+- Add products to cart.
+- Change quantities.
+- Apply discounts.
+- Complete checkout.
+- Submit an order.
+- Track an order.
+- View previous purchases.
+
+PAYMENT TESTS:
+- Cash on delivery.
+- M-Pesa sandbox.
+- Bank transfer verification.
+- Failed payment.
+- Duplicate payment callback.
+- Refund workflow.
+
+INVENTORY TESTS:
+- Add products.
+- Receive new stock.
+- Adjust stock.
+- Reserve stock.
+- Deduct stock after fulfilment.
+- Prevent overselling.
+- Generate low-stock alerts.
+
+ADMIN TESTS:
+- Add staff.
+- Change permissions.
+- Update prices.
+- Manage orders.
+- Assign riders.
+- Generate reports.
+- View audit logs.
+
+DELIVERY TESTS:
+- Assign a rider.
+- Update delivery status.
+- Confirm delivery.
+- Record failed delivery.
+- Verify customer notifications.
+
+Resolve all critical errors before production deployment.
+
+## 31. PERFORMANCE AND RELIABILITY
+
+Ensure:
+
+- Fast page loading.
+- Optimised product images.
+- Responsive layouts.
+- Efficient database queries.
+- Reliable API communication.
+- Proper error handling.
+- Secure transaction processing.
+- Consistent inventory records.
+- Appropriate pagination.
+- Search performance.
+- Monitoring and logging.
+
+Design for growth from a small supermarket to a large multi-branch retail business.
+
+## 32. FINAL PROJECT DELIVERABLES
+
+Deliver:
+
+1. Complete customer-facing supermarket website.
+2. Functional customer shopping interface.
+3. Complete administrator dashboard.
+4. Inventory management system.
+5. Point of Sale interface.
+6. Order management system.
+7. Delivery management system.
+8. Payment integration framework.
+9. Financial reporting system.
+10. Customer account system.
+11. Staff management system.
+12. Complete database schema.
+13. Backend source code.
+14. Frontend source code.
+15. Installation and configuration guide.
+16. Deployment instructions.
+17. Android application source where supported.
+18. PWA installation configuration.
+19. Testing documentation.
+20. Administrator user manual.
+
+## 33. IMPLEMENTATION INSTRUCTIONS
+
+Build the actual working application.
+
+Do not stop after generating a homepage.
+
+Do not create buttons that do nothing.
+
+Do not use hardcoded sample statistics as live business data.
+
+Do not simulate successful payments in production.
+
+Do not create fake order tracking.
+
+Connect all interfaces to the database and backend.
+
+Ensure every important button, form, navigation item and management function performs its intended operation.
+
+If an external service requires credentials, build the integration and clearly indicate what configuration is needed.
+
+Use secure development practices throughout.
+
+Work in development phases while preserving one unified project.
+
+PHASE 1:
+Build the complete branding, homepage, navigation, product catalogue and responsive shopping interface.
+
+PHASE 2:
+Build customer authentication, product management, database and shopping cart.
+
+PHASE 3:
+Build checkout, order management and payment integrations.
+
+PHASE 4:
+Build inventory, warehouse and supplier management.
+
+PHASE 5:
+Build delivery management, rider interface and order tracking.
+
+PHASE 6:
+Build administrator dashboard, staff permissions, financial reports and analytics.
+
+PHASE 7:
+Build PWA installation and Android application preparation.
+
+PHASE 8:
+Test all modules, fix errors, document the project and prepare for deployment.
+
+Start with PHASE 1, but establish the architecture and database design needed for all eight phases.
+
+Continue implementing each phase in the same project. Never replace completed working functionality with mockups.
+
+The final result must be a professional, secure, scalable and commercially usable online supermarket platform.
+
+**PROJECT SUCCESS CRITERION: A real customer must be able to register, select supermarket products, place an order, complete a configured payment, receive confirmation, track delivery and receive their shopping at their doorstep. The administrator must be able to manage the complete business from one central dashboard.**
