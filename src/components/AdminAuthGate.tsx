@@ -18,7 +18,7 @@ import {
   generateStrongPassword,
 } from '../utils/security';
 
-const LOGO_URL = '/src/assets/images/doorstep_trolley_logo_1797752779499.jpg';
+const LOGO_URL = '/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png';
 
 const STRENGTH_COLORS = [
   'bg-slate-200',
@@ -138,8 +138,8 @@ export function AdminAuthGate({ status, onAuthenticated }: AdminAuthGateProps) {
         <div className="bg-gradient-to-r from-[#14452F] via-[#0F766E] to-[#1E3A8A] p-6 text-white flex items-center gap-4">
           <img
             src={LOGO_URL}
-            alt="Online Doorstep logo"
-            className="w-14 h-14 rounded-2xl object-contain bg-white p-1.5 shrink-0"
+            alt="Online Doorstep Supermarket logo"
+            className="w-16 h-16 rounded-full object-contain bg-white p-0.5 shrink-0 shadow-xs"
           />
           <div>
             <p className="text-xs font-semibold text-[#A7F3D0] flex items-center gap-1.5">

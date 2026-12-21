@@ -50,6 +50,7 @@ export interface AdminSecurityStatus {
     storeFilePermissions: string;
     csvFormulaGuard: boolean;
     bruteForceProtection: string;
+    emailOtpMode?: 'resend' | 'smtp' | 'preview' | 'unconfigured';
   };
 }
 
@@ -162,6 +163,41 @@ export const api = {
       { method: 'PUT', body: JSON.stringify(coords) }
     ),
   getMyOrders: () => request<{ orders: Order[] }>('/api/orders/my'),
+  requestRegisterOtp: (body: {
+    fullName: string;
+    email: string;
+    phone: string;
+    password: string;
+    confirmPassword?: string;
+  }) =>
+    request<{
+      ok: true;
+      challengeId: string;
+      expiresAt: string;
+      resendAvailableInSeconds: number;
+      deliveryMode: 'email' | 'preview';
+      previewOtp?: string;
+    }>('/api/auth/register/request-otp', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  resendRegisterOtp: (body: { challengeId?: string; email: string }) =>
+    request<{
+      ok: true;
+      challengeId: string;
+      expiresAt: string;
+      resendAvailableInSeconds: number;
+      deliveryMode: 'email' | 'preview';
+      previewOtp?: string;
+    }>('/api/auth/register/resend-otp', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  verifyRegisterOtp: (body: { challengeId?: string; email: string; otp: string }) =>
+    request<{ token: string; user: CustomerProfile }>('/api/auth/register/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   register: (body: { fullName: string; email: string; phone: string; password: string }) =>
     request<{ token: string; user: CustomerProfile }>('/api/auth/register', {
       method: 'POST',

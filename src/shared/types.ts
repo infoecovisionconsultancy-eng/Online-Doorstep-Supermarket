@@ -147,6 +147,7 @@ export interface CustomerProfile {
   smsOptIn: boolean;
   loyaltyPoints: number;
   verified: boolean;
+  emailVerifiedAt?: string | null;
   createdAt: string;
 }
 

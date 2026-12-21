@@ -18,7 +18,7 @@ import type { Branch, Order, OrderStatus, PaymentMethod, PublicProduct } from '.
 import { api } from '../lib/api';
 import { formatKES } from '../utils/commerce';
 
-const LOGO_URL = '/src/assets/images/doorstep_trolley_logo_1797752779499.jpg';
+const LOGO_URL = '/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png';
 
 type SalesTab = 'pos' | 'prep' | 'lookup' | 'history';
 
@@ -187,8 +187,8 @@ export function SalesDashboardView({ onStorefrontChanged, onNotify }: SalesDashb
         <div className="flex items-center gap-4">
           <img
             src={LOGO_URL}
-            alt="Online Doorstep logo"
-            className="w-14 h-14 rounded-2xl object-contain bg-white p-1.5 shrink-0 shadow-xs"
+            alt="Online Doorstep Supermarket logo"
+            className="w-16 h-16 rounded-full object-contain bg-white p-0.5 shrink-0 shadow-xs"
           />
           <div>
             <p className="text-xs font-semibold text-[#BAE6FD]">Cashier &amp; Sales Attendant Workspace · Kenya-wide Orders</p>

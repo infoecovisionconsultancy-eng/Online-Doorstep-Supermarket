@@ -19,6 +19,13 @@ import {
   verifySessionToken,
   type SessionPayload,
 } from './server/store';
+import {
+  createOrReplaceSignupChallenge,
+  getEmailOtpProviderMode,
+  resendSignupChallengeOtp,
+  verifyAndConsumeSignupOtp,
+} from './server/emailOtp';
+import { isValidOtpFormat, validateCustomerSignupInput } from './src/utils/otp';
 import { GoogleGenAI } from '@google/genai';
 import {
   calculateCartTotals,
@@ -110,6 +117,8 @@ function createRateLimiter(bucketPrefix: string, maxRequests: number, windowMs: 
 
 const authRateLimit = createRateLimiter('auth', 20, 15 * 60_000);
 const adminAuthRateLimit = createRateLimiter('admin-auth', 15, 15 * 60_000);
+const otpRequestRateLimit = createRateLimiter('otp-req', 10, 15 * 60_000);
+const otpVerifyRateLimit = createRateLimiter('otp-verify', 15, 15 * 60_000);
 
 declare global {
   namespace Express {
@@ -157,48 +166,119 @@ app.get('/api/health', (_req, res) => {
 });
 
 // ---------- AUTH ----------
-const registerSchema = z.object({
-  fullName: z.string().trim().min(2).max(100),
-  email: z.string().trim().email(),
-  phone: z.string().trim().min(9).max(20),
-  password: z.string().min(6).max(100),
+// Legacy unverified registration route locked behind email OTP verification
+app.post('/api/auth/register', (_req, res) => {
+  res.status(400).json({
+    code: 'OTP_VERIFICATION_REQUIRED',
+    error: 'Email OTP verification is required to create a new customer account. Request a verification code first.',
+  });
 });
 
-app.post('/api/auth/register', (req, res) => {
-  const parsed = registerSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: 'Please complete all fields with valid details.' });
+app.post('/api/auth/register/request-otp', otpRequestRateLimit, async (req, res) => {
+  const checked = validateCustomerSignupInput({
+    fullName: String(req.body?.fullName ?? ''),
+    email: String(req.body?.email ?? ''),
+    phone: String(req.body?.phone ?? ''),
+    password: String(req.body?.password ?? ''),
+    confirmPassword: req.body?.confirmPassword !== undefined ? String(req.body.confirmPassword) : undefined,
+  });
+  if (!checked.ok) {
+    res.status(400).json({ error: checked.error });
     return;
   }
-  const phone = normalizeKenyanPhone(parsed.data.phone);
-  if (!phone) {
-    res.status(400).json({ error: 'Enter a valid Kenyan mobile number (e.g. 0712 345 678).' });
-    return;
-  }
+
   const store = getStore();
-  const emailLower = parsed.data.email.toLowerCase();
-  if (store.customers.some((c) => c.email.toLowerCase() === emailLower)) {
-    res.status(409).json({ error: 'An account with this email already exists.' });
+  if (
+    store.customers.some((c) => c.email.toLowerCase() === checked.email) ||
+    store.staff.some((s) => s.email.toLowerCase() === checked.email)
+  ) {
+    res.status(409).json({ error: 'An account with this email already exists. Please sign in.' });
     return;
   }
+
+  const result = await createOrReplaceSignupChallenge({
+    fullName: checked.fullName,
+    email: checked.email,
+    phone: checked.phone,
+    passwordHash: hashPassword(String(req.body.password)),
+  });
+  if (!result.ok) {
+    res.status(result.status).json({ error: result.error });
+    return;
+  }
+
+  addAuditLog(checked.fullName, 'guest', 'CUSTOMER_OTP_REQUESTED', checked.email, `OTP sent via ${result.deliveryMode}`);
+  persistStore();
+  res.json(result);
+});
+
+app.post('/api/auth/register/resend-otp', otpRequestRateLimit, async (req, res) => {
+  const email = String(req.body?.email ?? '').trim().toLowerCase();
+  const challengeId = typeof req.body?.challengeId === 'string' ? req.body.challengeId.trim() : undefined;
+  if (!email) {
+    res.status(400).json({ error: 'Email address is required.' });
+    return;
+  }
+  const result = await resendSignupChallengeOtp({ challengeId, email });
+  if (!result.ok) {
+    res.status(result.status).json({ error: result.error });
+    return;
+  }
+  res.json(result);
+});
+
+app.post('/api/auth/register/verify-otp', otpVerifyRateLimit, (req, res) => {
+  const email = String(req.body?.email ?? '').trim().toLowerCase();
+  const otp = String(req.body?.otp ?? '').trim();
+  const challengeId = typeof req.body?.challengeId === 'string' ? req.body.challengeId.trim() : undefined;
+
+  if (!email || !isValidOtpFormat(otp)) {
+    res.status(400).json({ error: 'Enter the 6-digit verification code sent to your email.' });
+    return;
+  }
+
+  const verified = verifyAndConsumeSignupOtp({ challengeId, email, otp });
+  if (!verified.ok) {
+    res.status(verified.status).json({ error: verified.error });
+    return;
+  }
+
+  const store = getStore();
+  if (
+    store.customers.some((c) => c.email.toLowerCase() === verified.signup.email) ||
+    store.staff.some((s) => s.email.toLowerCase() === verified.signup.email)
+  ) {
+    res.status(409).json({ error: 'An account with this email already exists. Please sign in.' });
+    return;
+  }
+
+  const nowIso = new Date().toISOString();
   const customer = {
-    id: `cust-${Date.now()}`,
-    fullName: parsed.data.fullName,
-    email: emailLower,
-    phone,
+    id: `cust-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`,
+    fullName: verified.signup.fullName,
+    email: verified.signup.email,
+    phone: verified.signup.phone,
     role: 'customer' as const,
-    passwordHash: hashPassword(parsed.data.password),
+    passwordHash: verified.signup.passwordHash,
     addresses: [],
     wishlistIds: [],
     marketingOptIn: false,
     smsOptIn: true,
     loyaltyPoints: 50,
-    verified: false,
-    createdAt: new Date().toISOString(),
+    verified: true,
+    emailVerifiedAt: nowIso,
+    createdAt: nowIso,
   };
   store.customers.push(customer);
-  addAuditLog(customer.fullName, 'customer', 'CUSTOMER_REGISTER', customer.id, `Registered ${customer.email}`);
+  addAuditLog(
+    customer.fullName,
+    'customer',
+    'CUSTOMER_REGISTER_OTP_VERIFIED',
+    customer.id,
+    `Verified email & registered ${customer.email}`
+  );
   persistStore();
+
   const token = signSessionToken({
     userId: customer.id,
     email: customer.email,
@@ -1142,6 +1222,7 @@ function getAdminAuthStatus(req: Request) {
       storeFilePermissions: '0600 (owner read/write only)',
       csvFormulaGuard: true,
       bruteForceProtection: '5 attempts / 15-minute lockout + IP rate limit',
+      emailOtpMode: getEmailOtpProviderMode(),
     },
   };
 }

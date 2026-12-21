@@ -1,0 +1,443 @@
+import crypto from 'node:crypto';
+import nodemailer from 'nodemailer';
+import {
+  evaluateOtpChallengeStatus,
+  getResendCooldownSeconds,
+  OTP_MAX_ATTEMPTS,
+  OTP_MAX_RESENDS,
+  OTP_RESEND_COOLDOWN_MS,
+  OTP_TTL_MS,
+} from '../src/utils/otp';
+
+export type EmailOtpProviderMode = 'resend' | 'smtp' | 'preview' | 'unconfigured';
+
+export interface PendingSignupChallenge {
+  challengeId: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  passwordHash: string;
+  otpHash: string;
+  attempts: number;
+  resendCount: number;
+  createdAtMs: number;
+  lastSentAtMs: number;
+  expiresAtMs: number;
+}
+
+const OTP_SIGNING_KEY = process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
+
+// Pending OTP challenges live strictly in server memory (no plaintext OTPs or unverified accounts on disk).
+const challengesById = new Map<string, PendingSignupChallenge>();
+const challengeIdByEmail = new Map<string, string>();
+
+const MAX_PENDING_CHALLENGES = 2000;
+
+function escapeHtml(text: string): string {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function generateSixDigitOtp(): string {
+  return crypto.randomInt(0, 1_000_000).toString().padStart(6, '0');
+}
+
+function computeOtpHash(challengeId: string, email: string, otp: string): string {
+  return crypto
+    .createHmac('sha256', OTP_SIGNING_KEY)
+    .update(`${challengeId}:${email.toLowerCase()}:${otp}`, 'utf8')
+    .digest('hex');
+}
+
+function verifyOtpHash(challengeId: string, email: string, candidateOtp: string, storedHex: string): boolean {
+  const actual = Buffer.from(computeOtpHash(challengeId, email, candidateOtp), 'hex');
+  const expected = Buffer.from(storedHex, 'hex');
+  if (actual.length !== expected.length) return false;
+  return crypto.timingSafeEqual(actual, expected);
+}
+
+function pruneExpiredChallenges(nowMs: number = Date.now()): void {
+  for (const [id, ch] of challengesById) {
+    if (nowMs >= ch.expiresAtMs) {
+      challengesById.delete(id);
+      if (challengeIdByEmail.get(ch.email) === id) {
+        challengeIdByEmail.delete(ch.email);
+      }
+    }
+  }
+  if (challengesById.size > MAX_PENDING_CHALLENGES) {
+    const oldest = [...challengesById.values()].sort((a, b) => a.createdAtMs - b.createdAtMs);
+    const excess = challengesById.size - MAX_PENDING_CHALLENGES;
+    for (let i = 0; i < excess; i++) {
+      const ch = oldest[i];
+      challengesById.delete(ch.challengeId);
+      if (challengeIdByEmail.get(ch.email) === ch.challengeId) {
+        challengeIdByEmail.delete(ch.email);
+      }
+    }
+  }
+}
+
+export function getEmailOtpProviderMode(): EmailOtpProviderMode {
+  if (process.env.RESEND_API_KEY?.trim()) return 'resend';
+  if (
+    process.env.SMTP_HOST?.trim() &&
+    process.env.SMTP_USER?.trim() &&
+    process.env.SMTP_PASS?.trim()
+  ) {
+    return 'smtp';
+  }
+  if (process.env.NODE_ENV !== 'production' && process.env.OTP_EMAIL_REQUIRED !== 'true') {
+    return 'preview';
+  }
+  return 'unconfigured';
+}
+
+function buildOtpEmailContent(fullName: string, otp: string): { subject: string; text: string; html: string } {
+  const safeName = escapeHtml(fullName);
+  const safeOtp = escapeHtml(otp);
+  const minutes = Math.round(OTP_TTL_MS / 60_000);
+  const subject = `${otp} is your Online Doorstep Supermarket verification code`;
+  const text = [
+    `Hello ${fullName},`,
+    '',
+    `Your Online Doorstep Supermarket verification code is: ${otp}`,
+    '',
+    `This code expires in ${minutes} minutes and can only be used once.`,
+    'If you did not try to create an account, you can safely ignore this email.',
+    '',
+    'Online Doorstep Supermarket',
+  ].join('\n');
+
+  const html = `
+  <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; background: #f8faf8; color: #0f172a;">
+    <div style="background: #ffffff; border: 1px solid #e0e7e2; border-radius: 14px; overflow: hidden;">
+      <div style="background: #14452f; padding: 20px 24px;">
+        <p style="margin: 0; font-size: 18px; font-weight: 700; color: #ffffff;">Online Doorstep Supermarket</p>
+        <p style="margin: 4px 0 0; font-size: 12px; color: #cce6d8;">Email Verification</p>
+      </div>
+      <div style="padding: 24px;">
+        <p style="margin: 0 0 12px; font-size: 15px;">Hello <strong>${safeName}</strong>,</p>
+        <p style="margin: 0 0 18px; font-size: 14px; color: #475569; line-height: 1.5;">
+          Enter the 6-digit one-time verification code below to finish creating your customer account.
+        </p>
+        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 16px; text-align: center; margin: 0 0 18px;">
+          <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 32px; font-weight: 700; letter-spacing: 8px; color: #047857;">${safeOtp}</span>
+        </div>
+        <p style="margin: 0 0 8px; font-size: 12px; color: #64748b;">
+          This code expires in <strong>${minutes} minutes</strong> and can only be used once. Do not share it with anyone.
+        </p>
+        <p style="margin: 0; font-size: 12px; color: #94a3b8;">
+          If you did not request this account, you can safely ignore this message.
+        </p>
+      </div>
+    </div>
+  </div>`;
+
+  return { subject, text, html };
+}
+
+export async function dispatchOtpEmail(
+  toEmail: string,
+  fullName: string,
+  otp: string
+): Promise<{ deliveryMode: 'email' | 'preview'; previewOtp?: string; error?: string }> {
+  const mode = getEmailOtpProviderMode();
+  const from =
+    process.env.EMAIL_FROM?.trim() ||
+    process.env.SMTP_USER?.trim() ||
+    'Online Doorstep Supermarket <no-reply@doorstep.co.ke>';
+
+  if (mode === 'unconfigured') {
+    return {
+      deliveryMode: 'email',
+      error: 'Email verification service is not configured yet. Please configure RESEND_API_KEY or SMTP credentials.',
+    };
+  }
+
+  if (mode === 'preview') {
+    return { deliveryMode: 'preview', previewOtp: otp };
+  }
+
+  const content = buildOtpEmailContent(fullName, otp);
+
+  if (mode === 'resend') {
+    try {
+      const apiKey = process.env.RESEND_API_KEY!.trim();
+      const resp = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from,
+          to: [toEmail],
+          subject: content.subject,
+          html: content.html,
+          text: content.text,
+        }),
+      });
+      if (!resp.ok) {
+        console.error(`Resend email delivery failed with status ${resp.status}`);
+        return { deliveryMode: 'email', error: 'Could not send verification email right now. Please try again.' };
+      }
+      return { deliveryMode: 'email' };
+    } catch {
+      console.error('Resend email delivery encountered a network error');
+      return { deliveryMode: 'email', error: 'Could not reach the email delivery service. Please try again.' };
+    }
+  }
+
+  // SMTP delivery via nodemailer
+  try {
+    const port = Number(process.env.SMTP_PORT) || 587;
+    const secure = process.env.SMTP_SECURE === 'true' || port === 465;
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST!.trim(),
+      port,
+      secure,
+      auth: {
+        user: process.env.SMTP_USER!.trim(),
+        pass: process.env.SMTP_PASS!.trim(),
+      },
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 12_000,
+    });
+    await transporter.sendMail({
+      from,
+      to: toEmail,
+      subject: content.subject,
+      text: content.text,
+      html: content.html,
+    });
+    return { deliveryMode: 'email' };
+  } catch {
+    console.error('SMTP email delivery failed');
+    return { deliveryMode: 'email', error: 'Could not send verification email via SMTP. Please check email settings or try again.' };
+  }
+}
+
+export async function createOrReplaceSignupChallenge(input: {
+  fullName: string;
+  email: string;
+  phone: string;
+  passwordHash: string;
+}): Promise<
+  | {
+      ok: true;
+      challengeId: string;
+      expiresAt: string;
+      resendAvailableInSeconds: number;
+      deliveryMode: 'email' | 'preview';
+      previewOtp?: string;
+    }
+  | { ok: false; status: number; error: string }
+> {
+  const now = Date.now();
+  pruneExpiredChallenges(now);
+
+  const emailLower = input.email.trim().toLowerCase();
+  const prevId = challengeIdByEmail.get(emailLower);
+  if (prevId) {
+    const prev = challengesById.get(prevId);
+    if (prev) {
+      const wait = getResendCooldownSeconds(prev.lastSentAtMs, now, OTP_RESEND_COOLDOWN_MS);
+      if (wait > 0) {
+        return {
+          ok: false,
+          status: 429,
+          error: `Please wait ${wait}s before requesting another verification code.`,
+        };
+      }
+      challengesById.delete(prevId);
+    }
+    challengeIdByEmail.delete(emailLower);
+  }
+
+  const challengeId = `otp-${crypto.randomBytes(16).toString('base64url')}`;
+  const otp = generateSixDigitOtp();
+  const dispatched = await dispatchOtpEmail(emailLower, input.fullName, otp);
+  if (dispatched.error) {
+    return { ok: false, status: 503, error: dispatched.error };
+  }
+
+  const challenge: PendingSignupChallenge = {
+    challengeId,
+    fullName: input.fullName,
+    email: emailLower,
+    phone: input.phone,
+    passwordHash: input.passwordHash,
+    otpHash: computeOtpHash(challengeId, emailLower, otp),
+    attempts: 0,
+    resendCount: 0,
+    createdAtMs: now,
+    lastSentAtMs: now,
+    expiresAtMs: now + OTP_TTL_MS,
+  };
+
+  challengesById.set(challengeId, challenge);
+  challengeIdByEmail.set(emailLower, challengeId);
+
+  return {
+    ok: true,
+    challengeId,
+    expiresAt: new Date(challenge.expiresAtMs).toISOString(),
+    resendAvailableInSeconds: Math.round(OTP_RESEND_COOLDOWN_MS / 1000),
+    deliveryMode: dispatched.deliveryMode,
+    ...(dispatched.previewOtp ? { previewOtp: dispatched.previewOtp } : {}),
+  };
+}
+
+export async function resendSignupChallengeOtp(input: {
+  challengeId?: string;
+  email: string;
+}): Promise<
+  | {
+      ok: true;
+      challengeId: string;
+      expiresAt: string;
+      resendAvailableInSeconds: number;
+      deliveryMode: 'email' | 'preview';
+      previewOtp?: string;
+    }
+  | { ok: false; status: number; error: string }
+> {
+  const now = Date.now();
+  pruneExpiredChallenges(now);
+
+  const emailLower = input.email.trim().toLowerCase();
+  const id = input.challengeId || challengeIdByEmail.get(emailLower);
+  const challenge = id ? challengesById.get(id) : undefined;
+  if (!challenge || challenge.email !== emailLower) {
+    return {
+      ok: false,
+      status: 404,
+      error: 'Your verification session expired. Please submit your signup details again.',
+    };
+  }
+  if (challenge.resendCount >= OTP_MAX_RESENDS) {
+    challengesById.delete(challenge.challengeId);
+    challengeIdByEmail.delete(emailLower);
+    return {
+      ok: false,
+      status: 429,
+      error: 'Maximum resend limit reached. Please start a fresh signup request.',
+    };
+  }
+  const wait = getResendCooldownSeconds(challenge.lastSentAtMs, now, OTP_RESEND_COOLDOWN_MS);
+  if (wait > 0) {
+    return {
+      ok: false,
+      status: 429,
+      error: `Please wait ${wait}s before requesting another code.`,
+    };
+  }
+
+  const otp = generateSixDigitOtp();
+  const dispatched = await dispatchOtpEmail(emailLower, challenge.fullName, otp);
+  if (dispatched.error) {
+    return { ok: false, status: 503, error: dispatched.error };
+  }
+
+  challenge.otpHash = computeOtpHash(challenge.challengeId, emailLower, otp);
+  challenge.attempts = 0;
+  challenge.resendCount += 1;
+  challenge.lastSentAtMs = now;
+  challenge.expiresAtMs = now + OTP_TTL_MS;
+
+  return {
+    ok: true,
+    challengeId: challenge.challengeId,
+    expiresAt: new Date(challenge.expiresAtMs).toISOString(),
+    resendAvailableInSeconds: Math.round(OTP_RESEND_COOLDOWN_MS / 1000),
+    deliveryMode: dispatched.deliveryMode,
+    ...(dispatched.previewOtp ? { previewOtp: dispatched.previewOtp } : {}),
+  };
+}
+
+export function verifyAndConsumeSignupOtp(input: {
+  challengeId?: string;
+  email: string;
+  otp: string;
+}):
+  | { ok: true; signup: { fullName: string; email: string; phone: string; passwordHash: string } }
+  | { ok: false; status: number; error: string } {
+  const now = Date.now();
+  pruneExpiredChallenges(now);
+
+  const emailLower = input.email.trim().toLowerCase();
+  const id = input.challengeId || challengeIdByEmail.get(emailLower);
+  const challenge = id ? challengesById.get(id) : undefined;
+  if (!challenge || challenge.email !== emailLower) {
+    return {
+      ok: false,
+      status: 400,
+      error: 'No active verification code found for this email. Please request a new code.',
+    };
+  }
+
+  const status = evaluateOtpChallengeStatus(
+    { expiresAtMs: challenge.expiresAtMs, attempts: challenge.attempts, maxAttempts: OTP_MAX_ATTEMPTS },
+    now
+  );
+  if (status === 'expired') {
+    challengesById.delete(challenge.challengeId);
+    challengeIdByEmail.delete(emailLower);
+    return {
+      ok: false,
+      status: 400,
+      error: 'That verification code has expired. Please request a new code.',
+    };
+  }
+  if (status === 'locked') {
+    challengesById.delete(challenge.challengeId);
+    challengeIdByEmail.delete(emailLower);
+    return {
+      ok: false,
+      status: 429,
+      error: 'Too many incorrect attempts. Please request a new verification code.',
+    };
+  }
+
+  const match = verifyOtpHash(challenge.challengeId, emailLower, input.otp.trim(), challenge.otpHash);
+  if (!match) {
+    challenge.attempts += 1;
+    const remaining = OTP_MAX_ATTEMPTS - challenge.attempts;
+    if (remaining <= 0) {
+      challengesById.delete(challenge.challengeId);
+      challengeIdByEmail.delete(emailLower);
+      return {
+        ok: false,
+        status: 429,
+        error: 'Too many incorrect attempts. Please request a new verification code.',
+      };
+    }
+    return {
+      ok: false,
+      status: 400,
+      error: `Incorrect verification code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`,
+    };
+  }
+
+  // Single-use consume
+  challengesById.delete(challenge.challengeId);
+  if (challengeIdByEmail.get(emailLower) === challenge.challengeId) {
+    challengeIdByEmail.delete(emailLower);
+  }
+
+  return {
+    ok: true,
+    signup: {
+      fullName: challenge.fullName,
+      email: challenge.email,
+      phone: challenge.phone,
+      passwordHash: challenge.passwordHash,
+    },
+  };
+}

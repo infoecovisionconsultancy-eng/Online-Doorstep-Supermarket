@@ -50,9 +50,9 @@ export function Header({ route, cartCount, onNavigate, onOpenCart }: HeaderProps
           className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#14452F] whitespace-nowrap shrink-0 cursor-pointer"
         >
           <img
-            src="/src/assets/images/doorstep_trolley_logo_1797752779499.jpg"
-            alt="Online Doorstep Supermarket trolley logo"
-            className="w-9 h-9 rounded-lg object-contain bg-white border border-[#E0E7E2] p-0.5 shrink-0"
+            src="/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png"
+            alt="Online Doorstep Supermarket logo"
+            className="w-10 h-10 rounded-full object-contain bg-white shrink-0"
           />
           <span>Online Doorstep</span>
         </button>

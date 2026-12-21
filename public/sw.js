@@ -1,5 +1,15 @@
-const CACHE_NAME = 'doorstep-supermarket-v1';
-const STATIC_ASSETS = ['/', '/manifest.json', '/icon.svg'];
+const CACHE_NAME = 'doorstep-supermarket-v2';
+const STATIC_ASSETS = [
+  '/',
+  '/manifest.json',
+  '/favicon.ico',
+  '/favicon-32x32.png',
+  '/apple-touch-icon.png',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon-maskable-512.png',
+  '/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

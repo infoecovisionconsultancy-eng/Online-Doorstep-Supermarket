@@ -23,8 +23,9 @@ import type {
 import { api } from '../lib/api';
 import { formatKES } from '../utils/commerce';
 import { LiveDeliveryMap } from './LiveDeliveryMap';
+import { CustomerOtpSignupForm } from './CustomerOtpSignupForm';
 
-const LOGO_URL = '/src/assets/images/doorstep_trolley_logo_1797752779499.jpg';
+const LOGO_URL = '/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png';
 
 const TRACK_STEPS: OrderStatus[] = [
   'Pending',
@@ -82,6 +83,7 @@ export function CustomerDashboardView({
   const [showLiveMap, setShowLiveMap] = useState(false);
 
   // Auth / quick demo sign-in state for guests
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
@@ -173,67 +175,109 @@ export function CustomerDashboardView({
             <div className="flex items-center gap-3.5">
               <img
                 src={LOGO_URL}
-                alt="Online Doorstep logo"
-                className="w-12 h-12 rounded-xl object-contain bg-white border border-slate-200 p-1 shrink-0"
+                alt="Online Doorstep Supermarket logo"
+                className="w-14 h-14 rounded-full object-contain bg-white p-0.5 shrink-0"
               />
               <div>
                 <p className="text-xs font-semibold text-[#047857]">Kenya Customer Account</p>
                 <h2 className="font-display text-2xl font-bold text-[#0F172A]">
-                  Sign in to your Dashboard
+                  {authMode === 'login' ? 'Sign in to your Dashboard' : 'Create your Account'}
                 </h2>
               </div>
             </div>
             <p className="text-sm text-[#475569]">
-              Track live deliveries across Kenya, reorder groceries, furniture &amp; electronics, manage saved addresses, and redeem loyalty points.
+              {authMode === 'login'
+                ? 'Track live deliveries across Kenya, reorder groceries, furniture & electronics, manage saved addresses, and redeem loyalty points.'
+                : 'Sign up with your email address and verify your 6-digit OTP code to unlock 50 welcome loyalty points and faster checkout.'}
             </p>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleLogin(email, password);
-              }}
-              className="space-y-3"
-            >
-              <input
-                type="email"
-                required
-                placeholder="Customer email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#059669]"
-              />
-              <input
-                type="password"
-                required
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#059669]"
-              />
-              <button
-                type="submit"
-                disabled={signingIn}
-                className="w-full h-11 rounded-lg bg-gradient-to-r from-[#047857] to-[#0F766E] text-white text-sm font-bold hover:opacity-95 disabled:opacity-60 cursor-pointer"
-              >
-                {signingIn ? 'Signing in…' : 'Sign in'}
-              </button>
-            </form>
-
-            <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs text-[#475569]">
-                Demo account: <span className="font-mono font-semibold text-[#0F172A]">amina.demo@doorstep.co.ke</span>
-              </span>
+            <div className="flex gap-2 border-b border-slate-200 pb-3" role="tablist" aria-label="Customer authentication mode">
               <button
                 type="button"
-                disabled={signingIn}
-                onClick={() => handleLogin('amina.demo@doorstep.co.ke', 'Customer123!')}
-                className="px-4 py-2 rounded-lg bg-[#ECFDF5] border border-[#059669] text-[#047857] text-xs font-bold hover:bg-[#059669] hover:text-white transition-colors cursor-pointer"
+                role="tab"
+                aria-selected={authMode === 'login'}
+                onClick={() => {
+                  setAuthMode('login');
+                  setAuthError(null);
+                }}
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold cursor-pointer ${
+                  authMode === 'login' ? 'bg-[#14452F] text-white' : 'text-[#475569] hover:bg-slate-100'
+                }`}
               >
-                Load demo customer
+                Sign in
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authMode === 'signup'}
+                onClick={() => {
+                  setAuthMode('signup');
+                  setAuthError(null);
+                }}
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold cursor-pointer ${
+                  authMode === 'signup' ? 'bg-[#14452F] text-white' : 'text-[#475569] hover:bg-slate-100'
+                }`}
+              >
+                Create account (OTP)
               </button>
             </div>
 
-            {authError && <p className="text-xs font-medium text-[#BE123C]">{authError}</p>}
+            {authMode === 'login' ? (
+              <>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleLogin(email, password);
+                  }}
+                  className="space-y-3"
+                >
+                  <input
+                    type="email"
+                    required
+                    placeholder="Customer email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full h-11 px-3.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#059669]"
+                  />
+                  <input
+                    type="password"
+                    required
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full h-11 px-3.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#059669]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={signingIn}
+                    className="w-full h-11 rounded-lg bg-gradient-to-r from-[#047857] to-[#0F766E] text-white text-sm font-bold hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                  >
+                    {signingIn ? 'Signing in…' : 'Sign in'}
+                  </button>
+                </form>
+
+                <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-xs text-[#475569]">
+                    Demo account: <span className="font-mono font-semibold text-[#0F172A]">amina.demo@doorstep.co.ke</span>
+                  </span>
+                  <button
+                    type="button"
+                    disabled={signingIn}
+                    onClick={() => handleLogin('amina.demo@doorstep.co.ke', 'Customer123!')}
+                    className="px-4 py-2 rounded-lg bg-[#ECFDF5] border border-[#059669] text-[#047857] text-xs font-bold hover:bg-[#059669] hover:text-white transition-colors cursor-pointer"
+                  >
+                    Load demo customer
+                  </button>
+                </div>
+
+                {authError && <p className="text-xs font-medium text-[#BE123C]">{authError}</p>}
+              </>
+            ) : (
+              <CustomerOtpSignupForm
+                onSuccess={(user, token) => onAuthSuccess(user, token)}
+                onNotify={onNotify}
+              />
+            )}
           </div>
         </div>
 
@@ -311,8 +355,8 @@ export function CustomerDashboardView({
         <div className="flex items-center gap-4 min-w-0">
           <img
             src={LOGO_URL}
-            alt="Online Doorstep logo"
-            className="w-14 h-14 rounded-2xl object-contain bg-white p-1.5 shrink-0 shadow-xs"
+            alt="Online Doorstep Supermarket logo"
+            className="w-16 h-16 rounded-full object-contain bg-white p-0.5 shrink-0 shadow-xs"
           />
           <div className="min-w-0">
             <p className="text-xs font-semibold text-[#A7F3D0]">Customer Dashboard · {customer.phone}</p>

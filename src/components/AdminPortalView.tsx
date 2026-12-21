@@ -69,7 +69,7 @@ import { LocationDirectoryTab } from './LocationDirectoryTab';
 import { RiderGpsControlPanel } from './RiderGpsControlPanel';
 import { SecurityCenterTab } from './SecurityCenterTab';
 
-const LOGO_URL = '/src/assets/images/doorstep_trolley_logo_1797752779499.jpg';
+const LOGO_URL = '/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png';
 const CATEGORY_COLORS = ['#059669', '#2563EB', '#0D9488', '#D97706', '#7C3AED', '#E11D48', '#0284C7', '#EA580C'];
 
 type AdminTab =
@@ -502,8 +502,8 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
         <div className="flex items-center gap-4">
           <img
             src={LOGO_URL}
-            alt="Online Doorstep logo"
-            className="w-14 h-14 rounded-2xl object-contain bg-white p-1.5 shrink-0 shadow-xs"
+            alt="Online Doorstep Supermarket logo"
+            className="w-16 h-16 rounded-full object-contain bg-white p-0.5 shrink-0 shadow-xs"
           />
           <div>
             <p className="text-xs font-semibold text-[#A7F3D0]">Central Nairobi Supermarket Operations</p>

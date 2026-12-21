@@ -368,14 +368,14 @@ export function HomeView({
           <div>
             <div className="flex items-center gap-2.5">
               <img
-                src="/src/assets/images/doorstep_trolley_logo_1797752779499.jpg"
-                alt="Online Doorstep Supermarket trolley logo"
-                className="w-9 h-9 rounded-lg object-contain bg-white border border-[#E0E7E2] p-0.5 shrink-0"
+                src="/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png"
+                alt="Online Doorstep Supermarket logo"
+                className="w-10 h-10 rounded-full object-contain bg-white shrink-0"
               />
               <p className="font-display text-lg font-bold text-[#14452F]">Online Doorstep</p>
             </div>
             <p className="mt-2 text-sm text-[#55635B] leading-relaxed">
-              Shop Smart. Order Easy. Delivered to Your Doorstep across Nairobi.
+              Shop Smart. Order Easy. Delivered to Your Doorstep across Nairobi and nationwide Kenya.
             </p>
           </div>
           <div>

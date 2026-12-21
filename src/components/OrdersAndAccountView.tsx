@@ -4,6 +4,7 @@ import type { BankAccount, CustomerProfile, DeliveryZone, Order, OrderStatus, Pu
 import { api } from '../lib/api';
 import { formatKES } from '../utils/commerce';
 import { LiveDeliveryMap } from './LiveDeliveryMap';
+import { CustomerOtpSignupForm } from './CustomerOtpSignupForm';
 
 const TRACK_MILESTONES: OrderStatus[] = [
   'Pending',
@@ -383,8 +384,6 @@ export function AccountView({
   const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [addrStreet, setAddrStreet] = useState('');
   const [addrZone, setAddrZone] = useState(zones.find((z) => z.active)?.id || '');
@@ -397,17 +396,6 @@ export function AccountView({
       onAuthSuccess(res.kind, res.user, res.token);
     } catch (err) {
       setNotice(err instanceof Error ? err.message : 'Sign-in failed.');
-    }
-  };
-
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setNotice(null);
-    try {
-      const res = await api.register({ fullName, email, phone, password });
-      onAuthSuccess('customer', res.user, res.token);
-    } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'Registration failed.');
     }
   };
 
@@ -455,24 +443,24 @@ export function AccountView({
             </div>
 
             {authTab === 'login' ? (
-              <form onSubmit={handleLogin} className="mt-5 space-y-4">
-                <input type="email" required placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-[#E0E7E2] text-sm" />
-                <input type="password" required placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-[#E0E7E2] text-sm" />
-                <button type="submit" className="w-full h-11 rounded-lg bg-[#14452F] text-white text-sm font-semibold cursor-pointer">Sign in</button>
-                <p className="text-xs text-[#55635B]">
-                  Demo customer: <span className="font-mono">amina.demo@doorstep.co.ke</span> / <span className="font-mono">Customer123!</span>
-                </p>
-              </form>
+              <>
+                <form onSubmit={handleLogin} className="mt-5 space-y-4">
+                  <input type="email" required placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-[#E0E7E2] text-sm" />
+                  <input type="password" required placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-[#E0E7E2] text-sm" />
+                  <button type="submit" className="w-full h-11 rounded-lg bg-[#14452F] text-white text-sm font-semibold cursor-pointer">Sign in</button>
+                  <p className="text-xs text-[#55635B]">
+                    Demo customer: <span className="font-mono">amina.demo@doorstep.co.ke</span> / <span className="font-mono">Customer123!</span>
+                  </p>
+                </form>
+                {notice && <p className="mt-3 text-xs text-[#9A3412]">{notice}</p>}
+              </>
             ) : (
-              <form onSubmit={handleRegister} className="mt-5 space-y-4">
-                <input required placeholder="Full name" value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-[#E0E7E2] text-sm" />
-                <input type="email" required placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-[#E0E7E2] text-sm" />
-                <input required placeholder="Kenyan mobile (e.g. 0712 345 678)" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-[#E0E7E2] text-sm" />
-                <input type="password" required minLength={6} placeholder="Create password (6+ chars)" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-[#E0E7E2] text-sm" />
-                <button type="submit" className="w-full h-11 rounded-lg bg-[#14452F] text-white text-sm font-semibold cursor-pointer">Register</button>
-              </form>
+              <div className="mt-5">
+                <CustomerOtpSignupForm
+                  onSuccess={(user, token) => onAuthSuccess('customer', user, token)}
+                />
+              </div>
             )}
-            {notice && <p className="mt-3 text-xs text-[#9A3412]">{notice}</p>}
           </div>
         ) : (
           <div className="bg-white border border-[#E0E7E2] rounded-2xl p-6 sm:p-8 space-y-5">
