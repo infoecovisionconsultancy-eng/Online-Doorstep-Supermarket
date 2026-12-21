@@ -67,7 +67,7 @@ export function AdminHirePurchaseTab({ onNotify }: { onNotify: (msg: string) => 
       setSummary(res.summary);
       setSelectedId((prev) => (prev && res.plans.some((p) => p.id === prev) ? prev : res.plans[0]?.id ?? null));
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Could not load Hire Purchase plans.');
+      onNotify(err instanceof Error ? err.message : 'Could not load Lipa Mdogo Mdogo plans.');
     } finally {
       setLoading(false);
     }
@@ -166,7 +166,7 @@ export function AdminHirePurchaseTab({ onNotify }: { onNotify: (msg: string) => 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-bold text-[#0F172A]">
-            Hire Purchase Quotes, Balances & Overdue Alerts
+            Lipa Mdogo Mdogo Quotes, Balances & Overdue Alerts
           </h2>
           <p className="text-xs text-[#64748B]">
             Non-food items (KSh 5,000+) on 4- or 5-month plans. Automated unique receipt generated once per verified payment.
@@ -228,7 +228,7 @@ export function AdminHirePurchaseTab({ onNotify }: { onNotify: (msg: string) => 
           <div className="xl:col-span-5 space-y-2.5">
             {plans.length === 0 ? (
               <div className="rounded-xl bg-white border border-slate-200 p-6 text-center text-xs text-[#64748B]">
-                No Hire Purchase quotes yet.
+                No Lipa Mdogo Mdogo quotes yet.
               </div>
             ) : (
               plans.map((p) => {

@@ -298,7 +298,7 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
     { id: 'products', label: 'Products', icon: Package },
     { id: 'inventory', label: 'Inventory', icon: Boxes },
     { id: 'orders', label: 'Orders', icon: ShoppingCart },
-    { id: 'hire-purchase', label: 'Hire Purchase', icon: CalendarClock },
+    { id: 'hire-purchase', label: 'Lipa Mdogo Mdogo', icon: CalendarClock },
     { id: 'delivery', label: 'Delivery & Riders', icon: Truck },
     { id: 'locations', label: 'Location Directory', icon: MapPin },
     { id: 'finance', label: 'Payments & P&L', icon: Wallet },

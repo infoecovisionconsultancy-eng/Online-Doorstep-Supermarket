@@ -470,7 +470,7 @@ export function CustomerDashboardView({
         {[
           { id: 'overview', label: 'Overview', icon: Package },
           { id: 'orders', label: `My Orders (${orders.length})`, icon: Truck },
-          { id: 'hire-purchase', label: `Hire Purchase (${hpPlans.length})`, icon: CalendarClock },
+          { id: 'hire-purchase', label: `Lipa Mdogo Mdogo (${hpPlans.length})`, icon: CalendarClock },
           { id: 'wishlist', label: `Wishlist (${wishlistProducts.length})`, icon: Heart },
           { id: 'addresses', label: 'Addresses & Alerts', icon: MapPin },
         ].map((t) => {
@@ -796,9 +796,9 @@ export function CustomerDashboardView({
         <div className="space-y-4">
           {hpPlans.length === 0 ? (
             <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-2">
-              <p className="font-display text-base font-bold text-[#0F172A]">No Hire Purchase plans yet</p>
+              <p className="font-display text-base font-bold text-[#0F172A]">No Lipa Mdogo Mdogo plans yet</p>
               <p className="text-xs text-[#64748B]">
-                Open the Hire Purchase page in the top navigation to request a 4- or 5-month quote on laptops, phones, furniture, or electronics.
+                Open the Lipa Mdogo Mdogo page in the top navigation to request a 4- or 5-month quote on laptops, phones, furniture, or electronics.
               </p>
             </div>
           ) : (

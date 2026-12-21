@@ -234,7 +234,7 @@ export async function runHirePurchaseDueAlerts(
       actorName,
       actorRole,
       'HP_ALERTS_DISPATCHED',
-      'Hire Purchase',
+      'Lipa Mdogo Mdogo',
       `Sent ${remindersSent} due reminder(s) and ${overdueSent} overdue alert(s).`
     );
     persistStore();
@@ -328,7 +328,7 @@ export function registerHirePurchaseRoutes(
       }
       if (!isHirePurchaseEligible(prod)) {
         res.status(400).json({
-          error: `"${prod.name}" is excluded from Hire Purchase. Only expensive non-food items (KSh ${HP_MIN_ITEM_PRICE_KES.toLocaleString('en-KE')}+) qualify.`,
+          error: `"${prod.name}" is excluded from Lipa Mdogo Mdogo. Only expensive non-food items (KSh ${HP_MIN_ITEM_PRICE_KES.toLocaleString('en-KE')}+) qualify.`,
         });
         return;
       }
@@ -354,7 +354,7 @@ export function registerHirePurchaseRoutes(
         startDateIso: startIso,
       });
     } catch (err) {
-      res.status(400).json({ error: err instanceof Error ? err.message : 'Invalid Hire Purchase terms.' });
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Invalid Lipa Mdogo Mdogo terms.' });
       return;
     }
 
@@ -409,7 +409,7 @@ export function registerHirePurchaseRoutes(
       req.session?.role ?? 'customer',
       'HP_QUOTE_CREATED',
       quoteNumber,
-      `${plan.termMonths}-month Hire Purchase quote (${plan.items.length} item line(s), total KSh ${plan.totalHirePurchasePrice}).`
+      `${plan.termMonths}-month Lipa Mdogo Mdogo quote (${plan.items.length} item line(s), total KSh ${plan.totalHirePurchasePrice}).`
     );
     persistStore();
 
@@ -423,7 +423,7 @@ export function registerHirePurchaseRoutes(
   // ---------- CUSTOMER'S OWN HIRE PURCHASE PLANS ----------
   app.get('/api/hire-purchase/my', (req, res) => {
     if (!req.session || req.session.kind !== 'customer') {
-      res.status(401).json({ error: 'Please sign in as a customer to view your Hire Purchase plans.' });
+      res.status(401).json({ error: 'Please sign in as a customer to view your Lipa Mdogo Mdogo plans.' });
       return;
     }
     const store = getStore();
@@ -442,7 +442,7 @@ export function registerHirePurchaseRoutes(
     const store = getStore();
     const plan = store.hirePurchasePlans.find((p) => p.quoteNumber.toUpperCase() === qn);
     if (!plan) {
-      res.status(404).json({ error: `Hire Purchase quote "${qn}" was not found.` });
+      res.status(404).json({ error: `Lipa Mdogo Mdogo quote "${qn}" was not found.` });
       return;
     }
     refreshPlanScheduleState(plan);
@@ -471,7 +471,7 @@ export function registerHirePurchaseRoutes(
     const store = getStore();
     const plan = store.hirePurchasePlans.find((p) => p.quoteNumber.toUpperCase() === qn);
     if (!plan) {
-      res.status(404).json({ error: 'Hire Purchase quote not found.' });
+      res.status(404).json({ error: 'Lipa Mdogo Mdogo quote not found.' });
       return;
     }
     if (plan.status === 'Cancelled' || plan.status === 'Released') {
@@ -480,7 +480,7 @@ export function registerHirePurchaseRoutes(
     }
     refreshPlanScheduleState(plan);
     if (plan.remainingBalance <= 0) {
-      res.status(400).json({ error: 'This Hire Purchase plan is already fully cleared.' });
+      res.status(400).json({ error: 'This Lipa Mdogo Mdogo plan is already fully cleared.' });
       return;
     }
 
@@ -572,7 +572,7 @@ export function registerHirePurchaseRoutes(
     const store = getStore();
     const plan = store.hirePurchasePlans.find((p) => p.id === req.params.id);
     if (!plan) {
-      res.status(404).json({ error: 'Hire Purchase plan not found.' });
+      res.status(404).json({ error: 'Lipa Mdogo Mdogo plan not found.' });
       return;
     }
     if (plan.status === 'Cancelled' || plan.status === 'Released') {
@@ -639,7 +639,7 @@ export function registerHirePurchaseRoutes(
     const store = getStore();
     const plan = store.hirePurchasePlans.find((p) => p.id === req.params.id);
     if (!plan) {
-      res.status(404).json({ error: 'Hire Purchase plan not found.' });
+      res.status(404).json({ error: 'Lipa Mdogo Mdogo plan not found.' });
       return;
     }
     const payment = plan.payments.find((p) => p.id === req.params.paymentId);
@@ -669,7 +669,7 @@ export function registerHirePurchaseRoutes(
     const store = getStore();
     const plan = store.hirePurchasePlans.find((p) => p.id === req.params.id);
     if (!plan) {
-      res.status(404).json({ error: 'Hire Purchase plan not found.' });
+      res.status(404).json({ error: 'Lipa Mdogo Mdogo plan not found.' });
       return;
     }
     if (plan.remainingBalance <= 0) {
@@ -713,7 +713,7 @@ export function registerHirePurchaseRoutes(
     const store = getStore();
     const plan = store.hirePurchasePlans.find((p) => p.id === req.params.id);
     if (!plan) {
-      res.status(404).json({ error: 'Hire Purchase plan not found.' });
+      res.status(404).json({ error: 'Lipa Mdogo Mdogo plan not found.' });
       return;
     }
     refreshPlanScheduleState(plan);
@@ -747,7 +747,7 @@ export function registerHirePurchaseRoutes(
     const store = getStore();
     const plan = store.hirePurchasePlans.find((p) => p.id === req.params.id);
     if (!plan) {
-      res.status(404).json({ error: 'Hire Purchase plan not found.' });
+      res.status(404).json({ error: 'Lipa Mdogo Mdogo plan not found.' });
       return;
     }
     if (plan.status === 'Released') {
@@ -757,7 +757,7 @@ export function registerHirePurchaseRoutes(
     const actor = opts.getActor(req);
     plan.status = 'Cancelled';
     plan.updatedAt = new Date().toISOString();
-    addAuditLog(actor.name, actor.role, 'HP_PLAN_CANCELLED', plan.quoteNumber, 'Hire Purchase plan cancelled by admin.');
+    addAuditLog(actor.name, actor.role, 'HP_PLAN_CANCELLED', plan.quoteNumber, 'Lipa Mdogo Mdogo plan cancelled by admin.');
     persistStore();
     res.json({ plan });
   });

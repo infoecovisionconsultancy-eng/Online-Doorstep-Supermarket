@@ -44,7 +44,7 @@ export function HirePurchaseReceiptModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
-      aria-label={isQuoteMode ? 'Official Hire Purchase Quote' : 'Official Hire Purchase Receipt'}
+      aria-label={isQuoteMode ? 'Official Lipa Mdogo Mdogo Quote' : 'Official Lipa Mdogo Mdogo Receipt'}
     >
       <div className="bg-white rounded-2xl border border-[#E0E7E2] shadow-xl w-full max-w-2xl overflow-hidden my-auto">
         <div className="flex items-center justify-between px-6 py-4 bg-[#14452F] text-white print:bg-white print:text-[#14452F] print:border-b print:border-[#E0E7E2]">
@@ -53,7 +53,7 @@ export function HirePurchaseReceiptModal({
             <div>
               <p className="font-display text-base font-bold leading-tight">Online Doorstep Supermarket</p>
               <p className="text-xs text-[#CCE6D8] print:text-[#55635B]">
-                {isQuoteMode ? 'Official Hire Purchase Quote' : 'Official Automated Payment Receipt'}
+                {isQuoteMode ? 'Official Lipa Mdogo Mdogo Quote' : 'Official Automated Payment Receipt'}
               </p>
             </div>
           </div>
@@ -112,7 +112,7 @@ export function HirePurchaseReceiptModal({
                 </div>
                 <div className="p-4 space-y-2 tabular-nums">
                   <div className="flex justify-between">
-                    <span className="text-[#55635B]">Total Hire Purchase Price</span>
+                    <span className="text-[#55635B]">Total Lipa Mdogo Mdogo Price</span>
                     <span className="font-medium">{formatKES(receipt.totalHirePurchasePrice)}</span>
                   </div>
                   <div className="flex justify-between">
@@ -192,7 +192,7 @@ export function HirePurchaseReceiptModal({
                       <th className="text-left px-3 py-2 font-semibold">Item</th>
                       <th className="text-right px-3 py-2 font-semibold">Qty</th>
                       <th className="text-right px-3 py-2 font-semibold">Cash Price</th>
-                      <th className="text-right px-3 py-2 font-semibold">HP Total</th>
+                      <th className="text-right px-3 py-2 font-semibold">Plan Total</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E0E7E2] tabular-nums">
@@ -212,7 +212,7 @@ export function HirePurchaseReceiptModal({
                     <span>{formatKES(plan.cashSubtotal)}</span>
                   </div>
                   <div className="flex justify-between text-[#55635B]">
-                    <span>Hire Purchase Financing & Reservation ({Math.round(plan.markupRate * 100)}%)</span>
+                    <span>Lipa Mdogo Mdogo Financing & Reservation ({Math.round(plan.markupRate * 100)}%)</span>
                     <span>{formatKES(plan.markupAmount)}</span>
                   </div>
                   {plan.deliveryFee > 0 && (
@@ -222,7 +222,7 @@ export function HirePurchaseReceiptModal({
                     </div>
                   )}
                   <div className="flex justify-between text-sm font-bold text-[#14452F] pt-1.5 border-t border-[#E0E7E2]">
-                    <span>Total Hire Purchase Price</span>
+                    <span>Total Lipa Mdogo Mdogo Price</span>
                     <span>{formatKES(plan.totalHirePurchasePrice)}</span>
                   </div>
                   <div className="flex justify-between font-semibold text-[#17201B]">

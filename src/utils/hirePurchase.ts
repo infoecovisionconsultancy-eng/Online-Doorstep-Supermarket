@@ -5,7 +5,7 @@ import type {
   PublicProduct,
 } from '../shared/types';
 
-/** All food, beverage, grocery, personal care, baby, and cleaning categories are strictly excluded from Hire Purchase. */
+/** All food, beverage, grocery, personal care, baby, and cleaning categories are strictly excluded from Lipa Mdogo Mdogo. */
 export const HP_EXCLUDED_CATEGORY_IDS = new Set<string>([
   'cat-produce',
   'cat-meat-fish',
@@ -20,7 +20,7 @@ export const HP_EXCLUDED_CATEGORY_IDS = new Set<string>([
   'cat-frozen',
 ]);
 
-/** Minimum unit selling price (KES) required for Hire Purchase eligibility. */
+/** Minimum unit selling price (KES) required for Lipa Mdogo Mdogo eligibility. */
 export const HP_MIN_ITEM_PRICE_KES = 5000;
 
 /** Strict repayment durations allowed: 4 or 5 months only. */
@@ -38,7 +38,7 @@ export const HP_MAX_DEPOSIT_RATE = 0.8;
 
 /** Explicit pickup/delivery release rule displayed on every quote, receipt, and email. */
 export function buildHirePurchaseReleasePolicy(termMonths: HirePurchaseTermMonths): string {
-  return `Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Hire Purchase amount is cleared within ${termMonths} months (KSh 0 remaining balance).`;
+  return `Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Lipa Mdogo Mdogo amount is cleared within ${termMonths} months (KSh 0 remaining balance).`;
 }
 
 export function isHirePurchaseEligible(
@@ -91,16 +91,16 @@ export function calculateHirePurchaseQuote(input: {
 }): HirePurchaseQuoteCalculation {
   const { items, termMonths, startDateIso = new Date().toISOString() } = input;
   if (!HP_ALLOWED_TERMS.includes(termMonths)) {
-    throw new Error('Hire Purchase plans must be cleared within 4 or 5 months only.');
+    throw new Error('Lipa Mdogo Mdogo plans must be cleared within 4 or 5 months only.');
   }
   if (!items.length) {
-    throw new Error('Select at least one eligible item to generate a Hire Purchase quote.');
+    throw new Error('Select at least one eligible item to generate a Lipa Mdogo Mdogo quote.');
   }
 
   for (const entry of items) {
     if (!isHirePurchaseEligible(entry.product)) {
       throw new Error(
-        `"${entry.product.name}" is not eligible for Hire Purchase. Only non-food items priced at KSh ${HP_MIN_ITEM_PRICE_KES.toLocaleString('en-KE')} or above qualify.`
+        `"${entry.product.name}" is not eligible for Lipa Mdogo Mdogo. Only non-food items priced at KSh ${HP_MIN_ITEM_PRICE_KES.toLocaleString('en-KE')} or above qualify.`
       );
     }
     if (!Number.isInteger(entry.quantity) || entry.quantity < 1 || entry.quantity > 20) {
@@ -146,7 +146,7 @@ export function calculateHirePurchaseQuote(input: {
     const rounded = Math.round(input.requestedDepositAmount);
     if (rounded < minDeposit) {
       throw new Error(
-        `Minimum first deposit is KSh ${minDeposit.toLocaleString('en-KE')} (${Math.round(HP_MIN_DEPOSIT_RATE * 100)}% of total Hire Purchase price).`
+        `Minimum first deposit is KSh ${minDeposit.toLocaleString('en-KE')} (${Math.round(HP_MIN_DEPOSIT_RATE * 100)}% of total Lipa Mdogo Mdogo price).`
       );
     }
     if (rounded > maxDeposit) {

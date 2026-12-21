@@ -383,10 +383,10 @@ export function HomeView({
           <div className="mt-6 rounded-2xl bg-[#14452F] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-[#A7F3D0]">
-                Lipa Pole Pole · Excludes Food Stuff
+                Lipa Mdogo Mdogo · Excludes Food Stuff
               </p>
               <h4 className="mt-1 font-display text-lg sm:text-xl font-bold">
-                Buy High-Value Items on 4 or 5-Month Hire Purchase
+                Buy High-Value Items with 4 or 5-Month Lipa Mdogo Mdogo
               </h4>
               <p className="text-xs sm:text-sm text-[#DDECE4] mt-1">
                 Request an instant quote on laptops, phones, furniture, and electronics (KSh 5,000+). Pick up or receive delivery once fully cleared, with automated receipts and email reminders.
@@ -397,7 +397,7 @@ export function HomeView({
               onClick={() => onNavigate('hire-purchase')}
               className="shrink-0 px-5 py-2.5 rounded-lg bg-white text-[#14452F] text-sm font-semibold hover:bg-[#F2F7F4] cursor-pointer"
             >
-              View Hire Purchase →
+              View Lipa Mdogo Mdogo →
             </button>
           </div>
         </div>

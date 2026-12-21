@@ -28,7 +28,7 @@ interface HeaderProps {
 const NAV_ITEMS: Array<{ route: AppRoute; label: string }> = [
   { route: 'shop', label: 'Shop' },
   { route: 'categories', label: 'Categories' },
-  { route: 'hire-purchase', label: 'Hire Purchase' },
+  { route: 'hire-purchase', label: 'Lipa Mdogo Mdogo' },
   { route: 'digests', label: 'Digests' },
   { route: 'orders', label: 'Orders' },
   { route: 'dashboards', label: 'Dashboards' },

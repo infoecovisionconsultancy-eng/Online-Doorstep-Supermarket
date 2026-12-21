@@ -9770,7 +9770,7 @@
       "id": "bank-kcb-demo",
       "bankName": "KCB Bank Kenya",
       "accountName": "Online Doorstep Supermarket Ltd",
-      "accountNumber": "enc:v1:P3CDfMg9I1k7R0XI:fRW59wzOiAGtn4qIgBMyzw==:sV1Z3R2YlzkGPYpb",
+      "accountNumber": "enc:v1:dPKmp2NskKKOnkbN:BbD+aKHu2lUwCK/0WaLoKQ==:bB2H1Hcp60yWimqQ",
       "branchName": "Kilimani Branch",
       "paybillOrTill": "522522",
       "swiftCode": "KCBLKENX",
@@ -11362,7 +11362,7 @@
       "branchId": "br-nbo-kil",
       "branchName": "Nairobi Kilimani Flagship",
       "deliveryAddress": null,
-      "releasePolicy": "Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Hire Purchase amount is cleared within 5 months (KSh 0 remaining balance).",
+      "releasePolicy": "Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Lipa Mdogo Mdogo amount is cleared within 5 months (KSh 0 remaining balance).",
       "status": "Active",
       "hasOverdue": true,
       "nextDueDate": "2026-12-12T09:00:00.000Z",
@@ -11483,7 +11483,7 @@
           "totalPaidToDate": 18063,
           "isFullyCleared": false,
           "nextDueDate": "2026-11-12T09:00:00.000Z",
-          "releasePolicy": "Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Hire Purchase amount is cleared within 5 months (KSh 0 remaining balance).",
+          "releasePolicy": "Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Lipa Mdogo Mdogo amount is cleared within 5 months (KSh 0 remaining balance).",
           "issuedAt": "2026-10-12T10:16:54.050Z"
         },
         {
@@ -11506,7 +11506,7 @@
           "totalPaidToDate": 28900,
           "isFullyCleared": false,
           "nextDueDate": "2026-12-12T09:00:00.000Z",
-          "releasePolicy": "Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Hire Purchase amount is cleared within 5 months (KSh 0 remaining balance).",
+          "releasePolicy": "Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Lipa Mdogo Mdogo amount is cleared within 5 months (KSh 0 remaining balance).",
           "issuedAt": "2026-11-11T10:16:54.050Z"
         }
       ],
@@ -11515,7 +11515,7 @@
           "id": "hpe-demo-1",
           "type": "quote_created",
           "recipientEmail": "amina.hassan@example.co.ke",
-          "subject": "Hire Purchase Quote HPQ-2026-1001 (5-Month Plan)",
+          "subject": "Lipa Mdogo Mdogo Quote HPQ-2026-1001 (5-Month Plan)",
           "deliveryMode": "preview",
           "previewSummary": "Quote issued for 1x HP Pavilion 15 Core i5 (16GB / 512GB) (5 months).",
           "sentAt": "2026-10-12T10:16:54.050Z"
@@ -11565,7 +11565,7 @@
       "branchId": "br-nbo-kil",
       "branchName": "Nairobi Kilimani Flagship",
       "deliveryAddress": null,
-      "releasePolicy": "Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Hire Purchase amount is cleared within 4 months (KSh 0 remaining balance).",
+      "releasePolicy": "Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Lipa Mdogo Mdogo amount is cleared within 4 months (KSh 0 remaining balance).",
       "status": "Cleared",
       "hasOverdue": false,
       "nextDueDate": null,
@@ -11629,7 +11629,7 @@
           "balanceAfter": 0,
           "reference": "EQUITY-CLR-1002",
           "status": "Verified",
-          "note": "Full 4-month hire purchase balance cleared — ready for collection.",
+          "note": "Full 4-month Lipa Mdogo Mdogo balance cleared — ready for collection.",
           "recordedBy": "Esther Kamau",
           "verifiedBy": "Esther Kamau",
           "createdAt": "2026-12-19T10:16:54.050Z",
@@ -11657,7 +11657,7 @@
           "totalPaidToDate": 47594,
           "isFullyCleared": true,
           "nextDueDate": null,
-          "releasePolicy": "Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Hire Purchase amount is cleared within 4 months (KSh 0 remaining balance).",
+          "releasePolicy": "Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Lipa Mdogo Mdogo amount is cleared within 4 months (KSh 0 remaining balance).",
           "issuedAt": "2026-12-19T10:16:54.050Z"
         }
       ],

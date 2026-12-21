@@ -402,10 +402,45 @@ export function getStore(): DatabaseState {
             }
           }
         }
-        // Non-destructive Hire Purchase plans backfill
+        // Non-destructive Lipa Mdogo Mdogo plans backfill & label migration
         if (!Array.isArray(parsed.hirePurchasePlans)) {
           parsed.hirePurchasePlans = buildDemoHirePurchasePlans(parsed.products, parsed.branches, parsed.zones);
           migrated = true;
+        } else {
+          const renameTerm = (txt?: string) =>
+            typeof txt === 'string'
+              ? txt.replace(/hire purchase/gi, 'Lipa Mdogo Mdogo').replace(/lipa pole pole/gi, 'Lipa Mdogo Mdogo')
+              : txt;
+          for (const plan of parsed.hirePurchasePlans) {
+            const nextPolicy = renameTerm(plan.releasePolicy) ?? plan.releasePolicy;
+            if (nextPolicy !== plan.releasePolicy) {
+              plan.releasePolicy = nextPolicy;
+              migrated = true;
+            }
+            for (const r of plan.receipts ?? []) {
+              const rp = renameTerm(r.releasePolicy) ?? r.releasePolicy;
+              if (rp !== r.releasePolicy) {
+                r.releasePolicy = rp;
+                migrated = true;
+              }
+            }
+            for (const p of plan.payments ?? []) {
+              if (p.note) {
+                const pn = renameTerm(p.note) ?? p.note;
+                if (pn !== p.note) {
+                  p.note = pn;
+                  migrated = true;
+                }
+              }
+            }
+            for (const e of plan.emailLogs ?? []) {
+              const es = renameTerm(e.subject) ?? e.subject;
+              if (es !== e.subject) {
+                e.subject = es;
+                migrated = true;
+              }
+            }
+          }
         }
         cachedState = parsed;
         if (migrated) persistStore();

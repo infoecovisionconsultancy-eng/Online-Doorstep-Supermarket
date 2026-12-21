@@ -118,7 +118,7 @@ export function HirePurchaseView({ customer, onNotify }: HirePurchaseViewProps) 
       setBranchId((prev) => prev || res.branches[0]?.id || '');
       setZoneId((prev) => prev || res.zones[0]?.id || '');
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Could not load Hire Purchase catalogue.');
+      onNotify(err instanceof Error ? err.message : 'Could not load Lipa Mdogo Mdogo catalogue.');
     } finally {
       setLoading(false);
     }
@@ -248,7 +248,7 @@ export function HirePurchaseView({ customer, onNotify }: HirePurchaseViewProps) 
       setCustomDeposit('');
       setLookupNumber(res.plan.quoteNumber);
       setLookupEmail(res.plan.customerEmail);
-      onNotify(`Hire Purchase quote ${res.plan.quoteNumber} generated!`);
+      onNotify(`Lipa Mdogo Mdogo quote ${res.plan.quoteNumber} generated!`);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Unable to generate quote.');
     } finally {
@@ -310,10 +310,10 @@ export function HirePurchaseView({ customer, onNotify }: HirePurchaseViewProps) 
       <section className="rounded-2xl bg-[#14452F] text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         <div className="max-w-2xl space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#A7F3D0]">
-            Lipa Pole Pole · Non-Food High-Value Items Only
+            Non-Food High-Value Items Only · 25% First Deposit
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-            Hire Purchase (4 or 5 Months)
+            Lipa Mdogo Mdogo (4 or 5 Months)
           </h1>
           <p className="text-sm text-[#E0EFE7] leading-relaxed">
             Reserve laptops, phones, furniture, electronics, and sports gear priced at <strong>KSh 5,000+</strong> (food stuff excluded).
@@ -392,7 +392,7 @@ export function HirePurchaseView({ customer, onNotify }: HirePurchaseViewProps) 
               <p className="text-base font-bold text-[#17201B]">
                 ~{formatKES(createdQuote.monthlyInstalmentAmount)} / month
               </p>
-              <p className="text-[#55635B] mt-0.5">Total HP Price: {formatKES(createdQuote.totalHirePurchasePrice)}</p>
+              <p className="text-[#55635B] mt-0.5">Total Lipa Mdogo Mdogo Price: {formatKES(createdQuote.totalHirePurchasePrice)}</p>
             </div>
             <div>
               <p className="text-[#92400E] font-semibold">Release Condition</p>
@@ -420,7 +420,7 @@ export function HirePurchaseView({ customer, onNotify }: HirePurchaseViewProps) 
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                aria-label="Filter eligible Hire Purchase category"
+                aria-label="Filter eligible Lipa Mdogo Mdogo category"
                 className="px-3 py-2.5 rounded-lg border border-[#E0E7E2] bg-white text-sm"
               >
                 <option value="all">All eligible categories ({catalog.length})</option>
@@ -469,12 +469,12 @@ export function HirePurchaseView({ customer, onNotify }: HirePurchaseViewProps) 
 
                       <div className="grid grid-cols-2 gap-2 text-xs bg-[#F8FAF8] rounded-lg p-2.5 border border-[#E0E7E2] tabular-nums">
                         <div>
-                          <p className="text-[#55635B]">4-Month HP (+6%)</p>
+                          <p className="text-[#55635B]">4-Month Plan (+6%)</p>
                           <p className="font-bold text-[#14452F]">{formatKES(item.hirePurchase.plan4.total)}</p>
                           <p className="text-[11px] text-[#55635B]">Dep {formatKES(item.hirePurchase.plan4.deposit)}</p>
                         </div>
                         <div className="border-l border-[#E0E7E2] pl-2.5">
-                          <p className="text-[#55635B]">5-Month HP (+8%)</p>
+                          <p className="text-[#55635B]">5-Month Plan (+8%)</p>
                           <p className="font-bold text-[#14452F]">{formatKES(item.hirePurchase.plan5.total)}</p>
                           <p className="text-[11px] text-[#55635B]">Dep {formatKES(item.hirePurchase.plan5.deposit)}</p>
                         </div>
@@ -527,7 +527,7 @@ export function HirePurchaseView({ customer, onNotify }: HirePurchaseViewProps) 
             className="lg:col-span-5 xl:col-span-4 rounded-2xl bg-white border border-[#E0E7E2] p-5 space-y-4 lg:sticky lg:top-20"
           >
             <div>
-              <h2 className="font-display text-lg font-bold text-[#14452F]">Build Hire Purchase Quote</h2>
+              <h2 className="font-display text-lg font-bold text-[#14452F]">Build Lipa Mdogo Mdogo Quote</h2>
               <p className="text-xs text-[#55635B]">Propose your items, pick 4 or 5 months, and receive deposit instructions.</p>
             </div>
 
@@ -541,7 +541,7 @@ export function HirePurchaseView({ customer, onNotify }: HirePurchaseViewProps) 
                   <div key={prod.id} className="flex items-center justify-between gap-2 text-xs bg-[#F8FAF8] rounded-lg px-3 py-2 border border-[#E0E7E2]">
                     <div className="min-w-0">
                       <p className="font-medium text-[#17201B] truncate">{quantity}× {prod.name}</p>
-                      <p className="text-[11px] text-[#55635B] tabular-nums">HP: {formatKES(hpLine)}</p>
+                      <p className="text-[11px] text-[#55635B] tabular-nums">Plan Total: {formatKES(hpLine)}</p>
                     </div>
                     <button
                       type="button"
@@ -595,7 +595,7 @@ export function HirePurchaseView({ customer, onNotify }: HirePurchaseViewProps) 
                   </div>
                 )}
                 <div className="flex justify-between font-bold text-[#14452F] text-sm pt-1 border-t border-[#D4E4DA]">
-                  <span>Total Hire Purchase</span>
+                  <span>Total Lipa Mdogo Mdogo</span>
                   <span>{formatKES(previewCalc.totalHp)}</span>
                 </div>
                 <div className="flex justify-between font-semibold text-[#17201B]">
@@ -800,7 +800,7 @@ export function HirePurchaseView({ customer, onNotify }: HirePurchaseViewProps) 
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs tabular-nums">
                 <div className="rounded-xl bg-[#F8FAF8] border border-[#E0E7E2] p-3">
-                  <p className="text-[#55635B]">Total HP Price</p>
+                  <p className="text-[#55635B]">Total Plan Price</p>
                   <p className="text-base font-bold text-[#17201B]">{formatKES(lookupPlan.totalHirePurchasePrice)}</p>
                 </div>
                 <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] p-3">

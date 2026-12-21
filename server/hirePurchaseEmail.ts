@@ -51,7 +51,7 @@ function mkLog(
 }
 
 export async function sendHirePurchaseQuoteEmail(plan: HirePurchasePlan): Promise<HirePurchaseEmailLog> {
-  const subject = `Hire Purchase Quote ${plan.quoteNumber} (${plan.termMonths}-Month Plan)`;
+  const subject = `Lipa Mdogo Mdogo Quote ${plan.quoteNumber} (${plan.termMonths}-Month Plan)`;
   const itemsText = plan.items.map((i) => `- ${i.quantity}x ${i.name} (${formatKES(i.hpLineTotal)})`).join('\n');
   const scheduleRows = plan.schedule
     .map(
@@ -61,12 +61,12 @@ export async function sendHirePurchaseQuoteEmail(plan: HirePurchasePlan): Promis
     .join('');
 
   const html = wrapEmailFrame(
-    `Hire Purchase Quote • ${plan.quoteNumber}`,
+    `Lipa Mdogo Mdogo Quote • ${plan.quoteNumber}`,
     `
       <p style="margin:0 0 12px;">Hello <strong>${escapeEmailHtml(plan.customerName)}</strong>,</p>
-      <p style="margin:0 0 16px;color:#475569;">Thank you for requesting a Hire Purchase quotation. Review your <strong>${plan.termMonths}-month</strong> plan summary and first deposit procedure below:</p>
+      <p style="margin:0 0 16px;color:#475569;">Thank you for requesting a Lipa Mdogo Mdogo quotation. Review your <strong>${plan.termMonths}-month</strong> plan summary and first deposit procedure below:</p>
       <div style="background:#f2f7f4;border:1px solid #d4e4da;border-radius:10px;padding:14px;margin-bottom:16px;">
-        <p style="margin:0 0 6px;"><strong>Total Hire Purchase Price:</strong> ${escapeEmailHtml(formatKES(plan.totalHirePurchasePrice))}</p>
+        <p style="margin:0 0 6px;"><strong>Total Lipa Mdogo Mdogo Price:</strong> ${escapeEmailHtml(formatKES(plan.totalHirePurchasePrice))}</p>
         <p style="margin:0 0 6px;"><strong>First Deposit Required:</strong> ${escapeEmailHtml(formatKES(plan.depositAmount))} (Pay using ref <strong>${escapeEmailHtml(plan.quoteNumber)}</strong>)</p>
         <p style="margin:0;"><strong>Balance Over ${plan.termMonths} Months:</strong> ${escapeEmailHtml(formatKES(plan.balanceAfterDeposit))}</p>
       </div>
@@ -82,9 +82,9 @@ export async function sendHirePurchaseQuoteEmail(plan: HirePurchasePlan): Promis
 
   const text = [
     `Hello ${plan.customerName},`,
-    `Quote ${plan.quoteNumber} (${plan.termMonths}-Month Hire Purchase Plan)`,
+    `Quote ${plan.quoteNumber} (${plan.termMonths}-Month Lipa Mdogo Mdogo Plan)`,
     itemsText,
-    `Total HP Price: ${formatKES(plan.totalHirePurchasePrice)}`,
+    `Total Lipa Mdogo Mdogo Price: ${formatKES(plan.totalHirePurchasePrice)}`,
     `First Deposit Required: ${formatKES(plan.depositAmount)} (Ref: ${plan.quoteNumber})`,
     `Balance Over ${plan.termMonths} Months: ${formatKES(plan.balanceAfterDeposit)}`,
     `Release Policy: ${plan.releasePolicy}`,
