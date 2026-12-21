@@ -101,7 +101,53 @@
   align-items: center;
 }
 
+/* Festive Christmas & New Year 2027 subtle animations (customer view only) */
+@keyframes festive-fall {
+  0% {
+    transform: translateY(-10vh) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(48vh) translateX(18px) rotate(160deg);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(108vh) translateX(-14px) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes festive-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.festive-particle {
+  animation-name: festive-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.festive-light-dot {
+  animation-name: festive-twinkle;
+  animation-duration: 2.2s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .festive-particle {
+    display: none;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

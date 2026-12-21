@@ -15,6 +15,7 @@ import {
   Truck,
   Wallet,
 } from 'lucide-react';
+import { FestiveCustomerGreeting } from './FestiveSeason';
 import type {
   CustomerProfile,
   DeliveryZone,
@@ -399,6 +400,8 @@ export function CustomerDashboardView({
           </button>
         </div>
       </div>
+
+      <FestiveCustomerGreeting customerName={customer.fullName} />
 
       {/* Colour-Coded KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

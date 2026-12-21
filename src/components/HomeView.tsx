@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, CheckCircle2, Clock, MapPin, ShieldCheck, Truck }
 import type { Category, DeliveryZone, PublicProduct } from '../shared/types';
 import type { AppRoute } from './Header';
 import { ProductCard } from './ProductCard';
+import { FestiveSeasonShowcase } from './FestiveSeason';
 
 const HERO_IMG = '/src/assets/images/hero_grocery_banner_1797751074989.jpg';
 const IMG_PRODUCE = '/src/assets/images/cat_fresh_produce_1797751074930.jpg';
@@ -65,6 +66,9 @@ export function HomeView({
 
   return (
     <div>
+      {/* Colourful Merry Christmas & Happy New Year 2027 Customer Showcase */}
+      <FestiveSeasonShowcase onNavigate={onNavigate} />
+
       {/* Editorial Hero Split */}
       <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10">
         <div className="grid lg:grid-cols-12 gap-8 items-stretch">

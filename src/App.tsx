@@ -21,6 +21,7 @@ import { AccountView, OrdersView, PolicyView, SupportView } from './components/O
 import { GmailDigestsView } from './components/GmailDigestsView';
 import { DashboardsHubView, type DashboardRole } from './components/DashboardsHubView';
 import { HirePurchaseView } from './components/HirePurchaseView';
+import { FestiveSparklesOverlay, FestiveTopStrip } from './components/FestiveSeason';
 
 export default function App() {
   const [route, setRoute] = useState<AppRoute>('home');
@@ -63,6 +64,23 @@ export default function App() {
   const [staffUser, setStaffUser] = useState<StaffMember | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+  const [festiveBannerVisible, setFestiveBannerVisible] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('ods_festive_2027_dismissed') !== '1';
+    } catch {
+      return true;
+    }
+  });
+  const [festiveSparklesOn, setFestiveSparklesOn] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('ods_festive_2027_sparkles');
+      return saved === null ? true : saved === '1';
+    } catch {
+      return true;
+    }
+  });
+  const isCustomerView =
+    route !== 'admin' && !(route === 'dashboards' && (dashboardRole === 'admin' || dashboardRole === 'sales'));
 
   useEffect(() => {
     const onQuota = () => setMapsQuotaExceeded(true);
@@ -300,6 +318,31 @@ export default function App() {
             for instructions to update your account.
           </span>
         </div>
+      )}
+      {isCustomerView && <FestiveSparklesOverlay enabled={festiveSparklesOn} />}
+      {isCustomerView && festiveBannerVisible && (
+        <FestiveTopStrip
+          sparklesOn={festiveSparklesOn}
+          onToggleSparkles={() => {
+            setFestiveSparklesOn((prev) => {
+              const next = !prev;
+              try {
+                localStorage.setItem('ods_festive_2027_sparkles', next ? '1' : '0');
+              } catch {
+                // ignore storage errors
+              }
+              return next;
+            });
+          }}
+          onDismiss={() => {
+            setFestiveBannerVisible(false);
+            try {
+              localStorage.setItem('ods_festive_2027_dismissed', '1');
+            } catch {
+              // ignore storage errors
+            }
+          }}
+        />
       )}
       <Header
         route={route}
