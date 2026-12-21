@@ -9,6 +9,7 @@ import {
   KENYA_AUDIENCE_DIRECTORY,
   productMatchesAudience,
 } from '../utils/audiences';
+import { getEffectiveMarketTier, MARKET_TIER_MAP, MARKET_TIERS } from '../utils/marketTiers';
 import { ProductCard } from './ProductCard';
 
 interface ShopViewProps {
@@ -18,6 +19,7 @@ interface ShopViewProps {
   branches?: Branch[];
   initialCategory: string;
   initialAudience?: string;
+  initialTier?: string;
   wishlistIds: string[];
   onAdd: (product: PublicProduct, variationId?: string) => void;
   onToggleWishlist: (productId: string) => void;
@@ -32,6 +34,7 @@ export function ShopView({
   branches = [],
   initialCategory,
   initialAudience = 'all',
+  initialTier = 'all',
   wishlistIds,
   onAdd,
   onToggleWishlist,
@@ -44,6 +47,7 @@ export function ShopView({
   const [brand, setBrand] = useState('all');
   const [branchId, setBranchId] = useState('all');
   const [audience, setAudience] = useState(initialAudience || 'all');
+  const [tier, setTier] = useState(initialTier || 'all');
   const [maxPrice, setMaxPrice] = useState('');
   const [sort, setSort] = useState<'featured' | 'price_asc' | 'price_desc' | 'bestseller' | 'newest'>('featured');
   const [inStockOnly, setInStockOnly] = useState(false);
@@ -57,6 +61,10 @@ export function ShopView({
   useEffect(() => {
     setAudience(initialAudience || 'all');
   }, [initialAudience]);
+
+  useEffect(() => {
+    setTier(initialTier || 'all');
+  }, [initialTier]);
 
   const subcategories = useMemo(() => {
     const scope = categoryId === 'all' ? products : products.filter((p) => p.categoryId === categoryId);
@@ -85,6 +93,7 @@ export function ShopView({
       if (brand !== 'all' && p.brand !== brand) return false;
       if (branchId !== 'all' && (p.branchStock[branchId] ?? 0) <= 0) return false;
       if (audience !== 'all' && !productMatchesAudience(p, audience)) return false;
+      if (tier !== 'all' && getEffectiveMarketTier(p) !== tier) return false;
       if (Number.isFinite(maxP) && maxP > 0 && (p.discountedPrice ?? p.sellingPrice) > maxP) return false;
       if (inStockOnly && p.availableQuantity <= 0) return false;
       if (discountedOnly && !p.discountedPrice) return false;
@@ -114,7 +123,7 @@ export function ShopView({
       list = [...list].sort((a, b) => Number(b.featured) - Number(a.featured));
     }
     return list;
-  }, [products, query, categoryId, subcategory, brand, branchId, audience, maxPrice, sort, inStockOnly, discountedOnly]);
+  }, [products, query, categoryId, subcategory, brand, branchId, audience, tier, maxPrice, sort, inStockOnly, discountedOnly]);
 
   const hasActiveFilters =
     Boolean(query) ||
@@ -123,6 +132,7 @@ export function ShopView({
     brand !== 'all' ||
     branchId !== 'all' ||
     audience !== 'all' ||
+    tier !== 'all' ||
     Boolean(maxPrice) ||
     inStockOnly ||
     discountedOnly;
@@ -134,6 +144,7 @@ export function ShopView({
     setBrand('all');
     setBranchId('all');
     setAudience('all');
+    setTier('all');
     setMaxPrice('');
     setInStockOnly(false);
     setDiscountedOnly(false);
@@ -332,6 +343,21 @@ export function ShopView({
         </div>
 
         <div>
+          <label htmlFor="shop-filter-tier" className="block text-[11px] text-[#55635B] mb-1">Demand tier</label>
+          <select
+            id="shop-filter-tier"
+            value={tier}
+            onChange={(e) => setTier(e.target.value)}
+            className="h-9 px-2.5 rounded-lg border border-[#E0E7E2] bg-white text-xs text-[#17201B] min-w-[155px]"
+          >
+            <option value="all">All tiers (Value–Premium)</option>
+            {MARKET_TIERS.map((mt) => (
+              <option key={mt.id} value={mt.id}>{mt.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
           <label htmlFor="shop-filter-maxprice" className="block text-[11px] text-[#55635B] mb-1">Max price (KES)</label>
           <input
             id="shop-filter-maxprice"
@@ -526,6 +552,12 @@ export function ProductDetailModal({
               <div className="flex items-center justify-between gap-2 font-mono tabular-nums">
                 <span className="text-[#55635B] font-sans">SKU / Barcode</span>
                 <span className="text-[#17201B]">{product.sku} · {product.barcode}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#55635B]">Demand tier</span>
+                <span className={`font-semibold ${MARKET_TIER_MAP[getEffectiveMarketTier(product)].textClass}`}>
+                  {MARKET_TIER_MAP[getEffectiveMarketTier(product)].label}
+                </span>
               </div>
               <div className="flex items-start justify-between gap-3 pt-1 border-t border-[#E0E7E2]">
                 <span className="text-[#55635B] shrink-0">Tagged for</span>

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { AdminProduct, PublicProduct, StaffRole } from '../src/shared/types';
 import {
+  buildDemoHirePurchasePlans,
   buildNationwideSampleOrders,
   buildSeedProducts,
   buildSeedState,
@@ -16,6 +17,7 @@ import {
   type DatabaseState,
 } from './seedData';
 import { getProductAudienceTags } from '../src/utils/audiences';
+import { classifyMarketTier } from '../src/utils/marketTiers';
 import { buildExtendedSeedLocations, buildSeedLocations, KENYA_EXTENDED_ZONES, NAIROBI_15_ZONES } from './nairobiDirectory';
 
 const DATA_DIR = path.resolve(process.cwd(), '.data');
@@ -296,20 +298,11 @@ export function getStore(): DatabaseState {
             }
           }
         }
-        // Append any missing Home, Furniture, Electronics, Phones, Laptops, Accessories, or Sports seed products
+        // Append any missing seed products (including Power Cables, Music & Band, and tiered commodities)
         const seedProducts = buildSeedProducts();
         const existingNames = new Set(parsed.products.map((p) => p.name.toLowerCase()));
-        const expandedCatIds = new Set([
-          'cat-home',
-          'cat-furniture',
-          'cat-electronics',
-          'cat-phones',
-          'cat-laptops',
-          'cat-accessories',
-          'cat-sports',
-        ]);
         for (const sp of seedProducts) {
-          if (expandedCatIds.has(sp.categoryId) && !existingNames.has(sp.name.toLowerCase())) {
+          if (!existingNames.has(sp.name.toLowerCase())) {
             parsed.products.push(sp);
             existingNames.add(sp.name.toLowerCase());
             migrated = true;
@@ -341,6 +334,15 @@ export function getStore(): DatabaseState {
           }
           if (!p.platformSource) {
             p.platformSource = 'Kenya Verified Market Rate';
+            migrated = true;
+          }
+          if (!p.marketTier) {
+            p.marketTier = classifyMarketTier({
+              categoryId: p.categoryId,
+              sellingPrice: p.sellingPrice,
+              discountedPrice: p.discountedPrice,
+              name: p.name,
+            });
             migrated = true;
           }
         }
@@ -399,6 +401,11 @@ export function getStore(): DatabaseState {
               if (dec) b.accountNumber = dec;
             }
           }
+        }
+        // Non-destructive Hire Purchase plans backfill
+        if (!Array.isArray(parsed.hirePurchasePlans)) {
+          parsed.hirePurchasePlans = buildDemoHirePurchasePlans(parsed.products, parsed.branches, parsed.zones);
+          migrated = true;
         }
         cachedState = parsed;
         if (migrated) persistStore();

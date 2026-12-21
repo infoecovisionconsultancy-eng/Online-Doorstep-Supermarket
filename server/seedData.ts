@@ -7,6 +7,7 @@ import type {
   CustomerProfile,
   DeliveryLocation,
   DeliveryZone,
+  HirePurchasePlan,
   OperatingExpense,
   Order,
   PaymentRecord,
@@ -20,6 +21,8 @@ import type {
 } from '../src/shared/types';
 import { generateSku } from '../src/utils/commerce';
 import { getProductAudienceTags } from '../src/utils/audiences';
+import { classifyMarketTier } from '../src/utils/marketTiers';
+import { applyVerifiedTotalToSchedule, calculateHirePurchaseQuote } from '../src/utils/hirePurchase';
 import { buildSeedLocations, KENYA_EXTENDED_ZONES, NAIROBI_15_ZONES } from './nairobiDirectory';
 
 export const IMG_PRODUCE = '/src/assets/images/cat_fresh_produce_1797751074930.jpg';
@@ -34,6 +37,8 @@ export const IMG_3D_PHONES = '/src/assets/images/cat_3d_phones_1797846854326.jpg
 export const IMG_3D_LAPTOPS = '/src/assets/images/cat_3d_laptops_1797846855074.jpg';
 export const IMG_3D_ACCESSORIES = '/src/assets/images/cat_3d_accessories_1797846856253.jpg';
 export const IMG_3D_SPORTS = '/src/assets/images/cat_3d_sports_1797846856886.jpg';
+export const IMG_3D_CABLES = '/src/assets/images/cat_3d_power_cables_1797848467375.jpg';
+export const IMG_3D_MUSIC = '/src/assets/images/cat_3d_music_band_1797848469070.jpg';
 
 export interface StoredCustomer extends CustomerProfile {
   passwordHash: string;
@@ -87,6 +92,7 @@ export interface DatabaseState {
   expenses: OperatingExpense[];
   bankAccounts: BankAccount[];
   auditLogs: AuditLog[];
+  hirePurchasePlans: HirePurchasePlan[];
   idempotencyMap: Record<string, string>;
   demoCleared: boolean;
   security: AdminSecurityState;
@@ -131,6 +137,8 @@ export const INITIAL_CATEGORIES: Category[] = [
   { id: 'cat-laptops', slug: 'laptops-and-computing', name: 'Laptops & Computing', description: 'Business & university laptops, printers, and study tech priced fairly for Kenyan schools & citizens.', imageUrl: IMG_3D_LAPTOPS, iconKey: 'laptop', sortOrder: 16 },
   { id: 'cat-accessories', slug: 'accessories', name: 'Accessories', description: 'Power banks, wireless earbuds, smartwatches, backpacks, and fast chargers for daily tech & campus life.', imageUrl: IMG_3D_ACCESSORIES, iconKey: 'headphones', sortOrder: 17 },
   { id: 'cat-sports', slug: 'sports-and-fitness', name: 'Sports & Fitness', description: 'Footballs, basketballs, dumbbells, yoga mats, and running gear for Kenyan schools, clubs & citizens.', imageUrl: IMG_3D_SPORTS, iconKey: 'dumbbell', sortOrder: 18 },
+  { id: 'cat-cables', slug: 'power-cables-and-electricals', name: 'Power Cables & Electricals', description: 'Surge strips, heavy-duty reels, USB-C power cords, copper wiring rolls, solar DC & generator cables.', imageUrl: IMG_3D_CABLES, iconKey: 'zap', sortOrder: 19 },
+  { id: 'cat-music', slug: 'music-and-band-equipment', name: 'Music & Band Equipment', description: 'Guitars, keyboards, drum kits, PA speakers, wireless mics & school/church band gear across Kenya.', imageUrl: IMG_3D_MUSIC, iconKey: 'music', sortOrder: 20 },
 ];
 
 export const LEGACY_CATEGORY_MAP: Record<string, string> = {
@@ -177,6 +185,8 @@ export const CATEGORY_SUPPLIER_MAP: Record<string, { id: string; name: string }>
   'cat-laptops': { id: 'sup-7', name: 'Nairobi Tech & Mobile Hub KE' },
   'cat-accessories': { id: 'sup-7', name: 'Nairobi Tech & Mobile Hub KE' },
   'cat-sports': { id: 'sup-8', name: 'East Africa Sports & Campus Gear' },
+  'cat-cables': { id: 'sup-9', name: 'KenVolt Electricals & Cable Depot' },
+  'cat-music': { id: 'sup-10', name: 'Savanna Sound & Band Supply KE' },
 };
 
 export const EXTENDED_SUPPLIERS: Supplier[] = [
@@ -184,6 +194,8 @@ export const EXTENDED_SUPPLIERS: Supplier[] = [
   { id: 'sup-6', name: 'Apex Electronics & Appliances KE', contactName: 'Winnie Chebet', phone: '+254722606060', email: 'supply@apexelectronics.co.ke', category: 'Electronics & Appliances', leadTimeDays: 3, balanceKES: 310000 },
   { id: 'sup-7', name: 'Nairobi Tech & Mobile Hub KE', contactName: 'Brian Otieno', phone: '+254722707070', email: 'wholesale@nairobitechhub.co.ke', category: 'Phones, Laptops & Accessories', leadTimeDays: 2, balanceKES: 420000 },
   { id: 'sup-8', name: 'East Africa Sports & Campus Gear', contactName: 'Faith Njeri', phone: '+254722808080', email: 'orders@easportsgear.co.ke', category: 'Sports, Fitness & School Gear', leadTimeDays: 3, balanceKES: 145000 },
+  { id: 'sup-9', name: 'KenVolt Electricals & Cable Depot', contactName: 'George Odhiambo', phone: '+254722909090', email: 'sales@kenvoltcables.co.ke', category: 'Power Cables & Electricals', leadTimeDays: 2, balanceKES: 215000 },
+  { id: 'sup-10', name: 'Savanna Sound & Band Supply KE', contactName: 'Grace Mutua', phone: '+254722919191', email: 'info@savannasound.co.ke', category: 'Music & Band Equipment', leadTimeDays: 4, balanceKES: 275000 },
 ];
 
 type ProductTuple = [
@@ -331,6 +343,36 @@ const PRODUCT_SPECS: ProductTuple[] = [
   ['Adjustable Cast-Iron Dumbbell Set (20kg)', 'cat-sports', 'Strength', 'IronFlex KE', '20kg Pair', '20kg', 3400, 5600, 4750, 14, 4, IMG_3D_SPORTS, { f: true, t: true }, 'Heavy-duty threaded steel dumbbells with rubber-grip bars and spin-lock collars for home strength training.'],
   ['Breathable Running Shoes (Unisex)', 'cat-sports', 'Footwear', 'StrideKE', '1 Pair (EU 38–45)', '640g', 2200, 3950, 3290, 27, 6, IMG_3D_SPORTS, { t: true }, 'Lightweight cushioned mesh running trainers designed for track training, morning jogs, and gym sessions.'],
   ['Stainless Gym Shaker & Speed Jump Rope Kit', 'cat-sports', 'Training Gear', 'ActiveKenya', '2-Piece Kit', '420g', 680, 1300, 990, 46, 10, IMG_3D_SPORTS, { n: true }, 'Leak-proof 700ml shaker bottle paired with a tangle-free bearing jump rope for school PE and cardio.'],
+
+  // Power Cables & Electricals (8) — Value, Middle & High-Class
+  ['3-Way Switched Power Extension Cable (2m)', 'cat-cables', 'Extension Cords', 'KenVolt Basic', '1 Unit', '420g', 420, 750, 650, 85, 20, IMG_3D_CABLES, { b: true }, 'Affordable 3-pin Type G extension cord with child-safe shutters and thermal fuse for everyday home use.'],
+  ['3-Pin Laptop & Desktop AC Power Cord (1.8m)', 'cat-cables', 'Device Power Cords', 'PowerLink KE', '1 Cord', '240g', 280, 550, 480, 110, 25, IMG_3D_CABLES, { b: true }, 'Heavy-insulated UK/Kenya 3-pin kettle and cloverleaf laptop power cable compatible with HP, Dell & Lenovo adapters.'],
+  ['100W Braided USB-C Fast Power Cable (2m)', 'cat-cables', 'USB Power Cables', 'Anker Style KE', '1 Cable', '90g', 620, 1250, 1050, 74, 15, IMG_3D_CABLES, { t: true, n: true }, 'E-marker certified braided Type-C to Type-C charging & power delivery cable for laptops, tablets, and 5G phones.'],
+  ['6-Way Surge Protector Extension Strip (3m)', 'cat-cables', 'Surge Protectors', 'VoltGuard KE', '1 Unit', '780g', 1650, 2950, 2550, 48, 10, IMG_3D_CABLES, { f: true, b: true }, 'Individual switches, neon power indicators, and spike surge protection for TVs, fridges, routers, and home offices.'],
+  ['Heavy-Duty 30m Power Cable Reel (13A)', 'cat-cables', 'Extension Reels', 'KenVolt Pro', '30m Drum', '4.2kg', 3400, 5400, 4790, 22, 5, IMG_3D_CABLES, { f: true, t: true }, 'Open-drum thermal-cutout power extension reel ideal for events, workshops, compounds, and outdoor sound setups.'],
+  ['Pure Copper Twin & Earth Wiring Cable (2.5mm²)', 'cat-cables', 'Electrical Wiring', 'East Africa Cables', '100m Roll', '11kg', 5900, 8400, 7650, 16, 4, IMG_3D_CABLES, { b: true }, 'KEBS-grade 2.5mm² PVC-insulated pure copper ring-main cable roll for residential and commercial electrical installations.'],
+  ['Solar DC Twin Power Cable Roll (6mm²)', 'cat-cables', 'Solar & Backup', 'SolarMax KE', '50m Roll', '7.5kg', 6800, 9900, 8990, 14, 4, IMG_3D_CABLES, { n: true }, 'UV-resistant double-insulated tinned copper DC cable rated for rooftop solar panels and inverter backup banks.'],
+  ['Industrial 3-Phase Generator Power Cable (25m)', 'cat-cables', 'Industrial Cables', 'KenVolt Pro', '25m Armoured', '14kg', 12900, 18500, 16900, 9, 3, IMG_3D_CABLES, { f: true }, 'Weatherproof heavy-gauge industrial armoured generator feeder cable built for commercial estates, schools, and stages.'],
+
+  // Music & Band Equipment (8) — Value, Middle & High-Class (Schools, Churches, Studios & Bands)
+  ['Entry Acoustic Guitar Starter Pack (38")', 'cat-music', 'Guitars', 'RhythmKE', '1 Guitar + Bag', '2.4kg', 3100, 4900, 4390, 26, 6, IMG_3D_MUSIC, { b: true, n: true }, 'Warm-tone spruce student acoustic guitar with gig bag, strap, spare strings, and picks — great for beginners.'],
+  ['Wired Dynamic Stage Microphone & XLR Cable', 'cat-music', 'Microphones', 'StagePro KE', '1 Mic + 5m Cable', '680g', 1450, 2600, 2190, 45, 10, IMG_3D_MUSIC, { b: true }, 'Cardioid metal-body vocal microphone with crisp feedback rejection for classrooms, meetings, and worship teams.'],
+  ['61-Key Portable Digital Band Keyboard', 'cat-music', 'Keyboards', 'Yamaha Style KE', '1 Keyboard + Stand', '5.8kg', 14200, 22500, 19900, 14, 4, IMG_3D_MUSIC, { f: true, t: true }, 'Velocity-sensitive 61-key synthesizer keyboard with 300+ tones, rhythms, sustain input, and X-frame stand.'],
+  ['Dual UHF Wireless Microphone System', 'cat-music', 'Microphones', 'Savanna Sound', '2 Mics + Receiver', '2.1kg', 8400, 13900, 12400, 18, 4, IMG_3D_MUSIC, { f: true, b: true }, 'Long-range interference-free dual handheld UHF wireless microphones ideal for MCs, school assemblies, and bands.'],
+  ['15-Inch Active PA Band Speaker (400W RMS)', 'cat-music', 'PA Systems', 'Savanna Sound', '1 Speaker', '18kg', 18500, 27900, 24900, 11, 3, IMG_3D_MUSIC, { f: true, t: true }, 'Bi-amplified Bluetooth/XLR active stage speaker delivering clear punchy sound for live bands, churches, and halls.'],
+  ['Marching Snare & Brass Band Starter Kit', 'cat-music', 'School Band Gear', 'Kenya Brass Co.', '3-Piece Kit', '8.5kg', 21500, 32900, 29500, 8, 2, IMG_3D_MUSIC, { n: true }, 'Durable chrome marching snare drum with harness carrier, practice sticks, and student trumpet built for school bands.'],
+  ['Complete 5-Piece Acoustic Drum Kit', 'cat-music', 'Drums', 'StagePro KE', 'Full 5-Piece Set', '34kg', 44500, 68500, 61900, 6, 2, IMG_3D_MUSIC, { f: true }, 'Full-size poplar shell acoustic drum set with bass drum, snare, toms, brass cymbals, pedals, stands, and throne.'],
+  ['Pro 12-Channel Band Mixer & Dual Amp Rig', 'cat-music', 'Live Sound Rigs', 'Savanna Sound', 'Complete Rig', '26kg', 52000, 76500, 69900, 5, 2, IMG_3D_MUSIC, { f: true, t: true }, '12-channel digital effects mixing console paired with dual 600W power amplifier rack for concerts, churches & studios.'],
+
+  // Cross-Category Tiered High-Demand Upgrades (8) — Low, Middle & High Class Balance
+  ['Everyday Fortified Maize Flour Economy Pack', 'cat-cereals-dry', 'Maize Flour', 'Unga Ltd', '500g Pack', '500g', 32, 48, 45, 160, 40, IMG_PANTRY, { b: true }, 'Single-meal budget fortified white maize flour pack tailored for students and everyday affordable households.'],
+  ['Economy Pure Vegetable Cooking Oil (500ml)', 'cat-cereals-dry', 'Cooking Oils', 'FreshFri', '500ml Pouch', '500ml', 110, 155, 140, 125, 30, IMG_PANTRY, { b: true }, 'Convenient pocket-friendly 500ml vegetable cooking oil pouch for daily Kenyan cooking needs.'],
+  ['Digital Rapid-Air Fryer (4.5L Family Size)', 'cat-electronics', 'Small Appliances', 'Nunix Pro', '1 Unit', '4.8kg', 4800, 7900, 6950, 22, 6, IMG_ELECTRONICS, { t: true, b: true }, 'Oil-free crisp frying with digital touchscreen presets, dishwasher-safe basket, and 1-year warranty.'],
+  ['Hot, Cold & Normal Water Dispenser', 'cat-electronics', 'Home Appliances', 'Mika KE', '1 Unit', '14kg', 9200, 14500, 12900, 16, 4, IMG_ELECTRONICS, { f: true }, 'Freestanding top-loading stainless tank water dispenser ideal for middle-class homes, offices, and schools.'],
+  ['Executive Orthopaedic King Mattress (6x6)', 'cat-furniture', 'Bedroom', 'Savanna Living', '1 Mattress', '28kg', 21500, 34900, 30900, 10, 3, IMG_FURNITURE, { f: true }, 'High-density pocket-spring orthopaedic king mattress engineered for luxury comfort and spinal support.'],
+  ['Barista Pro Espresso & Cappuccino Maker', 'cat-home', 'Coffee Makers', 'BrewMaster KE', '1 Unit', '6.2kg', 16800, 26500, 23900, 9, 2, IMG_HOUSEHOLD, { n: true, t: true }, '15-bar stainless steel espresso machine with milk frother wand for executive kitchens and boardrooms.'],
+  ['Flagship 65-Inch 4K OLED Smart TV', 'cat-electronics', 'Televisions', 'LG / Sony Class', '1 Unit', '24kg', 79000, 118000, 105900, 6, 2, IMG_ELECTRONICS, { f: true, t: true }, 'Cinema-grade 65-inch 4K OLED ultra-thin television with Dolby Atmos audio, voice remote, and 2-year warranty.'],
+  ['Premium 4-Door Inverter French Fridge (520L)', 'cat-electronics', 'Major Appliances', 'Samsung / Hisense', '1 Unit', '88kg', 69000, 99500, 89900, 5, 2, IMG_ELECTRONICS, { f: true }, 'Ultra-quiet digital inverter side-by-side fridge with water dispenser and multi-air-flow cooling for executive homes.'],
 ];
 
 const NON_PERISHABLE_CATEGORIES = new Set([
@@ -342,6 +384,8 @@ const NON_PERISHABLE_CATEGORIES = new Set([
   'cat-laptops',
   'cat-accessories',
   'cat-sports',
+  'cat-cables',
+  'cat-music',
 ]);
 const SHORT_EXPIRY_CATEGORIES = new Set(['cat-produce', 'cat-meat-fish', 'cat-bakery', 'cat-dairy-eggs']);
 
@@ -430,6 +474,7 @@ export function buildSeedProducts(): AdminProduct[] {
       reviewCount: 4 + ((idx * 11) % 32),
       audienceTags: getProductAudienceTags({ categoryId: cat.id }),
       platformSource: 'Kenya Verified Market Rate',
+      marketTier: classifyMarketTier({ categoryId: cat.id, sellingPrice, discountedPrice: finalDiscountedPrice, name }),
       isDemoData: true,
     };
   });
@@ -752,6 +797,7 @@ export function buildSeedState(hashFn: (pw: string) => string): DatabaseState {
     expenses,
     bankAccounts: DEFAULT_BANK_ACCOUNTS.map((b) => ({ ...b })),
     auditLogs,
+    hirePurchasePlans: buildDemoHirePurchasePlans(products, branches, zones),
     idempotencyMap: {},
     demoCleared: false,
     security: defaultSecurityState(),
@@ -926,3 +972,283 @@ export function buildNationwideSampleOrders(products: AdminProduct[]): Order[] {
   }
   return results;
 }
+
+export function buildDemoHirePurchasePlans(
+  products: AdminProduct[],
+  branches: Branch[],
+  zones: DeliveryZone[]
+): HirePurchasePlan[] {
+  const now = Date.now();
+  const isoDaysAgo = (days: number) => new Date(now - days * 86_400_000).toISOString();
+  const laptop = products.find((p) => p.categoryId === 'cat-laptops') ?? products.find((p) => p.categoryId === 'cat-electronics');
+  const sofa = products.find((p) => p.categoryId === 'cat-furniture');
+  const br = branches[0] ?? { id: 'br-nbo-kil', name: 'Nairobi Kilimani Flagship' };
+  const zone = zones.find((z) => z.id === 'z-nbo-kil') ?? zones[0];
+  const plans: HirePurchasePlan[] = [];
+
+  if (laptop) {
+    const startIso = isoDaysAgo(70); // Month 1 & Month 2 due dates already passed -> Month 2 is overdue demo!
+    const q = calculateHirePurchaseQuote({
+      items: [{ product: laptop, quantity: 1 }],
+      termMonths: 5,
+      startDateIso: startIso,
+    });
+    const depPaid = q.depositAmount;
+    const m1Paid = q.schedule[0].amountDue;
+    const totalPaid = depPaid + m1Paid;
+    const balAfterDep = q.totalHirePurchasePrice - depPaid;
+    const balAfterM1 = balAfterDep - m1Paid;
+    const applied = applyVerifiedTotalToSchedule({
+      totalHirePurchasePrice: q.totalHirePurchasePrice,
+      depositAmount: q.depositAmount,
+      totalPaid,
+      schedule: q.schedule,
+      nowIso: new Date(now).toISOString(),
+    });
+    plans.push({
+      id: 'hp-demo-1',
+      quoteNumber: 'HPQ-2026-1001',
+      customerId: 'cust-1',
+      customerName: 'Amina Hassan',
+      customerEmail: 'amina.hassan@example.co.ke',
+      customerPhone: '+254712345678',
+      items: q.items,
+      termMonths: 5,
+      markupRate: q.markupRate,
+      cashSubtotal: q.cashSubtotal,
+      markupAmount: q.markupAmount,
+      deliveryFee: 0,
+      totalHirePurchasePrice: q.totalHirePurchasePrice,
+      depositRate: q.depositRate,
+      depositAmount: q.depositAmount,
+      balanceAfterDeposit: q.balanceAfterDeposit,
+      monthlyInstalmentAmount: q.monthlyInstalmentAmount,
+      totalPaid,
+      remainingBalance: applied.remainingBalance,
+      fulfillment: 'pickup',
+      zoneId: zone?.id ?? null,
+      zoneName: zone?.name ?? null,
+      branchId: br.id,
+      branchName: br.name,
+      deliveryAddress: null,
+      releasePolicy: q.releasePolicy,
+      status: 'Active',
+      hasOverdue: applied.hasOverdue,
+      nextDueDate: applied.nextDueDate,
+      quoteExpiresAt: isoDaysAgo(-14),
+      schedule: applied.updatedSchedule,
+      payments: [
+        {
+          id: 'hpp-demo-1a',
+          receiptNumber: 'HPR-2026-5001',
+          planId: 'hp-demo-1',
+          quoteNumber: 'HPQ-2026-1001',
+          type: 'deposit',
+          method: 'mpesa',
+          amount: depPaid,
+          balanceBefore: q.totalHirePurchasePrice,
+          balanceAfter: balAfterDep,
+          reference: 'UGK492HP01',
+          status: 'Verified',
+          note: 'First deposit verified to reserve stock.',
+          recordedBy: 'Esther Kamau',
+          verifiedBy: 'Esther Kamau',
+          createdAt: startIso,
+          verifiedAt: startIso,
+        },
+        {
+          id: 'hpp-demo-1b',
+          receiptNumber: 'HPR-2026-5002',
+          planId: 'hp-demo-1',
+          quoteNumber: 'HPQ-2026-1001',
+          type: 'instalment',
+          method: 'bank_transfer',
+          amount: m1Paid,
+          balanceBefore: balAfterDep,
+          balanceAfter: balAfterM1,
+          reference: 'KCB-HPQ-1001-M1',
+          status: 'Verified',
+          note: 'Month 1 instalment cleared.',
+          recordedBy: 'Esther Kamau',
+          verifiedBy: 'Esther Kamau',
+          createdAt: isoDaysAgo(40),
+          verifiedAt: isoDaysAgo(40),
+        },
+      ],
+      receipts: [
+        {
+          receiptNumber: 'HPR-2026-5001',
+          planId: 'hp-demo-1',
+          quoteNumber: 'HPQ-2026-1001',
+          paymentId: 'hpp-demo-1a',
+          paymentType: 'deposit',
+          customerName: 'Amina Hassan',
+          customerEmail: 'amina.hassan@example.co.ke',
+          customerPhone: '+254712345678',
+          itemsSummary: `1x ${laptop.name}`,
+          termMonths: 5,
+          method: 'mpesa',
+          reference: 'UGK492HP01',
+          amountPaid: depPaid,
+          balanceBefore: q.totalHirePurchasePrice,
+          balanceAfter: balAfterDep,
+          totalHirePurchasePrice: q.totalHirePurchasePrice,
+          totalPaidToDate: depPaid,
+          isFullyCleared: false,
+          nextDueDate: q.schedule[0].dueDate,
+          releasePolicy: q.releasePolicy,
+          issuedAt: startIso,
+        },
+        {
+          receiptNumber: 'HPR-2026-5002',
+          planId: 'hp-demo-1',
+          quoteNumber: 'HPQ-2026-1001',
+          paymentId: 'hpp-demo-1b',
+          paymentType: 'instalment',
+          customerName: 'Amina Hassan',
+          customerEmail: 'amina.hassan@example.co.ke',
+          customerPhone: '+254712345678',
+          itemsSummary: `1x ${laptop.name}`,
+          termMonths: 5,
+          method: 'bank_transfer',
+          reference: 'KCB-HPQ-1001-M1',
+          amountPaid: m1Paid,
+          balanceBefore: balAfterDep,
+          balanceAfter: balAfterM1,
+          totalHirePurchasePrice: q.totalHirePurchasePrice,
+          totalPaidToDate: totalPaid,
+          isFullyCleared: false,
+          nextDueDate: q.schedule[1].dueDate,
+          releasePolicy: q.releasePolicy,
+          issuedAt: isoDaysAgo(40),
+        },
+      ],
+      emailLogs: [
+        {
+          id: 'hpe-demo-1',
+          type: 'quote_created',
+          recipientEmail: 'amina.hassan@example.co.ke',
+          subject: 'Hire Purchase Quote HPQ-2026-1001 (5-Month Plan)',
+          deliveryMode: 'preview',
+          previewSummary: `Quote issued for 1x ${laptop.name} (${q.termMonths} months).`,
+          sentAt: startIso,
+        },
+      ],
+      createdAt: startIso,
+      updatedAt: isoDaysAgo(40),
+      isDemoData: true,
+    });
+  }
+
+  if (sofa) {
+    const startIso = isoDaysAgo(125);
+    const q = calculateHirePurchaseQuote({
+      items: [{ product: sofa, quantity: 1 }],
+      termMonths: 4,
+      startDateIso: startIso,
+    });
+    const applied = applyVerifiedTotalToSchedule({
+      totalHirePurchasePrice: q.totalHirePurchasePrice,
+      depositAmount: q.depositAmount,
+      totalPaid: q.totalHirePurchasePrice,
+      schedule: q.schedule,
+      nowIso: isoDaysAgo(2),
+    });
+    plans.push({
+      id: 'hp-demo-2',
+      quoteNumber: 'HPQ-2026-1002',
+      customerId: null,
+      customerName: 'Daniel Mwangi',
+      customerEmail: 'daniel.mwangi@example.co.ke',
+      customerPhone: '+254722889911',
+      items: q.items,
+      termMonths: 4,
+      markupRate: q.markupRate,
+      cashSubtotal: q.cashSubtotal,
+      markupAmount: q.markupAmount,
+      deliveryFee: 0,
+      totalHirePurchasePrice: q.totalHirePurchasePrice,
+      depositRate: q.depositRate,
+      depositAmount: q.depositAmount,
+      balanceAfterDeposit: q.balanceAfterDeposit,
+      monthlyInstalmentAmount: q.monthlyInstalmentAmount,
+      totalPaid: q.totalHirePurchasePrice,
+      remainingBalance: 0,
+      fulfillment: 'pickup',
+      zoneId: zone?.id ?? null,
+      zoneName: zone?.name ?? null,
+      branchId: br.id,
+      branchName: br.name,
+      deliveryAddress: null,
+      releasePolicy: q.releasePolicy,
+      status: 'Cleared',
+      hasOverdue: false,
+      nextDueDate: null,
+      quoteExpiresAt: isoDaysAgo(111),
+      schedule: applied.updatedSchedule,
+      payments: [
+        {
+          id: 'hpp-demo-2a',
+          receiptNumber: 'HPR-2026-5003',
+          planId: 'hp-demo-2',
+          quoteNumber: 'HPQ-2026-1002',
+          type: 'final_clearance',
+          method: 'bank_transfer',
+          amount: q.totalHirePurchasePrice,
+          balanceBefore: q.totalHirePurchasePrice,
+          balanceAfter: 0,
+          reference: 'EQUITY-CLR-1002',
+          status: 'Verified',
+          note: 'Full 4-month hire purchase balance cleared — ready for collection.',
+          recordedBy: 'Esther Kamau',
+          verifiedBy: 'Esther Kamau',
+          createdAt: isoDaysAgo(2),
+          verifiedAt: isoDaysAgo(2),
+        },
+      ],
+      receipts: [
+        {
+          receiptNumber: 'HPR-2026-5003',
+          planId: 'hp-demo-2',
+          quoteNumber: 'HPQ-2026-1002',
+          paymentId: 'hpp-demo-2a',
+          paymentType: 'final_clearance',
+          customerName: 'Daniel Mwangi',
+          customerEmail: 'daniel.mwangi@example.co.ke',
+          customerPhone: '+254722889911',
+          itemsSummary: `1x ${sofa.name}`,
+          termMonths: 4,
+          method: 'bank_transfer',
+          reference: 'EQUITY-CLR-1002',
+          amountPaid: q.totalHirePurchasePrice,
+          balanceBefore: q.totalHirePurchasePrice,
+          balanceAfter: 0,
+          totalHirePurchasePrice: q.totalHirePurchasePrice,
+          totalPaidToDate: q.totalHirePurchasePrice,
+          isFullyCleared: true,
+          nextDueDate: null,
+          releasePolicy: q.releasePolicy,
+          issuedAt: isoDaysAgo(2),
+        },
+      ],
+      emailLogs: [
+        {
+          id: 'hpe-demo-2',
+          type: 'fully_cleared',
+          recipientEmail: 'daniel.mwangi@example.co.ke',
+          subject: 'Fully Cleared! Official Receipt HPR-2026-5003 (HPQ-2026-1002)',
+          deliveryMode: 'preview',
+          previewSummary: `Full clearance confirmed for 1x ${sofa.name}. Ready for pickup at ${br.name}.`,
+          sentAt: isoDaysAgo(2),
+        },
+      ],
+      createdAt: startIso,
+      updatedAt: isoDaysAgo(2),
+      clearedAt: isoDaysAgo(2),
+      isDemoData: true,
+    });
+  }
+
+  return plans;
+}
+

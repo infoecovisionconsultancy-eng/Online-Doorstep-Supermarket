@@ -81,6 +81,8 @@ export interface Category {
   sortOrder: number;
 }
 
+export type MarketTier = 'value' | 'standard' | 'premium';
+
 /** Public-facing product shape (never exposes buyingPrice). */
 export interface PublicProduct {
   id: string;
@@ -114,6 +116,7 @@ export interface PublicProduct {
   reviewCount: number;
   audienceTags?: string[];
   platformSource?: string;
+  marketTier?: MarketTier;
   isDemoData: boolean;
 }
 
@@ -490,4 +493,135 @@ export interface ProductImageAnalysis {
   suggestedSellingPrice: number;
   detectedBarcode: string;
 }
+
+export type HirePurchaseTermMonths = 4 | 5;
+
+export type HirePurchaseStatus = 'Quoted' | 'Active' | 'Cleared' | 'Released' | 'Cancelled';
+
+export type HirePurchaseFulfillment = 'pickup' | 'delivery';
+
+export interface HirePurchaseItem {
+  productId: string;
+  sku: string;
+  name: string;
+  categoryId: string;
+  categoryName: string;
+  imageUrl: string;
+  unit: string;
+  quantity: number;
+  cashUnitPrice: number;
+  cashLineTotal: number;
+  hpLineTotal: number;
+}
+
+export interface HirePurchaseScheduleItem {
+  instalmentNumber: number;
+  label: string;
+  dueDate: string;
+  amountDue: number;
+  amountPaid: number;
+  status: 'Pending' | 'Partial' | 'Paid' | 'Overdue';
+  paidAt?: string | null;
+  reminderSentAt?: string | null;
+  overdueNoticeSentAt?: string | null;
+}
+
+export interface HirePurchasePayment {
+  id: string;
+  receiptNumber: string;
+  planId: string;
+  quoteNumber: string;
+  type: 'deposit' | 'instalment' | 'final_clearance';
+  method: PaymentMethod;
+  amount: number;
+  balanceBefore: number;
+  balanceAfter: number;
+  reference: string;
+  status: 'Pending' | 'Verified';
+  note?: string;
+  recordedBy: string;
+  verifiedBy?: string | null;
+  createdAt: string;
+  verifiedAt?: string | null;
+}
+
+export interface HirePurchaseReceipt {
+  receiptNumber: string;
+  planId: string;
+  quoteNumber: string;
+  paymentId: string;
+  paymentType: 'deposit' | 'instalment' | 'final_clearance';
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  itemsSummary: string;
+  termMonths: HirePurchaseTermMonths;
+  method: PaymentMethod;
+  reference: string;
+  amountPaid: number;
+  balanceBefore: number;
+  balanceAfter: number;
+  totalHirePurchasePrice: number;
+  totalPaidToDate: number;
+  isFullyCleared: boolean;
+  nextDueDate: string | null;
+  releasePolicy: string;
+  issuedAt: string;
+}
+
+export interface HirePurchaseEmailLog {
+  id: string;
+  type: 'quote_created' | 'payment_receipt' | 'due_reminder' | 'overdue_alert' | 'fully_cleared';
+  recipientEmail: string;
+  subject: string;
+  deliveryMode: 'email' | 'preview';
+  instalmentNumber?: number | null;
+  previewSummary: string;
+  sentAt: string;
+}
+
+export interface HirePurchasePlan {
+  id: string;
+  quoteNumber: string;
+  customerId: string | null;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  items: HirePurchaseItem[];
+  termMonths: HirePurchaseTermMonths;
+  markupRate: number;
+  cashSubtotal: number;
+  markupAmount: number;
+  deliveryFee: number;
+  totalHirePurchasePrice: number;
+  depositRate: number;
+  depositAmount: number;
+  balanceAfterDeposit: number;
+  monthlyInstalmentAmount: number;
+  totalPaid: number;
+  remainingBalance: number;
+  fulfillment: HirePurchaseFulfillment;
+  zoneId?: string | null;
+  zoneName?: string | null;
+  branchId: string;
+  branchName: string;
+  deliveryAddress?: string | null;
+  releasePolicy: string;
+  status: HirePurchaseStatus;
+  hasOverdue: boolean;
+  nextDueDate: string | null;
+  quoteExpiresAt: string;
+  schedule: HirePurchaseScheduleItem[];
+  payments: HirePurchasePayment[];
+  receipts: HirePurchaseReceipt[];
+  emailLogs: HirePurchaseEmailLog[];
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+  clearedAt?: string | null;
+  releasedAt?: string | null;
+  releasedBy?: string | null;
+  isDemoData?: boolean;
+}
+
 

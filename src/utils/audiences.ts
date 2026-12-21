@@ -108,6 +108,10 @@ export function getProductAudienceTags(product: Pick<PublicProduct, 'categoryId'
       return ['Everyday Households', 'Office & Remote Workers', 'Small Businesses (SMEs)'];
     case 'cat-electronics':
       return ['Everyday Households', 'Small Businesses (SMEs)', 'Office & Remote Workers'];
+    case 'cat-cables':
+      return ['Everyday Households', 'Small Businesses (SMEs)', 'Office & Remote Workers', 'University of Nairobi', 'Technical University of Kenya', 'JKUAT'];
+    case 'cat-music':
+      return ['Alliance High School', 'Kenya High School', "Mang'u High School", "Starehe Boys' Centre", 'Moi High School Kabarak', 'Maseno School', 'Kenyatta University', 'Youth & Athletes', 'Small Businesses (SMEs)'];
     case 'cat-cereals-dry':
     case 'cat-produce':
     case 'cat-dairy-eggs':

@@ -16,7 +16,10 @@ const IMG_3D_PHONES = '/src/assets/images/cat_3d_phones_1797846854326.jpg';
 const IMG_3D_LAPTOPS = '/src/assets/images/cat_3d_laptops_1797846855074.jpg';
 const IMG_3D_ACCESSORIES = '/src/assets/images/cat_3d_accessories_1797846856253.jpg';
 const IMG_3D_SPORTS = '/src/assets/images/cat_3d_sports_1797846856886.jpg';
+const IMG_3D_CABLES = '/src/assets/images/cat_3d_power_cables_1797848467375.jpg';
+const IMG_3D_MUSIC = '/src/assets/images/cat_3d_music_band_1797848469070.jpg';
 import { KENYA_AUDIENCE_DIRECTORY } from '../utils/audiences';
+import { MARKET_TIERS } from '../utils/marketTiers';
 
 interface HomeViewProps {
   products: PublicProduct[];
@@ -30,7 +33,7 @@ interface HomeViewProps {
   onOpenDetail: (product: PublicProduct) => void;
   onNavigate: (
     route: AppRoute,
-    opts?: { category?: string; audience?: string; policyTab?: string; dashboardRole?: 'customer' | 'sales' | 'admin' }
+    opts?: { category?: string; audience?: string; tier?: string; policyTab?: string; dashboardRole?: 'customer' | 'sales' | 'admin' }
   ) => void;
 }
 
@@ -314,6 +317,88 @@ export function HomeView({
                 </div>
               </button>
             ))}
+          </div>
+
+          {/* Power Cables & Music / Band Studio Showcase */}
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[
+              {
+                catId: 'cat-cables',
+                title: 'Power Cables & Electricals',
+                sub: 'Surge strips, 30m reels, USB-C 100W, solar DC & generator cords',
+                img: IMG_3D_CABLES,
+              },
+              {
+                catId: 'cat-music',
+                title: 'Music & Band Equipment',
+                sub: 'Guitars, keyboards, drum kits, wireless mics & school/church PA rigs',
+                img: IMG_3D_MUSIC,
+              },
+            ].map((item) => (
+              <button
+                key={item.catId}
+                type="button"
+                onClick={() => onNavigate('shop', { category: item.catId })}
+                className="group flex flex-col sm:flex-row items-stretch text-left bg-white border border-[#E0E7E2] rounded-2xl overflow-hidden transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-14px_rgba(20,69,47,0.28)] hover:border-[#14452F]/40 motion-reduce:transform-none cursor-pointer"
+              >
+                <div className="sm:w-48 aspect-[4/3] sm:aspect-auto bg-[#F4F7F5] overflow-hidden shrink-0">
+                  <img
+                    src={item.img}
+                    alt={item.title}
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05] motion-reduce:transform-none"
+                  />
+                </div>
+                <div className="p-5 flex flex-col justify-center">
+                  <p className="font-display text-lg font-bold text-[#17201B] group-hover:text-[#14452F]">
+                    {item.title}
+                  </p>
+                  <p className="text-xs text-[#55635B] mt-1 leading-relaxed">{item.sub}</p>
+                  <span className="mt-3 text-xs font-semibold text-[#14452F] inline-flex items-center gap-1">
+                    Explore aisle <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* Shop by Demand Tier: Value, Middle Class & Premium */}
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            {MARKET_TIERS.map((mt) => (
+              <button
+                key={mt.id}
+                type="button"
+                onClick={() => onNavigate('shop', { tier: mt.id })}
+                className={`text-left rounded-2xl bg-white border ${mt.borderClass} p-5 hover:shadow-md transition-all cursor-pointer`}
+              >
+                <p className={`text-xs font-semibold uppercase tracking-wide ${mt.textClass}`}>{mt.audience}</p>
+                <p className="mt-1 font-display text-lg font-bold text-[#17201B]">{mt.label}</p>
+                <p className="mt-1 text-xs text-[#55635B] leading-relaxed">{mt.description}</p>
+                <span className={`mt-3 inline-flex items-center gap-1 text-xs font-semibold ${mt.textClass}`}>
+                  Shop {mt.shortLabel} tier <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-6 rounded-2xl bg-[#14452F] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#A7F3D0]">
+                Lipa Pole Pole · Excludes Food Stuff
+              </p>
+              <h4 className="mt-1 font-display text-lg sm:text-xl font-bold">
+                Buy High-Value Items on 4 or 5-Month Hire Purchase
+              </h4>
+              <p className="text-xs sm:text-sm text-[#DDECE4] mt-1">
+                Request an instant quote on laptops, phones, furniture, and electronics (KSh 5,000+). Pick up or receive delivery once fully cleared, with automated receipts and email reminders.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('hire-purchase')}
+              className="shrink-0 px-5 py-2.5 rounded-lg bg-white text-[#14452F] text-sm font-semibold hover:bg-[#F2F7F4] cursor-pointer"
+            >
+              View Hire Purchase →
+            </button>
           </div>
         </div>
 

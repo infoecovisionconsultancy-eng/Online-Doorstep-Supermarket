@@ -7,6 +7,12 @@ import type {
   CustomerProfile,
   DeliveryLocation,
   DeliveryZone,
+  HirePurchaseEmailLog,
+  HirePurchaseFulfillment,
+  HirePurchasePayment,
+  HirePurchasePlan,
+  HirePurchaseReceipt,
+  HirePurchaseTermMonths,
   OperatingExpense,
   Order,
   OrderStatus,
@@ -559,4 +565,108 @@ export const api = {
     }),
   resetDemoData: () => request<{ ok: boolean }>('/api/admin/demo/reset', { method: 'POST' }),
   clearDemoData: () => request<{ ok: boolean }>('/api/admin/demo/clear', { method: 'POST' }),
+
+  // ---------- HIRE PURCHASE ----------
+  getHirePurchaseCatalog: () =>
+    request<{
+      rules: {
+        minItemPriceKES: number;
+        allowedTerms: HirePurchaseTermMonths[];
+        minDepositRatePct: number;
+        markupByTermPct: Record<number, number>;
+        excludesFoodStuff: boolean;
+        releaseRule: string;
+      };
+      products: Array<
+        PublicProduct & {
+          cashPrice: number;
+          hirePurchase: {
+            plan4: { total: number; deposit: number; monthly: number; markupRatePct: number };
+            plan5: { total: number; deposit: number; monthly: number; markupRatePct: number };
+          };
+        }
+      >;
+      branches: Branch[];
+      zones: DeliveryZone[];
+      bankAccounts: BankAccount[];
+    }>('/api/hire-purchase/catalog'),
+  createHirePurchaseQuote: (body: {
+    customerName: string;
+    customerEmail: string;
+    customerPhone: string;
+    termMonths: HirePurchaseTermMonths;
+    requestedDepositAmount?: number;
+    fulfillment: HirePurchaseFulfillment;
+    zoneId?: string;
+    branchId?: string;
+    deliveryAddress?: string;
+    notes?: string;
+    items: Array<{ productId: string; quantity: number }>;
+  }) =>
+    request<{ plan: HirePurchasePlan; emailDeliveryMode: 'email' | 'preview'; bankAccounts: BankAccount[] }>(
+      '/api/hire-purchase/quotes',
+      { method: 'POST', body: JSON.stringify(body) }
+    ),
+  getMyHirePurchasePlans: () => request<{ plans: HirePurchasePlan[] }>('/api/hire-purchase/my'),
+  lookupHirePurchaseQuote: (quoteNumber: string, email?: string) => {
+    const qs = email ? `?email=${encodeURIComponent(email)}` : '';
+    return request<{ plan: HirePurchasePlan; verifiedOwner: boolean; bankAccounts: BankAccount[] }>(
+      `/api/hire-purchase/lookup/${encodeURIComponent(quoteNumber)}${qs}`
+    );
+  },
+  submitHirePurchasePayment: (
+    quoteNumber: string,
+    body: { email?: string; amount: number; method: 'mpesa' | 'bank_transfer'; reference: string; note?: string }
+  ) =>
+    request<{ payment: HirePurchasePayment; plan: HirePurchasePlan; message: string }>(
+      `/api/hire-purchase/quotes/${encodeURIComponent(quoteNumber)}/submit-payment`,
+      { method: 'POST', body: JSON.stringify(body) }
+    ),
+  getAdminHirePurchase: () =>
+    request<{
+      plans: HirePurchasePlan[];
+      summary: {
+        totalPlans: number;
+        quotedCount: number;
+        activeCount: number;
+        overdueCount: number;
+        clearedReadyCount: number;
+        releasedCount: number;
+        pendingVerifications: number;
+        totalCollectedKES: number;
+        totalOutstandingKES: number;
+      };
+    }>('/api/admin/hire-purchase'),
+  recordAdminHirePurchasePayment: (
+    planId: string,
+    body: { amount: number; method: PaymentMethod; reference: string; note?: string }
+  ) =>
+    request<{ plan: HirePurchasePlan; payment: HirePurchasePayment; receipt: HirePurchaseReceipt }>(
+      `/api/admin/hire-purchase/${encodeURIComponent(planId)}/payments`,
+      { method: 'POST', body: JSON.stringify(body) }
+    ),
+  verifyAdminHirePurchasePayment: (planId: string, paymentId: string) =>
+    request<{ plan: HirePurchasePlan; payment: HirePurchasePayment; receipt: HirePurchaseReceipt }>(
+      `/api/admin/hire-purchase/${encodeURIComponent(planId)}/payments/${encodeURIComponent(paymentId)}/verify`,
+      { method: 'POST' }
+    ),
+  sendAdminHirePurchaseReminder: (planId: string) =>
+    request<{ plan: HirePurchasePlan; emailLog: HirePurchaseEmailLog }>(
+      `/api/admin/hire-purchase/${encodeURIComponent(planId)}/send-reminder`,
+      { method: 'POST' }
+    ),
+  runAdminHirePurchaseAlerts: () =>
+    request<{ checked: number; remindersSent: number; overdueSent: number }>(
+      '/api/admin/hire-purchase/run-alerts',
+      { method: 'POST' }
+    ),
+  releaseAdminHirePurchase: (planId: string) =>
+    request<{ plan: HirePurchasePlan }>(`/api/admin/hire-purchase/${encodeURIComponent(planId)}/release`, {
+      method: 'POST',
+    }),
+  cancelAdminHirePurchase: (planId: string) =>
+    request<{ plan: HirePurchasePlan }>(`/api/admin/hire-purchase/${encodeURIComponent(planId)}/cancel`, {
+      method: 'POST',
+    }),
 };
+

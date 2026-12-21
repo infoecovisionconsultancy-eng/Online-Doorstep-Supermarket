@@ -62,6 +62,7 @@ import {
   productMatchesAudience,
 } from './src/utils/audiences';
 import { findBarcodeReferencePreset } from './server/barcodeCatalog';
+import { registerHirePurchaseRoutes, runHirePurchaseDueAlerts } from './server/hirePurchaseRoutes';
 import {
   escapeCsvCell,
   evaluatePasswordStrength,
@@ -2993,6 +2994,9 @@ app.post('/api/admin/demo/clear', (_req, res) => {
   res.json({ ok: true });
 });
 
+const hpQuoteRateLimit = createRateLimiter('hp-quote', 20, 15 * 60_000);
+registerHirePurchaseRoutes(app, { getActor, rateLimit: hpQuoteRateLimit });
+
 // ---------- M-PESA DARAJA CALLBACK FRAMEWORK ----------
 app.post('/api/payments/mpesa/callback', (req, res) => {
   // Real Daraja integration validates callback signature/source and CheckoutRequestID
@@ -3049,6 +3053,13 @@ async function startServer() {
 
   app.listen(port, '0.0.0.0', () => {
     console.log(`Online Doorstep Supermarket server listening on http://localhost:${port}`);
+    // Lightweight hourly check for due-soon & overdue Hire Purchase instalment notifications
+    const timer = setInterval(() => {
+      runHirePurchaseDueAlerts('Automated Billing Scheduler', 'system').catch(() => {
+        // non-fatal
+      });
+    }, 60 * 60_000);
+    if (typeof timer.unref === 'function') timer.unref();
   });
 }
 

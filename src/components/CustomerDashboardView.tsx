@@ -3,10 +3,12 @@ import {
   ArrowRight,
   Award,
   Bell,
+  CalendarClock,
   CheckCircle2,
   Heart,
   MapPin,
   Package,
+  Receipt,
   RotateCcw,
   ShoppingBag,
   Tag,
@@ -16,6 +18,8 @@ import {
 import type {
   CustomerProfile,
   DeliveryZone,
+  HirePurchasePlan,
+  HirePurchaseReceipt,
   Order,
   OrderStatus,
   PublicProduct,
@@ -24,6 +28,7 @@ import { api } from '../lib/api';
 import { formatKES } from '../utils/commerce';
 import { LiveDeliveryMap } from './LiveDeliveryMap';
 import { CustomerOtpSignupForm } from './CustomerOtpSignupForm';
+import { HirePurchaseReceiptModal } from './HirePurchaseReceiptModal';
 
 const LOGO_URL = '/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png';
 
@@ -77,8 +82,11 @@ export function CustomerDashboardView({
   onTrackOrder,
   onNotify,
 }: CustomerDashboardViewProps) {
-  const [subTab, setSubTab] = useState<'overview' | 'orders' | 'wishlist' | 'addresses'>('overview');
+  const [subTab, setSubTab] = useState<'overview' | 'orders' | 'hire-purchase' | 'wishlist' | 'addresses'>('overview');
   const [orders, setOrders] = useState<Order[]>([]);
+  const [hpPlans, setHpPlans] = useState<HirePurchasePlan[]>([]);
+  const [hpModalQuote, setHpModalQuote] = useState<HirePurchasePlan | null>(null);
+  const [hpModalReceipt, setHpModalReceipt] = useState<HirePurchaseReceipt | null>(null);
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [showLiveMap, setShowLiveMap] = useState(false);
 
@@ -98,6 +106,7 @@ export function CustomerDashboardView({
   useEffect(() => {
     if (!customer) {
       setOrders([]);
+      setHpPlans([]);
       return;
     }
     setLoadingOrders(true);
@@ -106,6 +115,10 @@ export function CustomerDashboardView({
       .then((res) => setOrders(res.orders))
       .catch(() => setOrders([]))
       .finally(() => setLoadingOrders(false));
+    api
+      .getMyHirePurchasePlans()
+      .then((res) => setHpPlans(res.plans))
+      .catch(() => setHpPlans([]));
   }, [customer]);
 
   const handleLogin = async (loginEmail: string, loginPass: string) => {
@@ -457,6 +470,7 @@ export function CustomerDashboardView({
         {[
           { id: 'overview', label: 'Overview', icon: Package },
           { id: 'orders', label: `My Orders (${orders.length})`, icon: Truck },
+          { id: 'hire-purchase', label: `Hire Purchase (${hpPlans.length})`, icon: CalendarClock },
           { id: 'wishlist', label: `Wishlist (${wishlistProducts.length})`, icon: Heart },
           { id: 'addresses', label: 'Addresses & Alerts', icon: MapPin },
         ].map((t) => {
@@ -778,6 +792,90 @@ export function CustomerDashboardView({
           </div>
         </div>
       )}
+      {subTab === 'hire-purchase' && (
+        <div className="space-y-4">
+          {hpPlans.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-2">
+              <p className="font-display text-base font-bold text-[#0F172A]">No Hire Purchase plans yet</p>
+              <p className="text-xs text-[#64748B]">
+                Open the Hire Purchase page in the top navigation to request a 4- or 5-month quote on laptops, phones, furniture, or electronics.
+              </p>
+            </div>
+          ) : (
+            hpPlans.map((plan) => (
+              <div key={plan.id} className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-xs">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-mono text-base font-bold text-[#14452F]">{plan.quoteNumber}</p>
+                    <p className="text-xs text-[#64748B]">
+                      {plan.termMonths}-month plan · {plan.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={`text-xs font-bold ${plan.hasOverdue ? 'text-[#BE123C]' : 'text-[#047857]'}`}>
+                      {plan.hasOverdue ? 'OVERDUE' : plan.status}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setHpModalQuote(plan)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-[#334155] cursor-pointer"
+                    >
+                      View Quote
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-3 text-xs tabular-nums">
+                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3">
+                    <p className="text-[#64748B]">Total Price</p>
+                    <p className="font-bold text-[#0F172A]">{formatKES(plan.totalHirePurchasePrice)}</p>
+                  </div>
+                  <div className="rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] p-3">
+                    <p className="text-[#065F46]">Paid</p>
+                    <p className="font-bold text-[#047857]">{formatKES(plan.totalPaid)}</p>
+                  </div>
+                  <div className="rounded-lg bg-[#FFFBEB] border border-[#FDE68A] p-3">
+                    <p className="text-[#92400E]">Remaining</p>
+                    <p className="font-bold text-[#92400E]">{formatKES(plan.remainingBalance)}</p>
+                  </div>
+                </div>
+                <p className="text-[11px] text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-lg px-3 py-2">
+                  {plan.releasePolicy}
+                </p>
+                {plan.receipts.length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-semibold text-[#0F172A] flex items-center gap-1.5">
+                      <Receipt className="w-3.5 h-3.5" /> Official Receipts
+                    </p>
+                    {plan.receipts.map((r) => (
+                      <div key={r.receiptNumber} className="flex items-center justify-between text-xs border border-slate-200 rounded-lg px-3 py-2 tabular-nums">
+                        <span>
+                          <strong className="font-mono text-[#14452F]">{r.receiptNumber}</strong> — Paid {formatKES(r.amountPaid)} · Bal {formatKES(r.balanceAfter)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setHpModalReceipt(r)}
+                          className="text-[#14452F] font-semibold hover:underline cursor-pointer"
+                        >
+                          Receipt
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      <HirePurchaseReceiptModal
+        plan={hpModalQuote}
+        receipt={hpModalReceipt}
+        onClose={() => {
+          setHpModalQuote(null);
+          setHpModalReceipt(null);
+        }}
+      />
     </div>
   );
 }

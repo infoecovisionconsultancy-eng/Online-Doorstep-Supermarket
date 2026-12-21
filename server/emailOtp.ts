@@ -33,13 +33,95 @@ const challengeIdByEmail = new Map<string, string>();
 
 const MAX_PENDING_CHALLENGES = 2000;
 
-function escapeHtml(text: string): string {
+export function escapeEmailHtml(text: string): string {
   return String(text)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+const escapeHtml = escapeEmailHtml;
+
+export async function sendTransactionalEmail(input: {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+}): Promise<{ deliveryMode: 'email' | 'preview'; error?: string }> {
+  const mode = getEmailOtpProviderMode();
+  const from =
+    process.env.EMAIL_FROM?.trim() ||
+    process.env.SMTP_USER?.trim() ||
+    'Online Doorstep Supermarket <no-reply@doorstep.co.ke>';
+
+  if (mode === 'unconfigured') {
+    return {
+      deliveryMode: 'email',
+      error: 'Email service is not configured yet. Please configure RESEND_API_KEY or SMTP credentials.',
+    };
+  }
+
+  if (mode === 'preview') {
+    return { deliveryMode: 'preview' };
+  }
+
+  if (mode === 'resend') {
+    try {
+      const apiKey = process.env.RESEND_API_KEY!.trim();
+      const resp = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from,
+          to: [input.to],
+          subject: input.subject,
+          html: input.html,
+          text: input.text,
+        }),
+      });
+      if (!resp.ok) {
+        console.error(`Resend email delivery failed with status ${resp.status}`);
+        return { deliveryMode: 'email', error: 'Could not send email right now. Please try again.' };
+      }
+      return { deliveryMode: 'email' };
+    } catch {
+      console.error('Resend email delivery encountered a network error');
+      return { deliveryMode: 'email', error: 'Could not reach the email delivery service.' };
+    }
+  }
+
+  try {
+    const port = Number(process.env.SMTP_PORT) || 587;
+    const secure = process.env.SMTP_SECURE === 'true' || port === 465;
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST!.trim(),
+      port,
+      secure,
+      auth: {
+        user: process.env.SMTP_USER!.trim(),
+        pass: process.env.SMTP_PASS!.trim(),
+      },
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 12_000,
+    });
+    await transporter.sendMail({
+      from,
+      to: input.to,
+      subject: input.subject,
+      text: input.text,
+      html: input.html,
+    });
+    return { deliveryMode: 'email' };
+  } catch {
+    console.error('SMTP email delivery failed');
+    return { deliveryMode: 'email', error: 'Could not send email via SMTP.' };
+  }
 }
 
 function generateSixDigitOtp(): string {

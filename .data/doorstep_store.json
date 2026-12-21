@@ -162,6 +162,24 @@
       "imageUrl": "/src/assets/images/cat_3d_sports_1797846856886.jpg",
       "iconKey": "dumbbell",
       "sortOrder": 18
+    },
+    {
+      "id": "cat-cables",
+      "slug": "power-cables-and-electricals",
+      "name": "Power Cables & Electricals",
+      "description": "Surge strips, heavy-duty reels, USB-C power cords, copper wiring rolls, solar DC & generator cables.",
+      "imageUrl": "/src/assets/images/cat_3d_power_cables_1797848467375.jpg",
+      "iconKey": "zap",
+      "sortOrder": 19
+    },
+    {
+      "id": "cat-music",
+      "slug": "music-and-band-equipment",
+      "name": "Music & Band Equipment",
+      "description": "Guitars, keyboards, drum kits, PA speakers, wireless mics & school/church band gear across Kenya.",
+      "imageUrl": "/src/assets/images/cat_3d_music_band_1797848469070.jpg",
+      "iconKey": "music",
+      "sortOrder": 20
     }
   ],
   "products": [
@@ -226,7 +244,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-002",
@@ -289,7 +308,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-003",
@@ -352,7 +372,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-004",
@@ -415,7 +436,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-005",
@@ -478,7 +500,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-006",
@@ -541,7 +564,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-007",
@@ -604,7 +628,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-008",
@@ -667,7 +692,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-009",
@@ -730,7 +756,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-010",
@@ -793,7 +820,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-011",
@@ -856,7 +884,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-012",
@@ -919,7 +948,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium"
     },
     {
       "id": "prod-013",
@@ -982,7 +1012,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium"
     },
     {
       "id": "prod-014",
@@ -1045,7 +1076,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-015",
@@ -1108,7 +1140,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-016",
@@ -1171,7 +1204,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-017",
@@ -1234,7 +1268,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium"
     },
     {
       "id": "prod-018",
@@ -1297,7 +1332,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-019",
@@ -1360,7 +1396,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-020",
@@ -1423,7 +1460,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-021",
@@ -1486,7 +1524,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-022",
@@ -1549,7 +1588,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-023",
@@ -1612,7 +1652,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-024",
@@ -1675,7 +1716,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-025",
@@ -1738,7 +1780,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium"
     },
     {
       "id": "prod-026",
@@ -1801,7 +1844,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-027",
@@ -1860,7 +1904,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-028",
@@ -1919,7 +1964,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-029",
@@ -1978,7 +2024,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-030",
@@ -2037,7 +2084,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-031",
@@ -2096,7 +2144,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium"
     },
     {
       "id": "prod-032",
@@ -2155,7 +2204,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-033",
@@ -2214,7 +2264,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-034",
@@ -2277,7 +2328,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-035",
@@ -2340,7 +2392,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-036",
@@ -2403,7 +2456,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-037",
@@ -2466,7 +2520,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-038",
@@ -2529,7 +2584,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-039",
@@ -2592,7 +2648,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium"
     },
     {
       "id": "prod-040",
@@ -2655,7 +2712,8 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium"
     },
     {
       "id": "prod-041",
@@ -2714,7 +2772,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-042",
@@ -2773,7 +2832,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-043",
@@ -2832,7 +2892,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-044",
@@ -2891,7 +2952,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-045",
@@ -2950,7 +3012,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-046",
@@ -3009,7 +3072,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-047",
@@ -3068,7 +3132,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-048",
@@ -3127,7 +3192,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium"
     },
     {
       "id": "prod-049",
@@ -3186,7 +3252,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-050",
@@ -3245,7 +3312,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-051",
@@ -3304,7 +3372,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-052",
@@ -3363,7 +3432,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-053",
@@ -3422,7 +3492,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium"
     },
     {
       "id": "prod-054",
@@ -3481,7 +3552,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-055",
@@ -3540,7 +3612,8 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-056",
@@ -3600,7 +3673,8 @@
         "Office & Remote Workers",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium"
     },
     {
       "id": "prod-057",
@@ -3660,7 +3734,8 @@
         "Office & Remote Workers",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-058",
@@ -3720,7 +3795,8 @@
         "Office & Remote Workers",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-059",
@@ -3780,7 +3856,8 @@
         "Office & Remote Workers",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium"
     },
     {
       "id": "prod-060",
@@ -3840,7 +3917,8 @@
         "Office & Remote Workers",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-061",
@@ -3900,7 +3978,8 @@
         "Office & Remote Workers",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-062",
@@ -3960,7 +4039,8 @@
         "Small Businesses (SMEs)",
         "Office & Remote Workers"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium"
     },
     {
       "id": "prod-063",
@@ -4020,7 +4100,8 @@
         "Small Businesses (SMEs)",
         "Office & Remote Workers"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium"
     },
     {
       "id": "prod-064",
@@ -4080,7 +4161,8 @@
         "Small Businesses (SMEs)",
         "Office & Remote Workers"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-065",
@@ -4140,7 +4222,8 @@
         "Small Businesses (SMEs)",
         "Office & Remote Workers"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-066",
@@ -4200,7 +4283,8 @@
         "Small Businesses (SMEs)",
         "Office & Remote Workers"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium"
     },
     {
       "id": "prod-067",
@@ -4260,7 +4344,8 @@
         "Small Businesses (SMEs)",
         "Office & Remote Workers"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard"
     },
     {
       "id": "prod-068",
@@ -4320,7 +4405,8 @@
         "Small Businesses (SMEs)",
         "Office & Remote Workers"
       ],
-      "platformSource": "Kenya Verified Market Rate"
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value"
     },
     {
       "id": "prod-069",
@@ -4383,7 +4469,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "standard"
     },
     {
       "id": "prod-070",
@@ -4446,7 +4533,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "standard"
     },
     {
       "id": "prod-071",
@@ -4509,7 +4597,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "premium"
     },
     {
       "id": "prod-072",
@@ -4572,7 +4661,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "premium"
     },
     {
       "id": "prod-073",
@@ -4635,7 +4725,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "premium"
     },
     {
       "id": "prod-074",
@@ -4698,7 +4789,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "standard"
     },
     {
       "id": "prod-075",
@@ -4762,7 +4854,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "premium"
     },
     {
       "id": "prod-076",
@@ -4826,7 +4919,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "premium"
     },
     {
       "id": "prod-077",
@@ -4890,7 +4984,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "premium"
     },
     {
       "id": "prod-078",
@@ -4954,7 +5049,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "premium"
     },
     {
       "id": "prod-079",
@@ -5018,7 +5114,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "premium"
     },
     {
       "id": "prod-080",
@@ -5082,7 +5179,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "standard"
     },
     {
       "id": "prod-081",
@@ -5145,7 +5243,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "standard"
     },
     {
       "id": "prod-082",
@@ -5208,7 +5307,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "standard"
     },
     {
       "id": "prod-083",
@@ -5271,7 +5371,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "premium"
     },
     {
       "id": "prod-084",
@@ -5334,7 +5435,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "standard"
     },
     {
       "id": "prod-085",
@@ -5397,7 +5499,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "premium"
     },
     {
       "id": "prod-086",
@@ -5460,7 +5563,8 @@
         "Office & Remote Workers"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "value"
     },
     {
       "id": "prod-087",
@@ -5524,7 +5628,8 @@
         "Youth & Athletes"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "value"
     },
     {
       "id": "prod-088",
@@ -5588,7 +5693,8 @@
         "Youth & Athletes"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "standard"
     },
     {
       "id": "prod-089",
@@ -5652,7 +5758,8 @@
         "Youth & Athletes"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "value"
     },
     {
       "id": "prod-090",
@@ -5716,7 +5823,8 @@
         "Youth & Athletes"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "standard"
     },
     {
       "id": "prod-091",
@@ -5780,7 +5888,8 @@
         "Youth & Athletes"
       ],
       "platformSource": "Kenya Verified Market Rate",
-      "isDemoData": true
+      "isDemoData": true,
+      "marketTier": "standard"
     },
     {
       "id": "prod-092",
@@ -5844,6 +5953,1548 @@
         "Youth & Athletes"
       ],
       "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true,
+      "marketTier": "value"
+    },
+    {
+      "id": "prod-093",
+      "sku": "ODS-POW-0093",
+      "barcode": "6161100115645",
+      "name": "3-Way Switched Power Extension Cable (2m)",
+      "slug": "3-way-switched-power-extension-cable-2m",
+      "description": "Affordable 3-pin Type G extension cord with child-safe shutters and thermal fuse for everyday home use.",
+      "imageUrl": "/src/assets/images/cat_3d_power_cables_1797848467375.jpg",
+      "categoryId": "cat-cables",
+      "categoryName": "Power Cables & Electricals",
+      "categorySlug": "power-cables-and-electricals",
+      "subcategory": "Extension Cords",
+      "brand": "KenVolt Basic",
+      "buyingPrice": 420,
+      "sellingPrice": 750,
+      "discountedPrice": 650,
+      "availableQuantity": 85,
+      "minStockLevel": 20,
+      "unit": "1 Unit",
+      "weight": "420g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-9",
+      "supplierName": "KenVolt Electricals & Cable Depot",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-92-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 85,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-92-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 675,
+          "stock": 42,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 47,
+        "br-nbo-wst": 21,
+        "br-nbo-krn": 17
+      },
+      "rating": 4.3,
+      "reviewCount": 24,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers",
+        "University of Nairobi",
+        "Technical University of Kenya",
+        "JKUAT"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-094",
+      "sku": "ODS-POW-0094",
+      "barcode": "6161100115816",
+      "name": "3-Pin Laptop & Desktop AC Power Cord (1.8m)",
+      "slug": "3-pin-laptop-desktop-ac-power-cord-1-8m",
+      "description": "Heavy-insulated UK/Kenya 3-pin kettle and cloverleaf laptop power cable compatible with HP, Dell & Lenovo adapters.",
+      "imageUrl": "/src/assets/images/cat_3d_power_cables_1797848467375.jpg",
+      "categoryId": "cat-cables",
+      "categoryName": "Power Cables & Electricals",
+      "categorySlug": "power-cables-and-electricals",
+      "subcategory": "Device Power Cords",
+      "brand": "PowerLink KE",
+      "buyingPrice": 280,
+      "sellingPrice": 550,
+      "discountedPrice": 480,
+      "availableQuantity": 110,
+      "minStockLevel": 25,
+      "unit": "1 Cord",
+      "weight": "240g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-9",
+      "supplierName": "KenVolt Electricals & Cable Depot",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-93-std",
+          "label": "1 Cord",
+          "priceDelta": 0,
+          "stock": 110,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-93-fam",
+          "label": "Family Pack (2× 1 Cord)",
+          "priceDelta": 495,
+          "stock": 55,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 61,
+        "br-nbo-wst": 28,
+        "br-nbo-krn": 21
+      },
+      "rating": 4.3,
+      "reviewCount": 35,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers",
+        "University of Nairobi",
+        "Technical University of Kenya",
+        "JKUAT"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-095",
+      "sku": "ODS-POW-0095",
+      "barcode": "6161100115987",
+      "name": "100W Braided USB-C Fast Power Cable (2m)",
+      "slug": "100w-braided-usb-c-fast-power-cable-2m",
+      "description": "E-marker certified braided Type-C to Type-C charging & power delivery cable for laptops, tablets, and 5G phones.",
+      "imageUrl": "/src/assets/images/cat_3d_power_cables_1797848467375.jpg",
+      "categoryId": "cat-cables",
+      "categoryName": "Power Cables & Electricals",
+      "categorySlug": "power-cables-and-electricals",
+      "subcategory": "USB Power Cables",
+      "brand": "Anker Style KE",
+      "buyingPrice": 620,
+      "sellingPrice": 1250,
+      "discountedPrice": 1050,
+      "availableQuantity": 74,
+      "minStockLevel": 15,
+      "unit": "1 Cable",
+      "weight": "90g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": false,
+      "newArrival": true,
+      "trending": true,
+      "supplierId": "sup-9",
+      "supplierName": "KenVolt Electricals & Cable Depot",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-94-std",
+          "label": "1 Cable",
+          "priceDelta": 0,
+          "stock": 74,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-94-fam",
+          "label": "Family Pack (2× 1 Cable)",
+          "priceDelta": 1125,
+          "stock": 37,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 41,
+        "br-nbo-wst": 19,
+        "br-nbo-krn": 14
+      },
+      "rating": 4.3,
+      "reviewCount": 14,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers",
+        "University of Nairobi",
+        "Technical University of Kenya",
+        "JKUAT"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-096",
+      "sku": "ODS-POW-0096",
+      "barcode": "6161100116158",
+      "name": "6-Way Surge Protector Extension Strip (3m)",
+      "slug": "6-way-surge-protector-extension-strip-3m",
+      "description": "Individual switches, neon power indicators, and spike surge protection for TVs, fridges, routers, and home offices.",
+      "imageUrl": "/src/assets/images/cat_3d_power_cables_1797848467375.jpg",
+      "categoryId": "cat-cables",
+      "categoryName": "Power Cables & Electricals",
+      "categorySlug": "power-cables-and-electricals",
+      "subcategory": "Surge Protectors",
+      "brand": "VoltGuard KE",
+      "buyingPrice": 1650,
+      "sellingPrice": 2950,
+      "discountedPrice": 2550,
+      "availableQuantity": 48,
+      "minStockLevel": 10,
+      "unit": "1 Unit",
+      "weight": "780g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-9",
+      "supplierName": "KenVolt Electricals & Cable Depot",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-95-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 48,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-95-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 2655,
+          "stock": 24,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 26,
+        "br-nbo-wst": 12,
+        "br-nbo-krn": 10
+      },
+      "rating": 4.3,
+      "reviewCount": 25,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers",
+        "University of Nairobi",
+        "Technical University of Kenya",
+        "JKUAT"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-097",
+      "sku": "ODS-POW-0097",
+      "barcode": "6161100116329",
+      "name": "Heavy-Duty 30m Power Cable Reel (13A)",
+      "slug": "heavy-duty-30m-power-cable-reel-13a",
+      "description": "Open-drum thermal-cutout power extension reel ideal for events, workshops, compounds, and outdoor sound setups.",
+      "imageUrl": "/src/assets/images/cat_3d_power_cables_1797848467375.jpg",
+      "categoryId": "cat-cables",
+      "categoryName": "Power Cables & Electricals",
+      "categorySlug": "power-cables-and-electricals",
+      "subcategory": "Extension Reels",
+      "brand": "KenVolt Pro",
+      "buyingPrice": 3400,
+      "sellingPrice": 5400,
+      "discountedPrice": 4790,
+      "availableQuantity": 22,
+      "minStockLevel": 5,
+      "unit": "30m Drum",
+      "weight": "4.2kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": true,
+      "supplierId": "sup-9",
+      "supplierName": "KenVolt Electricals & Cable Depot",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-96-std",
+          "label": "30m Drum",
+          "priceDelta": 0,
+          "stock": 22,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-96-fam",
+          "label": "Family Pack (2× 30m Drum)",
+          "priceDelta": 4860,
+          "stock": 11,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 12,
+        "br-nbo-wst": 6,
+        "br-nbo-krn": 4
+      },
+      "rating": 4.3,
+      "reviewCount": 4,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers",
+        "University of Nairobi",
+        "Technical University of Kenya",
+        "JKUAT"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-098",
+      "sku": "ODS-POW-0098",
+      "barcode": "6161100116490",
+      "name": "Pure Copper Twin & Earth Wiring Cable (2.5mm²)",
+      "slug": "pure-copper-twin-earth-wiring-cable-2-5mm",
+      "description": "KEBS-grade 2.5mm² PVC-insulated pure copper ring-main cable roll for residential and commercial electrical installations.",
+      "imageUrl": "/src/assets/images/cat_3d_power_cables_1797848467375.jpg",
+      "categoryId": "cat-cables",
+      "categoryName": "Power Cables & Electricals",
+      "categorySlug": "power-cables-and-electricals",
+      "subcategory": "Electrical Wiring",
+      "brand": "East Africa Cables",
+      "buyingPrice": 5900,
+      "sellingPrice": 8400,
+      "discountedPrice": 7650,
+      "availableQuantity": 16,
+      "minStockLevel": 4,
+      "unit": "100m Roll",
+      "weight": "11kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-9",
+      "supplierName": "KenVolt Electricals & Cable Depot",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-97-std",
+          "label": "100m Roll",
+          "priceDelta": 0,
+          "stock": 16,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-97-fam",
+          "label": "Family Pack (2× 100m Roll)",
+          "priceDelta": 7560,
+          "stock": 8,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 9,
+        "br-nbo-wst": 4,
+        "br-nbo-krn": 3
+      },
+      "rating": 4.3,
+      "reviewCount": 15,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers",
+        "University of Nairobi",
+        "Technical University of Kenya",
+        "JKUAT"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-099",
+      "sku": "ODS-POW-0099",
+      "barcode": "6161100116661",
+      "name": "Solar DC Twin Power Cable Roll (6mm²)",
+      "slug": "solar-dc-twin-power-cable-roll-6mm",
+      "description": "UV-resistant double-insulated tinned copper DC cable rated for rooftop solar panels and inverter backup banks.",
+      "imageUrl": "/src/assets/images/cat_3d_power_cables_1797848467375.jpg",
+      "categoryId": "cat-cables",
+      "categoryName": "Power Cables & Electricals",
+      "categorySlug": "power-cables-and-electricals",
+      "subcategory": "Solar & Backup",
+      "brand": "SolarMax KE",
+      "buyingPrice": 6800,
+      "sellingPrice": 9900,
+      "discountedPrice": 8990,
+      "availableQuantity": 14,
+      "minStockLevel": 4,
+      "unit": "50m Roll",
+      "weight": "7.5kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": false,
+      "newArrival": true,
+      "trending": false,
+      "supplierId": "sup-9",
+      "supplierName": "KenVolt Electricals & Cable Depot",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-98-std",
+          "label": "50m Roll",
+          "priceDelta": 0,
+          "stock": 14,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-98-fam",
+          "label": "Family Pack (2× 50m Roll)",
+          "priceDelta": 8910,
+          "stock": 7,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 8,
+        "br-nbo-wst": 4,
+        "br-nbo-krn": 2
+      },
+      "rating": 4.3,
+      "reviewCount": 26,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers",
+        "University of Nairobi",
+        "Technical University of Kenya",
+        "JKUAT"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-100",
+      "sku": "ODS-POW-0100",
+      "barcode": "6161100116832",
+      "name": "Industrial 3-Phase Generator Power Cable (25m)",
+      "slug": "industrial-3-phase-generator-power-cable-25m",
+      "description": "Weatherproof heavy-gauge industrial armoured generator feeder cable built for commercial estates, schools, and stages.",
+      "imageUrl": "/src/assets/images/cat_3d_power_cables_1797848467375.jpg",
+      "categoryId": "cat-cables",
+      "categoryName": "Power Cables & Electricals",
+      "categorySlug": "power-cables-and-electricals",
+      "subcategory": "Industrial Cables",
+      "brand": "KenVolt Pro",
+      "buyingPrice": 12900,
+      "sellingPrice": 18500,
+      "discountedPrice": 16900,
+      "availableQuantity": 9,
+      "minStockLevel": 3,
+      "unit": "25m Armoured",
+      "weight": "14kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-9",
+      "supplierName": "KenVolt Electricals & Cable Depot",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-99-std",
+          "label": "25m Armoured",
+          "priceDelta": 0,
+          "stock": 9,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-99-fam",
+          "label": "Family Pack (2× 25m Armoured)",
+          "priceDelta": 16650,
+          "stock": 4,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 5,
+        "br-nbo-wst": 2,
+        "br-nbo-krn": 2
+      },
+      "rating": 4.3,
+      "reviewCount": 5,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers",
+        "University of Nairobi",
+        "Technical University of Kenya",
+        "JKUAT"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-101",
+      "sku": "ODS-MUS-0101",
+      "barcode": "6161100117003",
+      "name": "Entry Acoustic Guitar Starter Pack (38\")",
+      "slug": "entry-acoustic-guitar-starter-pack-38",
+      "description": "Warm-tone spruce student acoustic guitar with gig bag, strap, spare strings, and picks — great for beginners.",
+      "imageUrl": "/src/assets/images/cat_3d_music_band_1797848469070.jpg",
+      "categoryId": "cat-music",
+      "categoryName": "Music & Band Equipment",
+      "categorySlug": "music-and-band-equipment",
+      "subcategory": "Guitars",
+      "brand": "RhythmKE",
+      "buyingPrice": 3100,
+      "sellingPrice": 4900,
+      "discountedPrice": 4390,
+      "availableQuantity": 26,
+      "minStockLevel": 6,
+      "unit": "1 Guitar + Bag",
+      "weight": "2.4kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": true,
+      "newArrival": true,
+      "trending": false,
+      "supplierId": "sup-10",
+      "supplierName": "Savanna Sound & Band Supply KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-100-std",
+          "label": "1 Guitar + Bag",
+          "priceDelta": 0,
+          "stock": 26,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-100-fam",
+          "label": "Family Pack (2× 1 Guitar + Bag)",
+          "priceDelta": 4410,
+          "stock": 13,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 14,
+        "br-nbo-wst": 7,
+        "br-nbo-krn": 5
+      },
+      "rating": 4.3,
+      "reviewCount": 16,
+      "audienceTags": [
+        "Alliance High School",
+        "Kenya High School",
+        "Mang'u High School",
+        "Starehe Boys' Centre",
+        "Moi High School Kabarak",
+        "Maseno School",
+        "Kenyatta University",
+        "Youth & Athletes",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-102",
+      "sku": "ODS-MUS-0102",
+      "barcode": "6161100117174",
+      "name": "Wired Dynamic Stage Microphone & XLR Cable",
+      "slug": "wired-dynamic-stage-microphone-xlr-cable",
+      "description": "Cardioid metal-body vocal microphone with crisp feedback rejection for classrooms, meetings, and worship teams.",
+      "imageUrl": "/src/assets/images/cat_3d_music_band_1797848469070.jpg",
+      "categoryId": "cat-music",
+      "categoryName": "Music & Band Equipment",
+      "categorySlug": "music-and-band-equipment",
+      "subcategory": "Microphones",
+      "brand": "StagePro KE",
+      "buyingPrice": 1450,
+      "sellingPrice": 2600,
+      "discountedPrice": 2190,
+      "availableQuantity": 45,
+      "minStockLevel": 10,
+      "unit": "1 Mic + 5m Cable",
+      "weight": "680g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-10",
+      "supplierName": "Savanna Sound & Band Supply KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-101-std",
+          "label": "1 Mic + 5m Cable",
+          "priceDelta": 0,
+          "stock": 45,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-101-fam",
+          "label": "Family Pack (2× 1 Mic + 5m Cable)",
+          "priceDelta": 2340,
+          "stock": 22,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 25,
+        "br-nbo-wst": 11,
+        "br-nbo-krn": 9
+      },
+      "rating": 4.3,
+      "reviewCount": 27,
+      "audienceTags": [
+        "Alliance High School",
+        "Kenya High School",
+        "Mang'u High School",
+        "Starehe Boys' Centre",
+        "Moi High School Kabarak",
+        "Maseno School",
+        "Kenyatta University",
+        "Youth & Athletes",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-103",
+      "sku": "ODS-MUS-0103",
+      "barcode": "6161100117345",
+      "name": "61-Key Portable Digital Band Keyboard",
+      "slug": "61-key-portable-digital-band-keyboard",
+      "description": "Velocity-sensitive 61-key synthesizer keyboard with 300+ tones, rhythms, sustain input, and X-frame stand.",
+      "imageUrl": "/src/assets/images/cat_3d_music_band_1797848469070.jpg",
+      "categoryId": "cat-music",
+      "categoryName": "Music & Band Equipment",
+      "categorySlug": "music-and-band-equipment",
+      "subcategory": "Keyboards",
+      "brand": "Yamaha Style KE",
+      "buyingPrice": 14200,
+      "sellingPrice": 22500,
+      "discountedPrice": 19900,
+      "availableQuantity": 14,
+      "minStockLevel": 4,
+      "unit": "1 Keyboard + Stand",
+      "weight": "5.8kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": true,
+      "supplierId": "sup-10",
+      "supplierName": "Savanna Sound & Band Supply KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-102-std",
+          "label": "1 Keyboard + Stand",
+          "priceDelta": 0,
+          "stock": 14,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-102-fam",
+          "label": "Family Pack (2× 1 Keyboard + Stand)",
+          "priceDelta": 20250,
+          "stock": 7,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 8,
+        "br-nbo-wst": 4,
+        "br-nbo-krn": 2
+      },
+      "rating": 4.3,
+      "reviewCount": 6,
+      "audienceTags": [
+        "Alliance High School",
+        "Kenya High School",
+        "Mang'u High School",
+        "Starehe Boys' Centre",
+        "Moi High School Kabarak",
+        "Maseno School",
+        "Kenyatta University",
+        "Youth & Athletes",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-104",
+      "sku": "ODS-MUS-0104",
+      "barcode": "6161100117516",
+      "name": "Dual UHF Wireless Microphone System",
+      "slug": "dual-uhf-wireless-microphone-system",
+      "description": "Long-range interference-free dual handheld UHF wireless microphones ideal for MCs, school assemblies, and bands.",
+      "imageUrl": "/src/assets/images/cat_3d_music_band_1797848469070.jpg",
+      "categoryId": "cat-music",
+      "categoryName": "Music & Band Equipment",
+      "categorySlug": "music-and-band-equipment",
+      "subcategory": "Microphones",
+      "brand": "Savanna Sound",
+      "buyingPrice": 8400,
+      "sellingPrice": 13900,
+      "discountedPrice": 12400,
+      "availableQuantity": 18,
+      "minStockLevel": 4,
+      "unit": "2 Mics + Receiver",
+      "weight": "2.1kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-10",
+      "supplierName": "Savanna Sound & Band Supply KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-103-std",
+          "label": "2 Mics + Receiver",
+          "priceDelta": 0,
+          "stock": 18,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-103-fam",
+          "label": "Family Pack (2× 2 Mics + Receiver)",
+          "priceDelta": 12510,
+          "stock": 9,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 10,
+        "br-nbo-wst": 5,
+        "br-nbo-krn": 3
+      },
+      "rating": 4.3,
+      "reviewCount": 17,
+      "audienceTags": [
+        "Alliance High School",
+        "Kenya High School",
+        "Mang'u High School",
+        "Starehe Boys' Centre",
+        "Moi High School Kabarak",
+        "Maseno School",
+        "Kenyatta University",
+        "Youth & Athletes",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-105",
+      "sku": "ODS-MUS-0105",
+      "barcode": "6161100117687",
+      "name": "15-Inch Active PA Band Speaker (400W RMS)",
+      "slug": "15-inch-active-pa-band-speaker-400w-rms",
+      "description": "Bi-amplified Bluetooth/XLR active stage speaker delivering clear punchy sound for live bands, churches, and halls.",
+      "imageUrl": "/src/assets/images/cat_3d_music_band_1797848469070.jpg",
+      "categoryId": "cat-music",
+      "categoryName": "Music & Band Equipment",
+      "categorySlug": "music-and-band-equipment",
+      "subcategory": "PA Systems",
+      "brand": "Savanna Sound",
+      "buyingPrice": 18500,
+      "sellingPrice": 27900,
+      "discountedPrice": 24900,
+      "availableQuantity": 11,
+      "minStockLevel": 3,
+      "unit": "1 Speaker",
+      "weight": "18kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": true,
+      "supplierId": "sup-10",
+      "supplierName": "Savanna Sound & Band Supply KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-104-std",
+          "label": "1 Speaker",
+          "priceDelta": 0,
+          "stock": 11,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-104-fam",
+          "label": "Family Pack (2× 1 Speaker)",
+          "priceDelta": 25110,
+          "stock": 5,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 6,
+        "br-nbo-wst": 3,
+        "br-nbo-krn": 2
+      },
+      "rating": 4.3,
+      "reviewCount": 28,
+      "audienceTags": [
+        "Alliance High School",
+        "Kenya High School",
+        "Mang'u High School",
+        "Starehe Boys' Centre",
+        "Moi High School Kabarak",
+        "Maseno School",
+        "Kenyatta University",
+        "Youth & Athletes",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-106",
+      "sku": "ODS-MUS-0106",
+      "barcode": "6161100117858",
+      "name": "Marching Snare & Brass Band Starter Kit",
+      "slug": "marching-snare-brass-band-starter-kit",
+      "description": "Durable chrome marching snare drum with harness carrier, practice sticks, and student trumpet built for school bands.",
+      "imageUrl": "/src/assets/images/cat_3d_music_band_1797848469070.jpg",
+      "categoryId": "cat-music",
+      "categoryName": "Music & Band Equipment",
+      "categorySlug": "music-and-band-equipment",
+      "subcategory": "School Band Gear",
+      "brand": "Kenya Brass Co.",
+      "buyingPrice": 21500,
+      "sellingPrice": 32900,
+      "discountedPrice": 29500,
+      "availableQuantity": 8,
+      "minStockLevel": 2,
+      "unit": "3-Piece Kit",
+      "weight": "8.5kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": false,
+      "newArrival": true,
+      "trending": false,
+      "supplierId": "sup-10",
+      "supplierName": "Savanna Sound & Band Supply KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-105-std",
+          "label": "3-Piece Kit",
+          "priceDelta": 0,
+          "stock": 8,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-105-fam",
+          "label": "Family Pack (2× 3-Piece Kit)",
+          "priceDelta": 29610,
+          "stock": 4,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 4,
+        "br-nbo-wst": 2,
+        "br-nbo-krn": 2
+      },
+      "rating": 4.3,
+      "reviewCount": 7,
+      "audienceTags": [
+        "Alliance High School",
+        "Kenya High School",
+        "Mang'u High School",
+        "Starehe Boys' Centre",
+        "Moi High School Kabarak",
+        "Maseno School",
+        "Kenyatta University",
+        "Youth & Athletes",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-107",
+      "sku": "ODS-MUS-0107",
+      "barcode": "6161100118029",
+      "name": "Complete 5-Piece Acoustic Drum Kit",
+      "slug": "complete-5-piece-acoustic-drum-kit",
+      "description": "Full-size poplar shell acoustic drum set with bass drum, snare, toms, brass cymbals, pedals, stands, and throne.",
+      "imageUrl": "/src/assets/images/cat_3d_music_band_1797848469070.jpg",
+      "categoryId": "cat-music",
+      "categoryName": "Music & Band Equipment",
+      "categorySlug": "music-and-band-equipment",
+      "subcategory": "Drums",
+      "brand": "StagePro KE",
+      "buyingPrice": 44500,
+      "sellingPrice": 68500,
+      "discountedPrice": 61900,
+      "availableQuantity": 6,
+      "minStockLevel": 2,
+      "unit": "Full 5-Piece Set",
+      "weight": "34kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-10",
+      "supplierName": "Savanna Sound & Band Supply KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-106-std",
+          "label": "Full 5-Piece Set",
+          "priceDelta": 0,
+          "stock": 6,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-106-fam",
+          "label": "Family Pack (2× Full 5-Piece Set)",
+          "priceDelta": 61650,
+          "stock": 3,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 3,
+        "br-nbo-wst": 2,
+        "br-nbo-krn": 1
+      },
+      "rating": 4.3,
+      "reviewCount": 18,
+      "audienceTags": [
+        "Alliance High School",
+        "Kenya High School",
+        "Mang'u High School",
+        "Starehe Boys' Centre",
+        "Moi High School Kabarak",
+        "Maseno School",
+        "Kenyatta University",
+        "Youth & Athletes",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-108",
+      "sku": "ODS-MUS-0108",
+      "barcode": "6161100118190",
+      "name": "Pro 12-Channel Band Mixer & Dual Amp Rig",
+      "slug": "pro-12-channel-band-mixer-dual-amp-rig",
+      "description": "12-channel digital effects mixing console paired with dual 600W power amplifier rack for concerts, churches & studios.",
+      "imageUrl": "/src/assets/images/cat_3d_music_band_1797848469070.jpg",
+      "categoryId": "cat-music",
+      "categoryName": "Music & Band Equipment",
+      "categorySlug": "music-and-band-equipment",
+      "subcategory": "Live Sound Rigs",
+      "brand": "Savanna Sound",
+      "buyingPrice": 52000,
+      "sellingPrice": 76500,
+      "discountedPrice": 69900,
+      "availableQuantity": 5,
+      "minStockLevel": 2,
+      "unit": "Complete Rig",
+      "weight": "26kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": true,
+      "supplierId": "sup-10",
+      "supplierName": "Savanna Sound & Band Supply KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-107-std",
+          "label": "Complete Rig",
+          "priceDelta": 0,
+          "stock": 5,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-107-fam",
+          "label": "Family Pack (2× Complete Rig)",
+          "priceDelta": 68850,
+          "stock": 2,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 3,
+        "br-nbo-wst": 1,
+        "br-nbo-krn": 1
+      },
+      "rating": 4.3,
+      "reviewCount": 29,
+      "audienceTags": [
+        "Alliance High School",
+        "Kenya High School",
+        "Mang'u High School",
+        "Starehe Boys' Centre",
+        "Moi High School Kabarak",
+        "Maseno School",
+        "Kenyatta University",
+        "Youth & Athletes",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-109",
+      "sku": "ODS-CER-0109",
+      "barcode": "6161100118361",
+      "name": "Everyday Fortified Maize Flour Economy Pack",
+      "slug": "everyday-fortified-maize-flour-economy-pack",
+      "description": "Single-meal budget fortified white maize flour pack tailored for students and everyday affordable households.",
+      "imageUrl": "/src/assets/images/cat_pantry_grains_1797751075599.jpg",
+      "categoryId": "cat-cereals-dry",
+      "categoryName": "Cereals and dry foods",
+      "categorySlug": "cereals-and-dry-foods",
+      "subcategory": "Maize Flour",
+      "brand": "Unga Ltd",
+      "buyingPrice": 32,
+      "sellingPrice": 48,
+      "discountedPrice": 45,
+      "availableQuantity": 160,
+      "minStockLevel": 40,
+      "unit": "500g Pack",
+      "weight": "500g",
+      "expiryDate": "2027-08-18",
+      "status": "active",
+      "featured": false,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-3",
+      "supplierName": "Unga & Mwea Staples Distributors",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-108-std",
+          "label": "500g Pack",
+          "priceDelta": 0,
+          "stock": 160,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-108-fam",
+          "label": "Family Pack (2× 500g Pack)",
+          "priceDelta": 43,
+          "stock": 80,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 88,
+        "br-nbo-wst": 40,
+        "br-nbo-krn": 32
+      },
+      "rating": 4.3,
+      "reviewCount": 8,
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-110",
+      "sku": "ODS-CER-0110",
+      "barcode": "6161100118532",
+      "name": "Economy Pure Vegetable Cooking Oil (500ml)",
+      "slug": "economy-pure-vegetable-cooking-oil-500ml",
+      "description": "Convenient pocket-friendly 500ml vegetable cooking oil pouch for daily Kenyan cooking needs.",
+      "imageUrl": "/src/assets/images/cat_pantry_grains_1797751075599.jpg",
+      "categoryId": "cat-cereals-dry",
+      "categoryName": "Cereals and dry foods",
+      "categorySlug": "cereals-and-dry-foods",
+      "subcategory": "Cooking Oils",
+      "brand": "FreshFri",
+      "buyingPrice": 110,
+      "sellingPrice": 155,
+      "discountedPrice": 140,
+      "availableQuantity": 125,
+      "minStockLevel": 30,
+      "unit": "500ml Pouch",
+      "weight": "500ml",
+      "expiryDate": "2027-08-18",
+      "status": "active",
+      "featured": false,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-3",
+      "supplierName": "Unga & Mwea Staples Distributors",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-109-std",
+          "label": "500ml Pouch",
+          "priceDelta": 0,
+          "stock": 125,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-109-fam",
+          "label": "Family Pack (2× 500ml Pouch)",
+          "priceDelta": 140,
+          "stock": 62,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 69,
+        "br-nbo-wst": 31,
+        "br-nbo-krn": 25
+      },
+      "rating": 4.3,
+      "reviewCount": 19,
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-111",
+      "sku": "ODS-ELE-0111",
+      "barcode": "6161100118703",
+      "name": "Digital Rapid-Air Fryer (4.5L Family Size)",
+      "slug": "digital-rapid-air-fryer-4-5l-family-size",
+      "description": "Oil-free crisp frying with digital touchscreen presets, dishwasher-safe basket, and 1-year warranty.",
+      "imageUrl": "/src/assets/images/cat_3d_electronics_bundle_1797846858251.jpg",
+      "categoryId": "cat-electronics",
+      "categoryName": "Electronics",
+      "categorySlug": "electronics",
+      "subcategory": "Small Appliances",
+      "brand": "Nunix Pro",
+      "buyingPrice": 4800,
+      "sellingPrice": 7900,
+      "discountedPrice": 6950,
+      "availableQuantity": 22,
+      "minStockLevel": 6,
+      "unit": "1 Unit",
+      "weight": "4.8kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": true,
+      "supplierId": "sup-6",
+      "supplierName": "Apex Electronics & Appliances KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-110-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 22,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-110-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 7110,
+          "stock": 11,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 12,
+        "br-nbo-wst": 6,
+        "br-nbo-krn": 4
+      },
+      "rating": 4.3,
+      "reviewCount": 30,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "value",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-112",
+      "sku": "ODS-ELE-0112",
+      "barcode": "6161100118874",
+      "name": "Hot, Cold & Normal Water Dispenser",
+      "slug": "hot-cold-normal-water-dispenser",
+      "description": "Freestanding top-loading stainless tank water dispenser ideal for middle-class homes, offices, and schools.",
+      "imageUrl": "/src/assets/images/cat_3d_electronics_bundle_1797846858251.jpg",
+      "categoryId": "cat-electronics",
+      "categoryName": "Electronics",
+      "categorySlug": "electronics",
+      "subcategory": "Home Appliances",
+      "brand": "Mika KE",
+      "buyingPrice": 9200,
+      "sellingPrice": 14500,
+      "discountedPrice": 12900,
+      "availableQuantity": 16,
+      "minStockLevel": 4,
+      "unit": "1 Unit",
+      "weight": "14kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-6",
+      "supplierName": "Apex Electronics & Appliances KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-111-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 16,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-111-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 13050,
+          "stock": 8,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 9,
+        "br-nbo-wst": 4,
+        "br-nbo-krn": 3
+      },
+      "rating": 4.3,
+      "reviewCount": 9,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "standard",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-113",
+      "sku": "ODS-FUR-0113",
+      "barcode": "6161100119045",
+      "name": "Executive Orthopaedic King Mattress (6x6)",
+      "slug": "executive-orthopaedic-king-mattress-6x6",
+      "description": "High-density pocket-spring orthopaedic king mattress engineered for luxury comfort and spinal support.",
+      "imageUrl": "/src/assets/images/cat_furniture_home_1797756664486.jpg",
+      "categoryId": "cat-furniture",
+      "categoryName": "Furniture",
+      "categorySlug": "furniture",
+      "subcategory": "Bedroom",
+      "brand": "Savanna Living",
+      "buyingPrice": 21500,
+      "sellingPrice": 34900,
+      "discountedPrice": 30900,
+      "availableQuantity": 10,
+      "minStockLevel": 3,
+      "unit": "1 Mattress",
+      "weight": "28kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-5",
+      "supplierName": "Savanna Timber & Furniture Works",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-112-std",
+          "label": "1 Mattress",
+          "priceDelta": 0,
+          "stock": 10,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-112-fam",
+          "label": "Family Pack (2× 1 Mattress)",
+          "priceDelta": 31410,
+          "stock": 5,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 6,
+        "br-nbo-wst": 3,
+        "br-nbo-krn": 1
+      },
+      "rating": 4.3,
+      "reviewCount": 20,
+      "audienceTags": [
+        "Everyday Households",
+        "Office & Remote Workers",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-114",
+      "sku": "ODS-HOM-0114",
+      "barcode": "6161100119216",
+      "name": "Barista Pro Espresso & Cappuccino Maker",
+      "slug": "barista-pro-espresso-cappuccino-maker",
+      "description": "15-bar stainless steel espresso machine with milk frother wand for executive kitchens and boardrooms.",
+      "imageUrl": "/src/assets/images/cat_household_care_1797751076525.jpg",
+      "categoryId": "cat-home",
+      "categoryName": "Home and kitchen essentials",
+      "categorySlug": "home-and-kitchen-essentials",
+      "subcategory": "Coffee Makers",
+      "brand": "BrewMaster KE",
+      "buyingPrice": 16800,
+      "sellingPrice": 26500,
+      "discountedPrice": 23900,
+      "availableQuantity": 9,
+      "minStockLevel": 2,
+      "unit": "1 Unit",
+      "weight": "6.2kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": false,
+      "newArrival": true,
+      "trending": true,
+      "supplierId": "sup-4",
+      "supplierName": "GreenHome Botanical Supplies Ltd",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-113-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 9,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-113-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 23850,
+          "stock": 4,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 5,
+        "br-nbo-wst": 2,
+        "br-nbo-krn": 2
+      },
+      "rating": 4.3,
+      "reviewCount": 31,
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-115",
+      "sku": "ODS-ELE-0115",
+      "barcode": "6161100119387",
+      "name": "Flagship 65-Inch 4K OLED Smart TV",
+      "slug": "flagship-65-inch-4k-oled-smart-tv",
+      "description": "Cinema-grade 65-inch 4K OLED ultra-thin television with Dolby Atmos audio, voice remote, and 2-year warranty.",
+      "imageUrl": "/src/assets/images/cat_3d_electronics_bundle_1797846858251.jpg",
+      "categoryId": "cat-electronics",
+      "categoryName": "Electronics",
+      "categorySlug": "electronics",
+      "subcategory": "Televisions",
+      "brand": "LG / Sony Class",
+      "buyingPrice": 79000,
+      "sellingPrice": 118000,
+      "discountedPrice": 105900,
+      "availableQuantity": 6,
+      "minStockLevel": 2,
+      "unit": "1 Unit",
+      "weight": "24kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": true,
+      "supplierId": "sup-6",
+      "supplierName": "Apex Electronics & Appliances KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-114-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 6,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-114-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 106200,
+          "stock": 3,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 3,
+        "br-nbo-wst": 2,
+        "br-nbo-krn": 1
+      },
+      "rating": 4.3,
+      "reviewCount": 10,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-116",
+      "sku": "ODS-ELE-0116",
+      "barcode": "6161100119558",
+      "name": "Premium 4-Door Inverter French Fridge (520L)",
+      "slug": "premium-4-door-inverter-french-fridge-520l",
+      "description": "Ultra-quiet digital inverter side-by-side fridge with water dispenser and multi-air-flow cooling for executive homes.",
+      "imageUrl": "/src/assets/images/cat_3d_electronics_bundle_1797846858251.jpg",
+      "categoryId": "cat-electronics",
+      "categoryName": "Electronics",
+      "categorySlug": "electronics",
+      "subcategory": "Major Appliances",
+      "brand": "Samsung / Hisense",
+      "buyingPrice": 69000,
+      "sellingPrice": 99500,
+      "discountedPrice": 89900,
+      "availableQuantity": 5,
+      "minStockLevel": 2,
+      "unit": "1 Unit",
+      "weight": "88kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-6",
+      "supplierName": "Apex Electronics & Appliances KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-115-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 5,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-115-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 89550,
+          "stock": 2,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 3,
+        "br-nbo-wst": 1,
+        "br-nbo-krn": 1
+      },
+      "rating": 4.3,
+      "reviewCount": 21,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "marketTier": "premium",
       "isDemoData": true
     }
   ],
@@ -6537,6 +8188,26 @@
       "category": "Sports, Fitness & School Gear",
       "leadTimeDays": 3,
       "balanceKES": 145000
+    },
+    {
+      "id": "sup-9",
+      "name": "KenVolt Electricals & Cable Depot",
+      "contactName": "George Odhiambo",
+      "phone": "+254722909090",
+      "email": "sales@kenvoltcables.co.ke",
+      "category": "Power Cables & Electricals",
+      "leadTimeDays": 2,
+      "balanceKES": 215000
+    },
+    {
+      "id": "sup-10",
+      "name": "Savanna Sound & Band Supply KE",
+      "contactName": "Grace Mutua",
+      "phone": "+254722919191",
+      "email": "info@savannasound.co.ke",
+      "category": "Music & Band Equipment",
+      "leadTimeDays": 4,
+      "balanceKES": 275000
     }
   ],
   "riders": [
@@ -8099,7 +9770,7 @@
       "id": "bank-kcb-demo",
       "bankName": "KCB Bank Kenya",
       "accountName": "Online Doorstep Supermarket Ltd",
-      "accountNumber": "enc:v1:OMJeAtUvYu5XHhFK:DKxMtR4fEys6HElUp4VClA==:OfmPrGClW6BKtzlN",
+      "accountNumber": "enc:v1:P3CDfMg9I1k7R0XI:fRW59wzOiAGtn4qIgBMyzw==:sV1Z3R2YlzkGPYpb",
       "branchName": "Kilimani Branch",
       "paybillOrTill": "522522",
       "swiftCode": "KCBLKENX",
@@ -9649,5 +11320,362 @@
     "failedLoginAttempts": 0,
     "lockedUntil": null,
     "updatedAt": null
-  }
+  },
+  "hirePurchasePlans": [
+    {
+      "id": "hp-demo-1",
+      "quoteNumber": "HPQ-2026-1001",
+      "customerId": "cust-1",
+      "customerName": "Amina Hassan",
+      "customerEmail": "amina.hassan@example.co.ke",
+      "customerPhone": "+254712345678",
+      "items": [
+        {
+          "productId": "prod-075",
+          "sku": "ODS-LAP-0075",
+          "name": "HP Pavilion 15 Core i5 (16GB / 512GB)",
+          "categoryId": "cat-laptops",
+          "categoryName": "Laptops & Computing",
+          "imageUrl": "/src/assets/images/cat_3d_laptops_1797846855074.jpg",
+          "unit": "1 Unit",
+          "quantity": 1,
+          "cashUnitPrice": 66900,
+          "cashLineTotal": 66900,
+          "hpLineTotal": 72252
+        }
+      ],
+      "termMonths": 5,
+      "markupRate": 0.08,
+      "cashSubtotal": 66900,
+      "markupAmount": 5352,
+      "deliveryFee": 0,
+      "totalHirePurchasePrice": 72252,
+      "depositRate": 0.25,
+      "depositAmount": 18063,
+      "balanceAfterDeposit": 54189,
+      "monthlyInstalmentAmount": 10837,
+      "totalPaid": 28900,
+      "remainingBalance": 43352,
+      "fulfillment": "pickup",
+      "zoneId": "z-nbo-kil",
+      "zoneName": "Kilimani and Hurlingham",
+      "branchId": "br-nbo-kil",
+      "branchName": "Nairobi Kilimani Flagship",
+      "deliveryAddress": null,
+      "releasePolicy": "Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Hire Purchase amount is cleared within 5 months (KSh 0 remaining balance).",
+      "status": "Active",
+      "hasOverdue": true,
+      "nextDueDate": "2026-12-12T09:00:00.000Z",
+      "quoteExpiresAt": "2027-01-04T10:16:54.050Z",
+      "schedule": [
+        {
+          "instalmentNumber": 1,
+          "label": "Month 1 Instalment",
+          "dueDate": "2026-11-12T09:00:00.000Z",
+          "amountDue": 10837,
+          "amountPaid": 10837,
+          "status": "Paid",
+          "paidAt": "2026-12-21T10:16:54.050Z",
+          "reminderSentAt": null,
+          "overdueNoticeSentAt": null
+        },
+        {
+          "instalmentNumber": 2,
+          "label": "Month 2 Instalment",
+          "dueDate": "2026-12-12T09:00:00.000Z",
+          "amountDue": 10837,
+          "amountPaid": 0,
+          "status": "Overdue",
+          "paidAt": null,
+          "reminderSentAt": null,
+          "overdueNoticeSentAt": null
+        },
+        {
+          "instalmentNumber": 3,
+          "label": "Month 3 Instalment",
+          "dueDate": "2027-01-12T09:00:00.000Z",
+          "amountDue": 10837,
+          "amountPaid": 0,
+          "status": "Pending",
+          "paidAt": null,
+          "reminderSentAt": null,
+          "overdueNoticeSentAt": null
+        },
+        {
+          "instalmentNumber": 4,
+          "label": "Month 4 Instalment",
+          "dueDate": "2027-02-12T09:00:00.000Z",
+          "amountDue": 10837,
+          "amountPaid": 0,
+          "status": "Pending",
+          "paidAt": null,
+          "reminderSentAt": null,
+          "overdueNoticeSentAt": null
+        },
+        {
+          "instalmentNumber": 5,
+          "label": "Month 5 Instalment",
+          "dueDate": "2027-03-12T09:00:00.000Z",
+          "amountDue": 10841,
+          "amountPaid": 0,
+          "status": "Pending",
+          "paidAt": null,
+          "reminderSentAt": null,
+          "overdueNoticeSentAt": null
+        }
+      ],
+      "payments": [
+        {
+          "id": "hpp-demo-1a",
+          "receiptNumber": "HPR-2026-5001",
+          "planId": "hp-demo-1",
+          "quoteNumber": "HPQ-2026-1001",
+          "type": "deposit",
+          "method": "mpesa",
+          "amount": 18063,
+          "balanceBefore": 72252,
+          "balanceAfter": 54189,
+          "reference": "UGK492HP01",
+          "status": "Verified",
+          "note": "First deposit verified to reserve stock.",
+          "recordedBy": "Esther Kamau",
+          "verifiedBy": "Esther Kamau",
+          "createdAt": "2026-10-12T10:16:54.050Z",
+          "verifiedAt": "2026-10-12T10:16:54.050Z"
+        },
+        {
+          "id": "hpp-demo-1b",
+          "receiptNumber": "HPR-2026-5002",
+          "planId": "hp-demo-1",
+          "quoteNumber": "HPQ-2026-1001",
+          "type": "instalment",
+          "method": "bank_transfer",
+          "amount": 10837,
+          "balanceBefore": 54189,
+          "balanceAfter": 43352,
+          "reference": "KCB-HPQ-1001-M1",
+          "status": "Verified",
+          "note": "Month 1 instalment cleared.",
+          "recordedBy": "Esther Kamau",
+          "verifiedBy": "Esther Kamau",
+          "createdAt": "2026-11-11T10:16:54.050Z",
+          "verifiedAt": "2026-11-11T10:16:54.050Z"
+        }
+      ],
+      "receipts": [
+        {
+          "receiptNumber": "HPR-2026-5001",
+          "planId": "hp-demo-1",
+          "quoteNumber": "HPQ-2026-1001",
+          "paymentId": "hpp-demo-1a",
+          "paymentType": "deposit",
+          "customerName": "Amina Hassan",
+          "customerEmail": "amina.hassan@example.co.ke",
+          "customerPhone": "+254712345678",
+          "itemsSummary": "1x HP Pavilion 15 Core i5 (16GB / 512GB)",
+          "termMonths": 5,
+          "method": "mpesa",
+          "reference": "UGK492HP01",
+          "amountPaid": 18063,
+          "balanceBefore": 72252,
+          "balanceAfter": 54189,
+          "totalHirePurchasePrice": 72252,
+          "totalPaidToDate": 18063,
+          "isFullyCleared": false,
+          "nextDueDate": "2026-11-12T09:00:00.000Z",
+          "releasePolicy": "Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Hire Purchase amount is cleared within 5 months (KSh 0 remaining balance).",
+          "issuedAt": "2026-10-12T10:16:54.050Z"
+        },
+        {
+          "receiptNumber": "HPR-2026-5002",
+          "planId": "hp-demo-1",
+          "quoteNumber": "HPQ-2026-1001",
+          "paymentId": "hpp-demo-1b",
+          "paymentType": "instalment",
+          "customerName": "Amina Hassan",
+          "customerEmail": "amina.hassan@example.co.ke",
+          "customerPhone": "+254712345678",
+          "itemsSummary": "1x HP Pavilion 15 Core i5 (16GB / 512GB)",
+          "termMonths": 5,
+          "method": "bank_transfer",
+          "reference": "KCB-HPQ-1001-M1",
+          "amountPaid": 10837,
+          "balanceBefore": 54189,
+          "balanceAfter": 43352,
+          "totalHirePurchasePrice": 72252,
+          "totalPaidToDate": 28900,
+          "isFullyCleared": false,
+          "nextDueDate": "2026-12-12T09:00:00.000Z",
+          "releasePolicy": "Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Hire Purchase amount is cleared within 5 months (KSh 0 remaining balance).",
+          "issuedAt": "2026-11-11T10:16:54.050Z"
+        }
+      ],
+      "emailLogs": [
+        {
+          "id": "hpe-demo-1",
+          "type": "quote_created",
+          "recipientEmail": "amina.hassan@example.co.ke",
+          "subject": "Hire Purchase Quote HPQ-2026-1001 (5-Month Plan)",
+          "deliveryMode": "preview",
+          "previewSummary": "Quote issued for 1x HP Pavilion 15 Core i5 (16GB / 512GB) (5 months).",
+          "sentAt": "2026-10-12T10:16:54.050Z"
+        }
+      ],
+      "createdAt": "2026-10-12T10:16:54.050Z",
+      "updatedAt": "2026-11-11T10:16:54.050Z",
+      "isDemoData": true
+    },
+    {
+      "id": "hp-demo-2",
+      "quoteNumber": "HPQ-2026-1002",
+      "customerId": null,
+      "customerName": "Daniel Mwangi",
+      "customerEmail": "daniel.mwangi@example.co.ke",
+      "customerPhone": "+254722889911",
+      "items": [
+        {
+          "productId": "prod-056",
+          "sku": "ODS-FUR-0056",
+          "name": "Olive Velvet 3-Seater Sofa",
+          "categoryId": "cat-furniture",
+          "categoryName": "Furniture",
+          "imageUrl": "/src/assets/images/cat_furniture_home_1797756664486.jpg",
+          "unit": "1 Piece",
+          "quantity": 1,
+          "cashUnitPrice": 44900,
+          "cashLineTotal": 44900,
+          "hpLineTotal": 47594
+        }
+      ],
+      "termMonths": 4,
+      "markupRate": 0.06,
+      "cashSubtotal": 44900,
+      "markupAmount": 2694,
+      "deliveryFee": 0,
+      "totalHirePurchasePrice": 47594,
+      "depositRate": 0.25,
+      "depositAmount": 11899,
+      "balanceAfterDeposit": 35695,
+      "monthlyInstalmentAmount": 8923,
+      "totalPaid": 47594,
+      "remainingBalance": 0,
+      "fulfillment": "pickup",
+      "zoneId": "z-nbo-kil",
+      "zoneName": "Kilimani and Hurlingham",
+      "branchId": "br-nbo-kil",
+      "branchName": "Nairobi Kilimani Flagship",
+      "deliveryAddress": null,
+      "releasePolicy": "Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Hire Purchase amount is cleared within 4 months (KSh 0 remaining balance).",
+      "status": "Cleared",
+      "hasOverdue": false,
+      "nextDueDate": null,
+      "quoteExpiresAt": "2026-09-01T10:16:54.050Z",
+      "schedule": [
+        {
+          "instalmentNumber": 1,
+          "label": "Month 1 Instalment",
+          "dueDate": "2026-09-18T09:00:00.000Z",
+          "amountDue": 8923,
+          "amountPaid": 8923,
+          "status": "Paid",
+          "paidAt": "2026-12-19T10:16:54.050Z",
+          "reminderSentAt": null,
+          "overdueNoticeSentAt": null
+        },
+        {
+          "instalmentNumber": 2,
+          "label": "Month 2 Instalment",
+          "dueDate": "2026-10-18T09:00:00.000Z",
+          "amountDue": 8923,
+          "amountPaid": 8923,
+          "status": "Paid",
+          "paidAt": "2026-12-19T10:16:54.050Z",
+          "reminderSentAt": null,
+          "overdueNoticeSentAt": null
+        },
+        {
+          "instalmentNumber": 3,
+          "label": "Month 3 Instalment",
+          "dueDate": "2026-11-18T09:00:00.000Z",
+          "amountDue": 8923,
+          "amountPaid": 8923,
+          "status": "Paid",
+          "paidAt": "2026-12-19T10:16:54.050Z",
+          "reminderSentAt": null,
+          "overdueNoticeSentAt": null
+        },
+        {
+          "instalmentNumber": 4,
+          "label": "Month 4 Instalment",
+          "dueDate": "2026-12-18T09:00:00.000Z",
+          "amountDue": 8926,
+          "amountPaid": 8926,
+          "status": "Paid",
+          "paidAt": "2026-12-19T10:16:54.050Z",
+          "reminderSentAt": null,
+          "overdueNoticeSentAt": null
+        }
+      ],
+      "payments": [
+        {
+          "id": "hpp-demo-2a",
+          "receiptNumber": "HPR-2026-5003",
+          "planId": "hp-demo-2",
+          "quoteNumber": "HPQ-2026-1002",
+          "type": "final_clearance",
+          "method": "bank_transfer",
+          "amount": 47594,
+          "balanceBefore": 47594,
+          "balanceAfter": 0,
+          "reference": "EQUITY-CLR-1002",
+          "status": "Verified",
+          "note": "Full 4-month hire purchase balance cleared — ready for collection.",
+          "recordedBy": "Esther Kamau",
+          "verifiedBy": "Esther Kamau",
+          "createdAt": "2026-12-19T10:16:54.050Z",
+          "verifiedAt": "2026-12-19T10:16:54.050Z"
+        }
+      ],
+      "receipts": [
+        {
+          "receiptNumber": "HPR-2026-5003",
+          "planId": "hp-demo-2",
+          "quoteNumber": "HPQ-2026-1002",
+          "paymentId": "hpp-demo-2a",
+          "paymentType": "final_clearance",
+          "customerName": "Daniel Mwangi",
+          "customerEmail": "daniel.mwangi@example.co.ke",
+          "customerPhone": "+254722889911",
+          "itemsSummary": "1x Olive Velvet 3-Seater Sofa",
+          "termMonths": 4,
+          "method": "bank_transfer",
+          "reference": "EQUITY-CLR-1002",
+          "amountPaid": 47594,
+          "balanceBefore": 47594,
+          "balanceAfter": 0,
+          "totalHirePurchasePrice": 47594,
+          "totalPaidToDate": 47594,
+          "isFullyCleared": true,
+          "nextDueDate": null,
+          "releasePolicy": "Item(s) are reserved upon confirmed first deposit and will ONLY be released for store pickup or dispatched for delivery once 100% of the total Hire Purchase amount is cleared within 4 months (KSh 0 remaining balance).",
+          "issuedAt": "2026-12-19T10:16:54.050Z"
+        }
+      ],
+      "emailLogs": [
+        {
+          "id": "hpe-demo-2",
+          "type": "fully_cleared",
+          "recipientEmail": "daniel.mwangi@example.co.ke",
+          "subject": "Fully Cleared! Official Receipt HPR-2026-5003 (HPQ-2026-1002)",
+          "deliveryMode": "preview",
+          "previewSummary": "Full clearance confirmed for 1x Olive Velvet 3-Seater Sofa. Ready for pickup at Nairobi Kilimani Flagship.",
+          "sentAt": "2026-12-19T10:16:54.050Z"
+        }
+      ],
+      "createdAt": "2026-08-18T10:16:54.050Z",
+      "updatedAt": "2026-12-19T10:16:54.050Z",
+      "clearedAt": "2026-12-19T10:16:54.050Z",
+      "isDemoData": true
+    }
+  ]
 }

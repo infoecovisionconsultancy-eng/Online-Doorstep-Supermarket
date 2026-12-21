@@ -15,6 +15,7 @@ import {
   AlertTriangle,
   BarChart3,
   Boxes,
+  CalendarClock,
   Camera,
   CheckCircle2,
   DollarSign,
@@ -68,6 +69,8 @@ import { BarcodePhotoCatalogModal } from './BarcodePhotoCatalogModal';
 import { LocationDirectoryTab } from './LocationDirectoryTab';
 import { RiderGpsControlPanel } from './RiderGpsControlPanel';
 import { SecurityCenterTab } from './SecurityCenterTab';
+import { AdminHirePurchaseTab } from './AdminHirePurchaseTab';
+import { summarizeMarketTiers } from '../utils/marketTiers';
 
 const LOGO_URL = '/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png';
 const CATEGORY_COLORS = ['#059669', '#2563EB', '#0D9488', '#D97706', '#7C3AED', '#E11D48', '#0284C7', '#EA580C'];
@@ -78,6 +81,7 @@ type AdminTab =
   | 'products'
   | 'inventory'
   | 'orders'
+  | 'hire-purchase'
   | 'delivery'
   | 'locations'
   | 'finance'
@@ -294,6 +298,7 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
     { id: 'products', label: 'Products', icon: Package },
     { id: 'inventory', label: 'Inventory', icon: Boxes },
     { id: 'orders', label: 'Orders', icon: ShoppingCart },
+    { id: 'hire-purchase', label: 'Hire Purchase', icon: CalendarClock },
     { id: 'delivery', label: 'Delivery & Riders', icon: Truck },
     { id: 'locations', label: 'Location Directory', icon: MapPin },
     { id: 'finance', label: 'Payments & P&L', icon: Wallet },
@@ -678,6 +683,58 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
                   );
                 })}
               </div>
+
+              {data && data.products.length > 0 && (() => {
+                const tierRows = summarizeMarketTiers(data.products);
+                return (
+                  <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                          Demand Tier Balance &amp; Stock Health (Low, Middle &amp; High Class)
+                        </h3>
+                        <p className="text-xs text-[#64748B]">
+                          Live inventory distribution across Value / Everyday, Middle Class, and Premium commodities including Power Cables &amp; Music Gear.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                      <div className="lg:col-span-5 h-52">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={tierRows} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                            <XAxis dataKey="shortLabel" tick={{ fontSize: 12, fill: '#475569' }} />
+                            <YAxis tick={{ fontSize: 11, fill: '#64748B' }} allowDecimals={false} />
+                            <Tooltip
+                              formatter={(value: unknown) => [`${value ?? 0} products`, 'Catalogue']}
+                            />
+                            <Bar dataKey="productCount" radius={[6, 6, 0, 0]}>
+                              {tierRows.map((row) => (
+                                <Cell key={row.tier} fill={row.colorHex} />
+                              ))}
+                            </Bar>
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                      <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
+                        {tierRows.map((row) => (
+                          <div key={row.tier} className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+                            <p className="text-xs font-bold" style={{ color: row.colorHex }}>{row.label}</p>
+                            <p className="font-display text-2xl font-bold text-[#0F172A]">
+                              {row.productCount} <span className="text-xs font-medium text-[#64748B]">({row.sharePct}%)</span>
+                            </p>
+                            <p className="text-[11px] text-[#475569]">Avg price: <strong>{formatKES(row.avgPriceKES)}</strong></p>
+                            <p className="text-[11px] text-[#475569]">Stock value: <strong>{formatKES(row.inventoryValueKES)}</strong></p>
+                            <p className={`text-[11px] font-semibold ${row.lowStockCount + row.outOfStockCount > 0 ? 'text-[#B45309]' : 'text-[#047857]'}`}>
+                              {row.lowStockCount} low · {row.outOfStockCount} out
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div className="grid lg:grid-cols-2 gap-6">
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
@@ -1516,6 +1573,8 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
               ))}
             </div>
           )}
+
+          {tab === 'hire-purchase' && <AdminHirePurchaseTab onNotify={onNotify} />}
 
           {tab === 'security' && data && securityStatus && (
             <SecurityCenterTab

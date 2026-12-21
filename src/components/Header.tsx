@@ -12,6 +12,7 @@ export type AppRoute =
   | 'checkout'
   | 'dashboards'
   | 'admin'
+  | 'hire-purchase'
   | 'policy';
 
 interface HeaderProps {
@@ -19,7 +20,7 @@ interface HeaderProps {
   cartCount: number;
   onNavigate: (
     route: AppRoute,
-    opts?: { category?: string; policyTab?: string; dashboardRole?: 'customer' | 'sales' | 'admin' }
+    opts?: { category?: string; audience?: string; tier?: string; policyTab?: string; dashboardRole?: 'customer' | 'sales' | 'admin' }
   ) => void;
   onOpenCart: () => void;
 }
@@ -27,6 +28,7 @@ interface HeaderProps {
 const NAV_ITEMS: Array<{ route: AppRoute; label: string }> = [
   { route: 'shop', label: 'Shop' },
   { route: 'categories', label: 'Categories' },
+  { route: 'hire-purchase', label: 'Hire Purchase' },
   { route: 'digests', label: 'Digests' },
   { route: 'orders', label: 'Orders' },
   { route: 'dashboards', label: 'Dashboards' },
