@@ -11,7 +11,12 @@ const IMG_PANTRY = '/src/assets/images/cat_pantry_grains_1797751075599.jpg';
 const IMG_MEAT = '/src/assets/images/cat_meat_beverages_1797751077143.jpg';
 const IMG_HOME = '/src/assets/images/cat_household_care_1797751076525.jpg';
 const IMG_FURNITURE = '/src/assets/images/cat_furniture_home_1797756664486.jpg';
-const IMG_ELECTRONICS = '/src/assets/images/cat_electronics_appliances_1797756665266.jpg';
+const IMG_ELECTRONICS = '/src/assets/images/cat_3d_electronics_bundle_1797846858251.jpg';
+const IMG_3D_PHONES = '/src/assets/images/cat_3d_phones_1797846854326.jpg';
+const IMG_3D_LAPTOPS = '/src/assets/images/cat_3d_laptops_1797846855074.jpg';
+const IMG_3D_ACCESSORIES = '/src/assets/images/cat_3d_accessories_1797846856253.jpg';
+const IMG_3D_SPORTS = '/src/assets/images/cat_3d_sports_1797846856886.jpg';
+import { KENYA_AUDIENCE_DIRECTORY } from '../utils/audiences';
 
 interface HomeViewProps {
   products: PublicProduct[];
@@ -25,7 +30,7 @@ interface HomeViewProps {
   onOpenDetail: (product: PublicProduct) => void;
   onNavigate: (
     route: AppRoute,
-    opts?: { category?: string; policyTab?: string; dashboardRole?: 'customer' | 'sales' | 'admin' }
+    opts?: { category?: string; audience?: string; policyTab?: string; dashboardRole?: 'customer' | 'sales' | 'admin' }
   ) => void;
 }
 
@@ -259,6 +264,102 @@ export function HomeView({
               </div>
             </button>
           ))}
+        </div>
+
+        {/* 3D Studio Showcase: Phones, Laptops, Accessories & Sports */}
+        <div className="mt-10">
+          <div className="flex items-end justify-between gap-4 mb-5">
+            <div>
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-[#17201B]">
+                Phones, Laptops, Accessories &amp; Sports
+              </h3>
+              <p className="text-sm text-[#55635B] mt-0.5">
+                Fair market prices with transparent discounts — delivered countrywide with distance-based transport.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('shop')}
+              className="text-sm font-medium text-[#14452F] hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              View all deals
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[
+              { catId: 'cat-phones', title: 'Phones & Tablets', sub: 'Samsung, Xiaomi, Tecno & iPhone', img: IMG_3D_PHONES },
+              { catId: 'cat-laptops', title: 'Laptops & Computing', sub: 'HP, Lenovo, Dell & MacBook Air', img: IMG_3D_LAPTOPS },
+              { catId: 'cat-accessories', title: 'Accessories', sub: 'Power banks, earbuds & backpacks', img: IMG_3D_ACCESSORIES },
+              { catId: 'cat-sports', title: 'Sports & Fitness', sub: 'Footballs, dumbbells & running gear', img: IMG_3D_SPORTS },
+            ].map((item) => (
+              <button
+                key={item.catId}
+                type="button"
+                onClick={() => onNavigate('shop', { category: item.catId })}
+                className="group text-left bg-white border border-[#E0E7E2] rounded-2xl overflow-hidden transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_18px_34px_-16px_rgba(20,69,47,0.3)] hover:border-[#14452F]/40 motion-reduce:transform-none cursor-pointer"
+              >
+                <div className="aspect-[4/3] bg-[#F4F7F5] overflow-hidden">
+                  <img
+                    src={item.img}
+                    alt={item.title}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06] motion-reduce:transform-none"
+                  />
+                </div>
+                <div className="p-4">
+                  <p className="font-display text-base font-bold text-[#17201B] group-hover:text-[#14452F]">
+                    {item.title}
+                  </p>
+                  <p className="text-xs text-[#55635B] mt-0.5">{item.sub}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Kenya Schools, Universities & Citizens Directory */}
+        <div className="mt-10 rounded-2xl bg-white border border-[#E0E7E2] p-6 sm:p-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
+            <div>
+              <p className="text-xs font-semibold text-[#1F6E4A]">Kenya Institutional &amp; Citizen Access</p>
+              <h3 className="mt-1 font-display text-xl sm:text-2xl font-bold text-[#17201B]">
+                Tagged for Kenyan Schools, Universities &amp; Citizens
+              </h3>
+              <p className="text-sm text-[#55635B] mt-1">
+                Select any campus, national school, or buyer group to view laptops, sports kits, phones, and essentials tagged for them.
+              </p>
+            </div>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6">
+            {(
+              [
+                { group: 'university', title: 'Universities & Colleges' },
+                { group: 'school', title: 'National Secondary Schools' },
+                { group: 'citizen', title: 'Kenyan Citizens & Buyers' },
+              ] as const
+            ).map((col) => (
+              <div key={col.group}>
+                <p className="text-xs font-semibold text-[#14452F] uppercase tracking-wider mb-2.5">
+                  {col.title}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {KENYA_AUDIENCE_DIRECTORY.filter((a) => a.group === col.group).map((entry) => (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      onClick={() => onNavigate('shop', { audience: entry.label })}
+                      className="px-2.5 py-1.5 rounded-lg bg-[#F4F7F5] hover:bg-[#14452F] text-[#17201B] hover:text-white border border-[#E0E7E2] text-xs font-medium transition-colors cursor-pointer"
+                    >
+                      {entry.shortLabel}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-[11px] text-[#55635B]">
+            Recommended catalogue tagging for Kenyan students, schools, and households — independent marketplace directory.
+          </p>
         </div>
       </section>
 

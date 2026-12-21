@@ -14,6 +14,7 @@ import {
 import type { AdminProduct, Category } from '../shared/types';
 import { api } from '../lib/api';
 import { formatKES, normalizeBarcode } from '../utils/commerce';
+import { calculateDiscountInfo } from '../utils/audiences';
 
 interface BarcodeDetectorInstance {
   detect(source: HTMLVideoElement | HTMLCanvasElement): Promise<Array<{ rawValue: string }>>;
@@ -84,8 +85,23 @@ export function BarcodePhotoCatalogModal({
   const [description, setDescription] = useState('');
   const [buyingPrice, setBuyingPrice] = useState('100');
   const [sellingPrice, setSellingPrice] = useState('160');
+  const [discountedPrice, setDiscountedPrice] = useState('');
   const [stock, setStock] = useState('20');
   const [minStock, setMinStock] = useState('5');
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [presetMatch, setPresetMatch] = useState<{
+    barcode: string;
+    name: string;
+    brand: string;
+    categoryId: string;
+    unit: string;
+    weight: string;
+    sellingPrice: number;
+    discountedPrice: number;
+    buyingPrice?: number;
+    description: string;
+    savingsPercent: number;
+  } | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -119,10 +135,12 @@ export function BarcodePhotoCatalogModal({
     setDescription(existing.description);
     setBuyingPrice(String(existing.buyingPrice));
     setSellingPrice(String(existing.sellingPrice));
+    setDiscountedPrice(existing.discountedPrice ? String(existing.discountedPrice) : '');
     setStock(String(existing.availableQuantity));
     setMinStock(String(existing.minStockLevel));
     setPhotoDataUrl(existing.imageUrl || '');
-    setAiNote(`Loaded existing item "${existing.name}" (${existing.sku}). Update any details or snap a new photo, then save.`);
+    setPresetMatch(null);
+    setAiNote(`Loaded existing item "${existing.name}" (${existing.sku}) with real selling & discount prices.`);
     setError(null);
   }, []);
 
@@ -145,6 +163,8 @@ export function BarcodePhotoCatalogModal({
     setDescription('');
     setBuyingPrice('100');
     setSellingPrice('160');
+    setDiscountedPrice('');
+    setPresetMatch(null);
     setStock('20');
     setMinStock('5');
   }, [categories, stopCamera]);
@@ -175,6 +195,41 @@ export function BarcodePhotoCatalogModal({
       setAiNote(null);
     }
   }, [open, step, matchingExisting, editingProductId, populateFromExisting]);
+
+  // Query backend barcode lookup for real-price presets when a new barcode isn't in store yet
+  useEffect(() => {
+    if (!open || step !== 1 || !normalizedBarcode || normalizedBarcode.length < 6 || matchingExisting) {
+      setPresetMatch(null);
+      return;
+    }
+    let cancelled = false;
+    setLookupLoading(true);
+    const timer = window.setTimeout(() => {
+      api
+        .lookupProductByBarcode(normalizedBarcode)
+        .then((res) => {
+          if (cancelled) return;
+          if (res.source === 'reference_preset' && res.preset) {
+            setPresetMatch({
+              ...res.preset,
+              savingsPercent: res.pricing.savingsPercent,
+            });
+          } else {
+            setPresetMatch(null);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setPresetMatch(null);
+        })
+        .finally(() => {
+          if (!cancelled) setLookupLoading(false);
+        });
+    }, 220);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [open, step, normalizedBarcode, matchingExisting]);
 
   const runPhotoAnalysis = useCallback(
     async (dataUrl: string, currentBarcode: string) => {
@@ -338,6 +393,8 @@ export function BarcodePhotoCatalogModal({
     setSaving(true);
     setError(null);
     try {
+      const discVal = discountedPrice.trim() ? Math.round(Number(discountedPrice)) : null;
+      const validDiscount = discVal !== null && Number.isFinite(discVal) && discVal > 0 && discVal < Math.round(sellNum) ? discVal : null;
       if (mode === 'update' && editingProductId) {
         const { product } = await api.updateProduct(editingProductId, {
           name: name.trim(),
@@ -348,6 +405,7 @@ export function BarcodePhotoCatalogModal({
           description: description.trim() || 'Quality Nairobi supermarket commodity.',
           buyingPrice: Math.max(0, Number(buyingPrice) || Math.round(sellNum * 0.7)),
           sellingPrice: Math.round(sellNum),
+          discountedPrice: validDiscount,
           availableQuantity: Math.max(0, Math.floor(Number(stock) || 0)),
           minStockLevel: Math.max(1, Math.floor(Number(minStock) || 5)),
           imageUrl: photoDataUrl || undefined,
@@ -365,6 +423,7 @@ export function BarcodePhotoCatalogModal({
           description: description.trim() || 'Quality Nairobi supermarket commodity.',
           buyingPrice: Math.max(0, Number(buyingPrice) || Math.round(sellNum * 0.7)),
           sellingPrice: Math.round(sellNum),
+          discountedPrice: validDiscount,
           availableQuantity: Math.max(0, Math.floor(Number(stock) || 0)),
           minStockLevel: Math.max(1, Math.floor(Number(minStock) || 5)),
           imageUrl: photoDataUrl || undefined,
@@ -544,7 +603,51 @@ export function BarcodePhotoCatalogModal({
                 </div>
               </div>
 
-              {matchingExisting && (
+              {lookupLoading && !matchingExisting && (
+                <p className="text-xs text-[#55635B] flex items-center gap-1.5">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#047857]" />
+                  Checking barcode against real-price registry…
+                </p>
+              )}
+
+              {presetMatch && !matchingExisting && (
+                <div className="p-4 rounded-xl bg-[#EFF6FF] border border-[#93C5FD] flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs min-w-0 space-y-0.5">
+                    <p className="font-semibold text-[#1E3A8A]">
+                      Verified Market Preset Found: {presetMatch.name}
+                    </p>
+                    <p className="text-[#1D4ED8] tabular-nums">
+                      {presetMatch.brand} · {presetMatch.unit} · Retail {formatKES(presetMatch.sellingPrice)} → Discount{' '}
+                      <strong>{formatKES(presetMatch.discountedPrice)}</strong> (Save {presetMatch.savingsPercent}%)
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('create');
+                      setEditingProductId(null);
+                      setName(presetMatch.name);
+                      setBrand(presetMatch.brand);
+                      setCategoryId(presetMatch.categoryId);
+                      setUnit(presetMatch.unit);
+                      setWeight(presetMatch.weight);
+                      setDescription(presetMatch.description);
+                      setBuyingPrice(String(presetMatch.buyingPrice ?? Math.round(presetMatch.discountedPrice * 0.78)));
+                      setSellingPrice(String(presetMatch.sellingPrice));
+                      setDiscountedPrice(String(presetMatch.discountedPrice));
+                      setAiNote(`Installed real-price details for "${presetMatch.name}" from barcode registry. Review and save.`);
+                      setStep(3);
+                    }}
+                    className="px-3.5 py-2 rounded-lg bg-[#1E3A8A] text-white text-xs font-semibold hover:opacity-95 cursor-pointer"
+                  >
+                    Install item details
+                  </button>
+                </div>
+              )}
+
+              {matchingExisting && (() => {
+                const disc = calculateDiscountInfo(matchingExisting.sellingPrice, matchingExisting.discountedPrice);
+                return (
                 <div className="p-4 rounded-xl bg-[#ECFDF5] border border-[#6EE7B7] flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <img
@@ -557,7 +660,8 @@ export function BarcodePhotoCatalogModal({
                         Matched existing item: {matchingExisting.name}
                       </p>
                       <p className="text-[#047857] tabular-nums">
-                        SKU {matchingExisting.sku} · {formatKES(matchingExisting.sellingPrice)} · Stock {matchingExisting.availableQuantity}
+                        SKU {matchingExisting.sku} · {formatKES(disc.finalPrice)}
+                        {disc.hasDiscount ? ` (was ${formatKES(disc.originalPrice)}, Save ${disc.savingsPercent}%)` : ''} · Stock {matchingExisting.availableQuantity}
                       </p>
                     </div>
                   </div>
@@ -573,7 +677,8 @@ export function BarcodePhotoCatalogModal({
                     <PencilLine className="w-3.5 h-3.5" /> Update Commodity Details
                   </button>
                 </div>
-              )}
+                );
+              })()}
 
               <div className="flex justify-end gap-2 pt-1">
                 <button
@@ -801,14 +906,18 @@ export function BarcodePhotoCatalogModal({
                   <label htmlFor="cat-stock" className="block text-xs font-medium text-[#55635B] mb-1">Stock quantity</label>
                   <input id="cat-stock" type="number" min={0} value={stock} onChange={(e) => setStock(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-[#E0E7E2] text-sm tabular-nums" />
                 </div>
-                <div className="sm:col-span-2 grid grid-cols-3 gap-3">
+                <div className="sm:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
                     <label htmlFor="cat-buy" className="block text-xs font-medium text-[#55635B] mb-1">Buying (KES)</label>
                     <input id="cat-buy" type="number" min={0} value={buyingPrice} onChange={(e) => setBuyingPrice(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-[#E0E7E2] text-sm tabular-nums" />
                   </div>
                   <div>
-                    <label htmlFor="cat-sell" className="block text-xs font-medium text-[#55635B] mb-1">Selling (KES) *</label>
+                    <label htmlFor="cat-sell" className="block text-xs font-medium text-[#55635B] mb-1">Retail (KES) *</label>
                     <input id="cat-sell" type="number" min={1} required value={sellingPrice} onChange={(e) => setSellingPrice(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-[#E0E7E2] text-sm tabular-nums" />
+                  </div>
+                  <div>
+                    <label htmlFor="cat-discount" className="block text-xs font-medium text-[#047857] mb-1">Discount (KES)</label>
+                    <input id="cat-discount" type="number" min={0} placeholder="Fair price" value={discountedPrice} onChange={(e) => setDiscountedPrice(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-[#A7F3D0] text-sm tabular-nums" />
                   </div>
                   <div>
                     <label htmlFor="cat-min-stock" className="block text-xs font-medium text-[#55635B] mb-1">Low-stock alert</label>

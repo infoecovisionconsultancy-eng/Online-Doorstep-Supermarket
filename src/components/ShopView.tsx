@@ -3,6 +3,12 @@ import { Heart, MapPin, Plus, Search, Star, X } from 'lucide-react';
 import type { Branch, Category, ProductReview, PublicProduct } from '../shared/types';
 import { api } from '../lib/api';
 import { formatKES } from '../utils/commerce';
+import {
+  calculateDiscountInfo,
+  getProductAudienceTags,
+  KENYA_AUDIENCE_DIRECTORY,
+  productMatchesAudience,
+} from '../utils/audiences';
 import { ProductCard } from './ProductCard';
 
 interface ShopViewProps {
@@ -11,6 +17,7 @@ interface ShopViewProps {
   categories: Category[];
   branches?: Branch[];
   initialCategory: string;
+  initialAudience?: string;
   wishlistIds: string[];
   onAdd: (product: PublicProduct, variationId?: string) => void;
   onToggleWishlist: (productId: string) => void;
@@ -24,6 +31,7 @@ export function ShopView({
   categories,
   branches = [],
   initialCategory,
+  initialAudience = 'all',
   wishlistIds,
   onAdd,
   onToggleWishlist,
@@ -35,6 +43,7 @@ export function ShopView({
   const [subcategory, setSubcategory] = useState('all');
   const [brand, setBrand] = useState('all');
   const [branchId, setBranchId] = useState('all');
+  const [audience, setAudience] = useState(initialAudience || 'all');
   const [maxPrice, setMaxPrice] = useState('');
   const [sort, setSort] = useState<'featured' | 'price_asc' | 'price_desc' | 'bestseller' | 'newest'>('featured');
   const [inStockOnly, setInStockOnly] = useState(false);
@@ -44,6 +53,10 @@ export function ShopView({
     setCategoryId(initialCategory || 'all');
     setSubcategory('all');
   }, [initialCategory]);
+
+  useEffect(() => {
+    setAudience(initialAudience || 'all');
+  }, [initialAudience]);
 
   const subcategories = useMemo(() => {
     const scope = categoryId === 'all' ? products : products.filter((p) => p.categoryId === categoryId);
@@ -71,6 +84,7 @@ export function ShopView({
       if (subcategory !== 'all' && p.subcategory !== subcategory) return false;
       if (brand !== 'all' && p.brand !== brand) return false;
       if (branchId !== 'all' && (p.branchStock[branchId] ?? 0) <= 0) return false;
+      if (audience !== 'all' && !productMatchesAudience(p, audience)) return false;
       if (Number.isFinite(maxP) && maxP > 0 && (p.discountedPrice ?? p.sellingPrice) > maxP) return false;
       if (inStockOnly && p.availableQuantity <= 0) return false;
       if (discountedOnly && !p.discountedPrice) return false;
@@ -82,7 +96,8 @@ export function ShopView({
           p.subcategory.toLowerCase().includes(q) ||
           p.description.toLowerCase().includes(q) ||
           p.sku.toLowerCase().includes(q) ||
-          p.barcode.toLowerCase().includes(q)
+          p.barcode.toLowerCase().includes(q) ||
+          getProductAudienceTags(p).some((t) => t.toLowerCase().includes(q))
         );
       }
       return true;
@@ -99,7 +114,7 @@ export function ShopView({
       list = [...list].sort((a, b) => Number(b.featured) - Number(a.featured));
     }
     return list;
-  }, [products, query, categoryId, subcategory, brand, branchId, maxPrice, sort, inStockOnly, discountedOnly]);
+  }, [products, query, categoryId, subcategory, brand, branchId, audience, maxPrice, sort, inStockOnly, discountedOnly]);
 
   const hasActiveFilters =
     Boolean(query) ||
@@ -107,6 +122,7 @@ export function ShopView({
     subcategory !== 'all' ||
     brand !== 'all' ||
     branchId !== 'all' ||
+    audience !== 'all' ||
     Boolean(maxPrice) ||
     inStockOnly ||
     discountedOnly;
@@ -117,6 +133,7 @@ export function ShopView({
     setSubcategory('all');
     setBrand('all');
     setBranchId('all');
+    setAudience('all');
     setMaxPrice('');
     setInStockOnly(false);
     setDiscountedOnly(false);
@@ -288,6 +305,33 @@ export function ShopView({
         )}
 
         <div>
+          <label htmlFor="shop-filter-audience" className="block text-[11px] text-[#55635B] mb-1">Schools &amp; citizens</label>
+          <select
+            id="shop-filter-audience"
+            value={audience}
+            onChange={(e) => setAudience(e.target.value)}
+            className="h-9 px-2.5 rounded-lg border border-[#E0E7E2] bg-white text-xs text-[#17201B] min-w-[165px]"
+          >
+            <option value="all">All schools &amp; citizens</option>
+            <optgroup label="Universities & Colleges">
+              {KENYA_AUDIENCE_DIRECTORY.filter((a) => a.group === 'university').map((a) => (
+                <option key={a.id} value={a.label}>{a.label}</option>
+              ))}
+            </optgroup>
+            <optgroup label="National Secondary Schools">
+              {KENYA_AUDIENCE_DIRECTORY.filter((a) => a.group === 'school').map((a) => (
+                <option key={a.id} value={a.label}>{a.label}</option>
+              ))}
+            </optgroup>
+            <optgroup label="Citizens & Buyers">
+              {KENYA_AUDIENCE_DIRECTORY.filter((a) => a.group === 'citizen').map((a) => (
+                <option key={a.id} value={a.label}>{a.label}</option>
+              ))}
+            </optgroup>
+          </select>
+        </div>
+
+        <div>
           <label htmlFor="shop-filter-maxprice" className="block text-[11px] text-[#55635B] mb-1">Max price (KES)</label>
           <input
             id="shop-filter-maxprice"
@@ -453,11 +497,18 @@ export function ProductDetailModal({
             <h2 className="mt-1 font-display text-2xl font-bold text-[#14452F]">{product.name}</h2>
             <p className="mt-2 text-sm text-[#55635B] leading-relaxed">{product.description}</p>
 
-            <div className="mt-4 flex items-baseline gap-3 tabular-nums">
+            <div className="mt-4 flex flex-wrap items-baseline gap-3 tabular-nums">
               <span className="text-2xl font-bold text-[#17201B]">{formatKES(unitPrice)}</span>
-              {product.discountedPrice && !activeVariation?.priceDelta && (
-                <span className="text-sm text-[#55635B] line-through">{formatKES(product.sellingPrice)}</span>
-              )}
+              {(() => {
+                const disc = calculateDiscountInfo(product.sellingPrice, product.discountedPrice);
+                if (!disc.hasDiscount || activeVariation?.priceDelta) return null;
+                return (
+                  <>
+                    <span className="text-sm text-[#55635B] line-through">{formatKES(disc.originalPrice)}</span>
+                    <span className="text-xs font-semibold text-[#047857]">Save {disc.savingsPercent}% ({formatKES(disc.savingsAmount)})</span>
+                  </>
+                );
+              })()}
               <span className="text-xs text-[#55635B]">{activeVariation?.label ?? product.unit}</span>
             </div>
 
@@ -475,6 +526,12 @@ export function ProductDetailModal({
               <div className="flex items-center justify-between gap-2 font-mono tabular-nums">
                 <span className="text-[#55635B] font-sans">SKU / Barcode</span>
                 <span className="text-[#17201B]">{product.sku} · {product.barcode}</span>
+              </div>
+              <div className="flex items-start justify-between gap-3 pt-1 border-t border-[#E0E7E2]">
+                <span className="text-[#55635B] shrink-0">Tagged for</span>
+                <span className="text-right text-[#14452F] font-medium">
+                  {getProductAudienceTags(product).join(' · ')}
+                </span>
               </div>
               {product.expiryDate && (
                 <div className="flex items-center justify-between gap-2 tabular-nums">

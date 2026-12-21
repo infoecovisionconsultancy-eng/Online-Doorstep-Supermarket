@@ -92,6 +92,33 @@ export const api = {
   getStorefront: () => request<StorefrontPayload>('/api/storefront'),
   getProductDetail: (id: string) =>
     request<{ product: PublicProduct; reviews: ProductReview[] }>(`/api/products/${id}`),
+  lookupProductByBarcode: (code: string) =>
+    request<{
+      found: boolean;
+      source: 'store' | 'reference_preset';
+      barcode: string;
+      pricing: {
+        originalPrice: number;
+        finalPrice: number;
+        hasDiscount: boolean;
+        savingsAmount: number;
+        savingsPercent: number;
+      };
+      product?: PublicProduct | AdminProduct;
+      preset?: {
+        barcode: string;
+        name: string;
+        brand: string;
+        categoryId: string;
+        subcategory: string;
+        unit: string;
+        weight: string;
+        sellingPrice: number;
+        discountedPrice: number;
+        description: string;
+        buyingPrice?: number;
+      };
+    }>(`/api/products/barcode/${encodeURIComponent(code)}`),
   postReview: (id: string, body: { customerName: string; rating: number; comment: string }) =>
     request<{ review: ProductReview }>(`/api/products/${id}/reviews`, {
       method: 'POST',

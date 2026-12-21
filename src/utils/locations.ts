@@ -174,6 +174,66 @@ export function calculateDynamicDeliveryFee(input: DynamicFeeInput): DynamicFeeR
   };
 }
 
+export const TRANSPORT_COMMISSION_RATE = 0.12; // 12% platform dispatch & insurance commission
+export const BULKY_FREIGHT_HANDLING_FEE = 350; // KES flat handling for furniture/major appliances
+
+export interface TransportCommissionInput extends DynamicFeeInput {
+  hasHeavyItems?: boolean;
+  commissionRate?: number;
+}
+
+export interface TransportCommissionResult extends DynamicFeeResult {
+  distanceKmUsed: number;
+  bulkyFee: number;
+  commissionRatePct: number;
+  transportCommission: number;
+  riderPayout: number;
+}
+
+/**
+ * Computes transparent distance-based transport fee, bulky handling surcharge,
+ * platform dispatch commission, and rider payout without double-charging.
+ */
+export function calculateTransportCommission(input: TransportCommissionInput): TransportCommissionResult {
+  const base = calculateDynamicDeliveryFee(input);
+  const distanceKmUsed =
+    typeof input.distanceKm === 'number' && Number.isFinite(input.distanceKm) && input.distanceKm > 0
+      ? Math.round(input.distanceKm * 10) / 10
+      : 0;
+  const bulkyFee = input.hasHeavyItems && input.zone ? BULKY_FREIGHT_HANDLING_FEE : 0;
+  const rate =
+    typeof input.commissionRate === 'number' && input.commissionRate >= 0 && input.commissionRate <= 0.4
+      ? input.commissionRate
+      : TRANSPORT_COMMISSION_RATE;
+  const commissionRatePct = Math.round(rate * 100);
+
+  if (base.waivedReason) {
+    return {
+      ...base,
+      distanceKmUsed,
+      bulkyFee,
+      totalFee: bulkyFee, // Free grocery delivery waives base + distance; bulky freight still applies if needed
+      commissionRatePct,
+      transportCommission: bulkyFee > 0 ? Math.round(bulkyFee * rate) : 0,
+      riderPayout: bulkyFee > 0 ? bulkyFee - Math.round(bulkyFee * rate) : 0,
+    };
+  }
+
+  const totalFee = base.baseFee + base.distanceFee + bulkyFee;
+  const transportCommission = Math.round(totalFee * rate);
+  const riderPayout = Math.max(0, totalFee - transportCommission);
+
+  return {
+    ...base,
+    distanceKmUsed,
+    bulkyFee,
+    totalFee,
+    commissionRatePct,
+    transportCommission,
+    riderPayout,
+  };
+}
+
 export function isZoneCheckoutAllowed(
   zone: DeliveryZone | null | undefined,
   adminApproved = false

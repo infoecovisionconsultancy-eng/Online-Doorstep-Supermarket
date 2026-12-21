@@ -19,6 +19,7 @@ import type {
   SupportTicket,
 } from '../src/shared/types';
 import { generateSku } from '../src/utils/commerce';
+import { getProductAudienceTags } from '../src/utils/audiences';
 import { buildSeedLocations, KENYA_EXTENDED_ZONES, NAIROBI_15_ZONES } from './nairobiDirectory';
 
 export const IMG_PRODUCE = '/src/assets/images/cat_fresh_produce_1797751074930.jpg';
@@ -28,7 +29,11 @@ export const IMG_MEAT_BEV = '/src/assets/images/cat_meat_beverages_1797751077143
 export const IMG_HOUSEHOLD = '/src/assets/images/cat_household_care_1797751076525.jpg';
 export const IMG_HERO = '/src/assets/images/hero_grocery_banner_1797751074989.jpg';
 export const IMG_FURNITURE = '/src/assets/images/cat_furniture_home_1797756664486.jpg';
-export const IMG_ELECTRONICS = '/src/assets/images/cat_electronics_appliances_1797756665266.jpg';
+export const IMG_ELECTRONICS = '/src/assets/images/cat_3d_electronics_bundle_1797846858251.jpg';
+export const IMG_3D_PHONES = '/src/assets/images/cat_3d_phones_1797846854326.jpg';
+export const IMG_3D_LAPTOPS = '/src/assets/images/cat_3d_laptops_1797846855074.jpg';
+export const IMG_3D_ACCESSORIES = '/src/assets/images/cat_3d_accessories_1797846856253.jpg';
+export const IMG_3D_SPORTS = '/src/assets/images/cat_3d_sports_1797846856886.jpg';
 
 export interface StoredCustomer extends CustomerProfile {
   passwordHash: string;
@@ -121,7 +126,11 @@ export const INITIAL_CATEGORIES: Category[] = [
   { id: 'cat-frozen', slug: 'frozen-foods', name: 'Frozen foods', description: 'Flash-frozen garden peas, oven chips, chicken wings, and frozen vegetables.', imageUrl: IMG_MEAT_BEV, iconKey: 'snowflake', sortOrder: 11 },
   { id: 'cat-home', slug: 'home-and-kitchen-essentials', name: 'Home and kitchen essentials', description: 'Cookware, insulated flasks, storage containers, utensils, and woven shopping totes.', imageUrl: IMG_HOUSEHOLD, iconKey: 'lamp', sortOrder: 12 },
   { id: 'cat-furniture', slug: 'furniture', name: 'Furniture', description: 'Sofas, dining sets, office chairs, beds, and TV consoles delivered nationwide across Kenya.', imageUrl: IMG_FURNITURE, iconKey: 'sofa', sortOrder: 13 },
-  { id: 'cat-electronics', slug: 'electronics', name: 'Electronics', description: 'Smart TVs, refrigerators, microwaves, laptops, smartphones, and home appliances shipped countrywide.', imageUrl: IMG_ELECTRONICS, iconKey: 'tv', sortOrder: 14 },
+  { id: 'cat-electronics', slug: 'electronics', name: 'Electronics', description: 'Smart TVs, refrigerators, microwaves, and home appliances shipped countrywide.', imageUrl: IMG_ELECTRONICS, iconKey: 'tv', sortOrder: 14 },
+  { id: 'cat-phones', slug: 'phones-and-tablets', name: 'Phones & Tablets', description: '5G smartphones, student tablets, and unlocked devices with local warranty delivered across Kenya.', imageUrl: IMG_3D_PHONES, iconKey: 'smartphone', sortOrder: 15 },
+  { id: 'cat-laptops', slug: 'laptops-and-computing', name: 'Laptops & Computing', description: 'Business & university laptops, printers, and study tech priced fairly for Kenyan schools & citizens.', imageUrl: IMG_3D_LAPTOPS, iconKey: 'laptop', sortOrder: 16 },
+  { id: 'cat-accessories', slug: 'accessories', name: 'Accessories', description: 'Power banks, wireless earbuds, smartwatches, backpacks, and fast chargers for daily tech & campus life.', imageUrl: IMG_3D_ACCESSORIES, iconKey: 'headphones', sortOrder: 17 },
+  { id: 'cat-sports', slug: 'sports-and-fitness', name: 'Sports & Fitness', description: 'Footballs, basketballs, dumbbells, yoga mats, and running gear for Kenyan schools, clubs & citizens.', imageUrl: IMG_3D_SPORTS, iconKey: 'dumbbell', sortOrder: 18 },
 ];
 
 export const LEGACY_CATEGORY_MAP: Record<string, string> = {
@@ -143,6 +152,10 @@ export const LEGACY_CATEGORY_MAP: Record<string, string> = {
   'cat-home': 'cat-home',
   'cat-furniture': 'cat-furniture',
   'cat-electronics': 'cat-electronics',
+  'cat-phones': 'cat-phones',
+  'cat-laptops': 'cat-laptops',
+  'cat-accessories': 'cat-accessories',
+  'cat-sports': 'cat-sports',
 };
 
 export const CATEGORY_SUPPLIER_MAP: Record<string, { id: string; name: string }> = {
@@ -160,11 +173,17 @@ export const CATEGORY_SUPPLIER_MAP: Record<string, { id: string; name: string }>
   'cat-home': { id: 'sup-4', name: 'GreenHome Botanical Supplies Ltd' },
   'cat-furniture': { id: 'sup-5', name: 'Savanna Timber & Furniture Works' },
   'cat-electronics': { id: 'sup-6', name: 'Apex Electronics & Appliances KE' },
+  'cat-phones': { id: 'sup-7', name: 'Nairobi Tech & Mobile Hub KE' },
+  'cat-laptops': { id: 'sup-7', name: 'Nairobi Tech & Mobile Hub KE' },
+  'cat-accessories': { id: 'sup-7', name: 'Nairobi Tech & Mobile Hub KE' },
+  'cat-sports': { id: 'sup-8', name: 'East Africa Sports & Campus Gear' },
 };
 
 export const EXTENDED_SUPPLIERS: Supplier[] = [
   { id: 'sup-5', name: 'Savanna Timber & Furniture Works', contactName: 'James Mwangi', phone: '+254722505050', email: 'orders@savannatimber.co.ke', category: 'Furniture & Living', leadTimeDays: 5, balanceKES: 185000 },
   { id: 'sup-6', name: 'Apex Electronics & Appliances KE', contactName: 'Winnie Chebet', phone: '+254722606060', email: 'supply@apexelectronics.co.ke', category: 'Electronics & Appliances', leadTimeDays: 3, balanceKES: 310000 },
+  { id: 'sup-7', name: 'Nairobi Tech & Mobile Hub KE', contactName: 'Brian Otieno', phone: '+254722707070', email: 'wholesale@nairobitechhub.co.ke', category: 'Phones, Laptops & Accessories', leadTimeDays: 2, balanceKES: 420000 },
+  { id: 'sup-8', name: 'East Africa Sports & Campus Gear', contactName: 'Faith Njeri', phone: '+254722808080', email: 'orders@easportsgear.co.ke', category: 'Sports, Fitness & School Gear', leadTimeDays: 3, balanceKES: 145000 },
 ];
 
 type ProductTuple = [
@@ -280,9 +299,50 @@ const PRODUCT_SPECS: ProductTuple[] = [
   ['14" Core i5 Business Laptop (16GB / 512GB)', 'cat-electronics', 'Computers', 'ThinkLine', '1 Unit', '1.6kg', 48000, 64900, 59900, 10, 2, IMG_ELECTRONICS, { f: true, t: true }, 'Slim FHD anti-glare laptop powered by 12th Gen Intel Core i5, 16GB RAM, and 512GB NVMe SSD. Ships insured nationwide.'],
   ['128GB 5G Dual-SIM Smartphone', 'cat-electronics', 'Mobile Phones', 'NovaMobile', '1 Unit', '350g', 17500, 24900, null, 21, 5, IMG_ELECTRONICS, { n: true, b: true }, 'AMOLED 120Hz display smartphone with 50MP triple camera, 5000mAh fast-charge battery, and dual SIM 5G.'],
   ['Wireless Noise-Cancelling Headphones', 'cat-electronics', 'Audio', 'SoundWave Pro', '1 Unit', '420g', 5400, 8900, 7900, 28, 6, IMG_ELECTRONICS, {}, 'Over-ear Bluetooth 5.3 headphones with active noise cancellation, 40-hour battery life, and clear mic.'],
+
+  // Phones & Tablets (6) — High-demand Kenyan market prices with transparent anti-overcharge discounts
+  ['Samsung Galaxy A15 5G (128GB)', 'cat-phones', 'Smartphones', 'Samsung', '1 Unit', '200g', 17200, 24500, 21499, 24, 5, IMG_3D_PHONES, { f: true, b: true, t: true }, '6.5" Super AMOLED 90Hz smartphone with 50MP camera, 5000mAh fast-charge battery, and East Africa warranty.'],
+  ['Xiaomi Redmi Note 13 (256GB)', 'cat-phones', 'Smartphones', 'Xiaomi', '1 Unit', '190g', 18800, 26500, 23200, 19, 4, IMG_3D_PHONES, { b: true, n: true }, '120Hz AMOLED display, 108MP triple camera, 33W fast charging, and generous 256GB storage.'],
+  ['Tecno Spark 20 Pro (256GB)', 'cat-phones', 'Smartphones', 'Tecno', '1 Unit', '205g', 14200, 20500, 17900, 32, 6, IMG_3D_PHONES, { b: true }, 'Popular Kenyan student & everyday smartphone featuring 8GB+8GB RAM, 108MP camera, and dual speakers.'],
+  ['Apple iPhone 13 (128GB Unlocked)', 'cat-phones', 'Smartphones', 'Apple', '1 Unit', '174g', 58500, 76000, 68900, 9, 2, IMG_3D_PHONES, { f: true, t: true }, 'Factory-unlocked 6.1" Super Retina XDR smartphone with A15 Bionic chip and cinematic dual-camera system.'],
+  ['Infinix Hot 40 Pro (256GB)', 'cat-phones', 'Smartphones', 'Infinix', '1 Unit', '199g', 13900, 19900, 17200, 26, 6, IMG_3D_PHONES, { n: true }, 'Smooth 120Hz gaming-ready display with Helio G99 processor and 5000mAh all-day battery.'],
+  ['Samsung Galaxy Tab A9+ Student Tablet (11")', 'cat-phones', 'Tablets', 'Samsung', '1 Unit', '480g', 23500, 32500, 28400, 15, 3, IMG_3D_PHONES, { f: true }, '11-inch FHD+ tablet tailored for Kenyan university coursework, e-books, Zoom lectures, and family use.'],
+
+  // Laptops & Computing (6) — University, school & office laptops shipped insured nationwide
+  ['HP Pavilion 15 Core i5 (16GB / 512GB)', 'cat-laptops', 'Laptops', 'HP', '1 Unit', '1.75kg', 54000, 74900, 66900, 14, 3, IMG_3D_LAPTOPS, { f: true, b: true }, '15.6" FHD laptop with 12th Gen Intel Core i5, 16GB RAM, and 512GB SSD. Built for university & remote work.'],
+  ['Lenovo ThinkPad E14 Core i5 (16GB / 512GB)', 'cat-laptops', 'Laptops', 'Lenovo', '1 Unit', '1.64kg', 59000, 81500, 72900, 11, 2, IMG_3D_LAPTOPS, { f: true, t: true }, 'Military-grade durable ThinkPad keyboard, FHD anti-glare display, rapid charge, and business security.'],
+  ['Dell Latitude 5420 Student & Pro (16GB / 512GB)', 'cat-laptops', 'Laptops', 'Dell', '1 Unit', '1.4kg', 44500, 61000, 53900, 16, 3, IMG_3D_LAPTOPS, { b: true }, 'Certified reliable 14" compact laptop ideal for Kenyan university students, coding, and accounting software.'],
+  ['Apple MacBook Air M2 (13.6" 256GB)', 'cat-laptops', 'Laptops', 'Apple', '1 Unit', '1.24kg', 102000, 134000, 119900, 7, 2, IMG_3D_LAPTOPS, { f: true, n: true }, 'Silent fanless M2 performance with 18-hour battery life and Liquid Retina display. Insured countrywide delivery.'],
+  ['HP ProBook 450 G9 Core i7 (16GB / 512GB)', 'cat-laptops', 'Laptops', 'HP', '1 Unit', '1.74kg', 68000, 92000, 81900, 8, 2, IMG_3D_LAPTOPS, { t: true }, 'High-speed Intel Core i7 productivity machine for engineering, design, SMEs, and school labs.'],
+  ['Epson EcoTank L3250 Wi-Fi Campus Printer', 'cat-laptops', 'Printers', 'Epson', '1 Unit', '3.9kg', 18200, 26500, 22900, 12, 3, IMG_3D_LAPTOPS, { n: true }, 'Refillable ink-tank all-in-one print/scan/copy Wi-Fi printer delivering ultra-low cost per page for schools & homes.'],
+
+  // Accessories (6) — Fast-moving mobile, laptop & campus tech essentials
+  ['20,000mAh Fast-Charge Power Bank (22.5W)', 'cat-accessories', 'Power Banks', 'Oraimo Style', '1 Unit', '410g', 1650, 2900, 2350, 48, 10, IMG_3D_ACCESSORIES, { b: true, f: true }, 'High-capacity dual-USB and USB-C PD fast-charging power bank built for long commutes and campus days.'],
+  ['65W GaN USB-C Fast Laptop & Phone Charger', 'cat-accessories', 'Chargers', 'VoltCore KE', '1 Unit', '165g', 1400, 2500, 1990, 39, 8, IMG_3D_ACCESSORIES, { n: true }, 'Compact Gallium Nitride fast wall charger that safely powers laptops, tablets, and smartphones simultaneously.'],
+  ['True Wireless Earbuds Pro (ANC)', 'cat-accessories', 'Audio', 'SoundWave Pro', '1 Unit', '95g', 1950, 3400, 2790, 44, 10, IMG_3D_ACCESSORIES, { b: true, t: true }, 'Clear calls, deep bass, touch controls, and 30-hour total battery life with pocket charging case.'],
+  ['Water-Resistant 15.6" Laptop Backpack', 'cat-accessories', 'Bags', 'CampusPack KE', '1 Unit', '680g', 1500, 2750, 2190, 35, 8, IMG_3D_ACCESSORIES, { f: true, b: true }, 'Padded shock-proof laptop compartment, anti-theft pocket, and USB pass-through port for students & commuters.'],
+  ['Bluetooth Smart Watch Series 9 (AMOLED)', 'cat-accessories', 'Wearables', 'PulseFit KE', '1 Unit', '110g', 2800, 4800, 3890, 29, 6, IMG_3D_ACCESSORIES, { t: true, n: true }, 'Heart-rate, SpO2, sleep tracking, step counter, and crisp Bluetooth calling with 7-day battery.'],
+  ['5-in-1 USB-C Hub & 4K HDMI Adapter', 'cat-accessories', 'Adapters', 'TechLink KE', '1 Unit', '85g', 1150, 2100, 1690, 33, 8, IMG_3D_ACCESSORIES, {}, 'Aluminum USB-C hub adding 4K HDMI, three USB 3.0 ports, and SD card reader for modern ultrabooks.'],
+
+  // Sports & Fitness (6) — Schools, clubs, gyms & Kenyan youth athletes
+  ['Match-Grade Size 5 Football', 'cat-sports', 'Team Sports', 'ProKick KE', '1 Ball', '430g', 1150, 2100, 1690, 42, 10, IMG_3D_SPORTS, { f: true, b: true }, 'Thermo-bonded all-weather Size 5 football engineered for Kenyan schools, academies, and turf matches.'],
+  ['Official Indoor/Outdoor Basketball (Size 7)', 'cat-sports', 'Team Sports', 'HoopMaster', '1 Ball', '620g', 1350, 2450, 1950, 30, 8, IMG_3D_SPORTS, { b: true }, 'Deep-channel high-grip composite leather basketball built for school courts and outdoor play.'],
+  ['Non-Slip TPE Yoga & Exercise Mat (8mm)', 'cat-sports', 'Fitness', 'ActiveKenya', '1 Mat + Strap', '950g', 950, 1800, 1390, 38, 8, IMG_3D_SPORTS, { n: true }, 'Extra-cushion eco-friendly exercise mat with alignment lines and carry strap for home or studio workouts.'],
+  ['Adjustable Cast-Iron Dumbbell Set (20kg)', 'cat-sports', 'Strength', 'IronFlex KE', '20kg Pair', '20kg', 3400, 5600, 4750, 14, 4, IMG_3D_SPORTS, { f: true, t: true }, 'Heavy-duty threaded steel dumbbells with rubber-grip bars and spin-lock collars for home strength training.'],
+  ['Breathable Running Shoes (Unisex)', 'cat-sports', 'Footwear', 'StrideKE', '1 Pair (EU 38–45)', '640g', 2200, 3950, 3290, 27, 6, IMG_3D_SPORTS, { t: true }, 'Lightweight cushioned mesh running trainers designed for track training, morning jogs, and gym sessions.'],
+  ['Stainless Gym Shaker & Speed Jump Rope Kit', 'cat-sports', 'Training Gear', 'ActiveKenya', '2-Piece Kit', '420g', 680, 1300, 990, 46, 10, IMG_3D_SPORTS, { n: true }, 'Leak-proof 700ml shaker bottle paired with a tangle-free bearing jump rope for school PE and cardio.'],
 ];
 
-const NON_PERISHABLE_CATEGORIES = new Set(['cat-clean', 'cat-home', 'cat-furniture', 'cat-electronics']);
+const NON_PERISHABLE_CATEGORIES = new Set([
+  'cat-clean',
+  'cat-home',
+  'cat-furniture',
+  'cat-electronics',
+  'cat-phones',
+  'cat-laptops',
+  'cat-accessories',
+  'cat-sports',
+]);
 const SHORT_EXPIRY_CATEGORIES = new Set(['cat-produce', 'cat-meat-fish', 'cat-bakery', 'cat-dairy-eggs']);
 
 export function buildSeedProducts(): AdminProduct[] {
@@ -319,6 +379,15 @@ export function buildSeedProducts(): AdminProduct[] {
           .toISOString()
           .slice(0, 10);
 
+    const sellingPriceVal = spec[7];
+    // Apply fair anti-overcharge discount (~8-12%) to any item without an explicit discount price, keeping healthy margin
+    const safeMinFloor = Math.round(buyingPrice * 1.06);
+    const fairDiscount =
+      discountedPrice !== null && discountedPrice < sellingPriceVal
+        ? discountedPrice
+        : Math.max(safeMinFloor, Math.round((sellingPriceVal * 0.9) / 5) * 5);
+    const finalDiscountedPrice = fairDiscount < sellingPriceVal ? fairDiscount : null;
+
     return {
       id: `prod-${String(idx + 1).padStart(3, '0')}`,
       sku,
@@ -334,7 +403,7 @@ export function buildSeedProducts(): AdminProduct[] {
       brand,
       buyingPrice,
       sellingPrice,
-      discountedPrice,
+      discountedPrice: finalDiscountedPrice,
       availableQuantity,
       minStockLevel,
       unit,
@@ -359,6 +428,8 @@ export function buildSeedProducts(): AdminProduct[] {
       },
       rating: Number((4.3 + ((idx * 7) % 7) * 0.1).toFixed(1)),
       reviewCount: 4 + ((idx * 11) % 32),
+      audienceTags: getProductAudienceTags({ categoryId: cat.id }),
+      platformSource: 'Kenya Verified Market Rate',
       isDemoData: true,
     };
   });

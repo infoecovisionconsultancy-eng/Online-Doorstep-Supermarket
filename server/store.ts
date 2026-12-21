@@ -10,10 +10,12 @@ import {
   DEFAULT_BANK_ACCOUNTS,
   defaultSecurityState,
   EXTENDED_SUPPLIERS,
+  IMG_ELECTRONICS,
   INITIAL_CATEGORIES,
   LEGACY_CATEGORY_MAP,
   type DatabaseState,
 } from './seedData';
+import { getProductAudienceTags } from '../src/utils/audiences';
 import { buildExtendedSeedLocations, buildSeedLocations, KENYA_EXTENDED_ZONES, NAIROBI_15_ZONES } from './nairobiDirectory';
 
 const DATA_DIR = path.resolve(process.cwd(), '.data');
@@ -294,16 +296,51 @@ export function getStore(): DatabaseState {
             }
           }
         }
-        // Append any missing Home, Furniture, or Electronics seed products (preserving existing custom items)
+        // Append any missing Home, Furniture, Electronics, Phones, Laptops, Accessories, or Sports seed products
         const seedProducts = buildSeedProducts();
         const existingNames = new Set(parsed.products.map((p) => p.name.toLowerCase()));
+        const expandedCatIds = new Set([
+          'cat-home',
+          'cat-furniture',
+          'cat-electronics',
+          'cat-phones',
+          'cat-laptops',
+          'cat-accessories',
+          'cat-sports',
+        ]);
         for (const sp of seedProducts) {
-          if (
-            (sp.categoryId === 'cat-home' || sp.categoryId === 'cat-furniture' || sp.categoryId === 'cat-electronics') &&
-            !existingNames.has(sp.name.toLowerCase())
-          ) {
+          if (expandedCatIds.has(sp.categoryId) && !existingNames.has(sp.name.toLowerCase())) {
             parsed.products.push(sp);
             existingNames.add(sp.name.toLowerCase());
+            migrated = true;
+          }
+        }
+        // Upgrade Electronics category & demo item imagery to enhanced 3D render and ensure fair discounts & audience tags
+        for (const cat of parsed.categories) {
+          if (cat.id === 'cat-electronics' && cat.imageUrl !== IMG_ELECTRONICS) {
+            cat.imageUrl = IMG_ELECTRONICS;
+            migrated = true;
+          }
+        }
+        for (const p of parsed.products) {
+          if (p.isDemoData && p.categoryId === 'cat-electronics' && p.imageUrl !== IMG_ELECTRONICS) {
+            p.imageUrl = IMG_ELECTRONICS;
+            migrated = true;
+          }
+          if (p.isDemoData && (p.discountedPrice === null || p.discountedPrice === undefined || p.discountedPrice >= p.sellingPrice)) {
+            const safeMinFloor = Math.round(p.buyingPrice * 1.06);
+            const fairDiscount = Math.max(safeMinFloor, Math.round((p.sellingPrice * 0.9) / 5) * 5);
+            if (fairDiscount < p.sellingPrice) {
+              p.discountedPrice = fairDiscount;
+              migrated = true;
+            }
+          }
+          if (!Array.isArray(p.audienceTags) || p.audienceTags.length === 0) {
+            p.audienceTags = getProductAudienceTags({ categoryId: p.categoryId });
+            migrated = true;
+          }
+          if (!p.platformSource) {
+            p.platformSource = 'Kenya Verified Market Rate';
             migrated = true;
           }
         }

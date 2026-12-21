@@ -122,10 +122,46 @@
       "id": "cat-electronics",
       "slug": "electronics",
       "name": "Electronics",
-      "description": "Smart TVs, refrigerators, microwaves, laptops, smartphones, and home appliances shipped countrywide.",
-      "imageUrl": "/src/assets/images/cat_electronics_appliances_1797756665266.jpg",
+      "description": "Smart TVs, refrigerators, microwaves, and home appliances shipped countrywide.",
+      "imageUrl": "/src/assets/images/cat_3d_electronics_bundle_1797846858251.jpg",
       "iconKey": "tv",
       "sortOrder": 14
+    },
+    {
+      "id": "cat-phones",
+      "slug": "phones-and-tablets",
+      "name": "Phones & Tablets",
+      "description": "5G smartphones, student tablets, and unlocked devices with local warranty delivered across Kenya.",
+      "imageUrl": "/src/assets/images/cat_3d_phones_1797846854326.jpg",
+      "iconKey": "smartphone",
+      "sortOrder": 15
+    },
+    {
+      "id": "cat-laptops",
+      "slug": "laptops-and-computing",
+      "name": "Laptops & Computing",
+      "description": "Business & university laptops, printers, and study tech priced fairly for Kenyan schools & citizens.",
+      "imageUrl": "/src/assets/images/cat_3d_laptops_1797846855074.jpg",
+      "iconKey": "laptop",
+      "sortOrder": 16
+    },
+    {
+      "id": "cat-accessories",
+      "slug": "accessories",
+      "name": "Accessories",
+      "description": "Power banks, wireless earbuds, smartwatches, backpacks, and fast chargers for daily tech & campus life.",
+      "imageUrl": "/src/assets/images/cat_3d_accessories_1797846856253.jpg",
+      "iconKey": "headphones",
+      "sortOrder": 17
+    },
+    {
+      "id": "cat-sports",
+      "slug": "sports-and-fitness",
+      "name": "Sports & Fitness",
+      "description": "Footballs, basketballs, dumbbells, yoga mats, and running gear for Kenyan schools, clubs & citizens.",
+      "imageUrl": "/src/assets/images/cat_3d_sports_1797846856886.jpg",
+      "iconKey": "dumbbell",
+      "sortOrder": 18
     }
   ],
   "products": [
@@ -181,7 +217,16 @@
       "isDemoData": true,
       "supplierId": "sup-1",
       "supplierName": "Limuru & Kiambu Growers Co-op",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-002",
@@ -198,7 +243,7 @@
       "brand": "Tana Farms",
       "buyingPrice": 120,
       "sellingPrice": 195,
-      "discountedPrice": null,
+      "discountedPrice": 175,
       "availableQuantity": 48,
       "minStockLevel": 12,
       "unit": "1 kg",
@@ -235,7 +280,16 @@
       "isDemoData": true,
       "supplierId": "sup-1",
       "supplierName": "Limuru & Kiambu Growers Co-op",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-003",
@@ -252,7 +306,7 @@
       "brand": "Kisii Orchards",
       "buyingPrice": 85,
       "sellingPrice": 140,
-      "discountedPrice": null,
+      "discountedPrice": 125,
       "availableQuantity": 82,
       "minStockLevel": 20,
       "unit": "Bunch (~1.2 kg)",
@@ -289,7 +343,16 @@
       "isDemoData": true,
       "supplierId": "sup-1",
       "supplierName": "Limuru & Kiambu Growers Co-op",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-004",
@@ -343,7 +406,16 @@
       "isDemoData": true,
       "supplierId": "sup-1",
       "supplierName": "Limuru & Kiambu Growers Co-op",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-005",
@@ -360,7 +432,7 @@
       "brand": "Fresh Choice",
       "buyingPrice": 240,
       "sellingPrice": 360,
-      "discountedPrice": null,
+      "discountedPrice": 325,
       "availableQuantity": 11,
       "minStockLevel": 12,
       "unit": "500g Punnet",
@@ -397,7 +469,16 @@
       "isDemoData": true,
       "supplierId": "sup-1",
       "supplierName": "Limuru & Kiambu Growers Co-op",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-006",
@@ -414,7 +495,7 @@
       "brand": "Limuru Greens",
       "buyingPrice": 25,
       "sellingPrice": 50,
-      "discountedPrice": null,
+      "discountedPrice": 45,
       "availableQuantity": 110,
       "minStockLevel": 25,
       "unit": "Bundle",
@@ -451,7 +532,16 @@
       "isDemoData": true,
       "supplierId": "sup-1",
       "supplierName": "Limuru & Kiambu Growers Co-op",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-007",
@@ -505,7 +595,16 @@
       "isDemoData": true,
       "supplierId": "sup-1",
       "supplierName": "Limuru & Kiambu Growers Co-op",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-008",
@@ -522,7 +621,7 @@
       "brand": "Oloitokitok Farms",
       "buyingPrice": 95,
       "sellingPrice": 160,
-      "discountedPrice": null,
+      "discountedPrice": 145,
       "availableQuantity": 95,
       "minStockLevel": 20,
       "unit": "1 kg Net",
@@ -559,7 +658,16 @@
       "isDemoData": true,
       "supplierId": "sup-1",
       "supplierName": "Limuru & Kiambu Growers Co-op",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-009",
@@ -576,7 +684,7 @@
       "brand": "Kinangop Growers",
       "buyingPrice": 60,
       "sellingPrice": 110,
-      "discountedPrice": null,
+      "discountedPrice": 100,
       "availableQuantity": 45,
       "minStockLevel": 12,
       "unit": "500g Pack",
@@ -613,7 +721,16 @@
       "isDemoData": true,
       "supplierId": "sup-1",
       "supplierName": "Limuru & Kiambu Growers Co-op",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-010",
@@ -630,7 +747,7 @@
       "brand": "Limuru Greens",
       "buyingPrice": 20,
       "sellingPrice": 45,
-      "discountedPrice": null,
+      "discountedPrice": 40,
       "availableQuantity": 90,
       "minStockLevel": 20,
       "unit": "2 Bunches",
@@ -667,7 +784,16 @@
       "isDemoData": true,
       "supplierId": "sup-1",
       "supplierName": "Limuru & Kiambu Growers Co-op",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-011",
@@ -721,7 +847,16 @@
       "isDemoData": true,
       "supplierId": "sup-2",
       "supplierName": "Rift Valley Dairy Direct",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-012",
@@ -738,7 +873,7 @@
       "brand": "Rift Butchery",
       "buyingPrice": 440,
       "sellingPrice": 620,
-      "discountedPrice": null,
+      "discountedPrice": 560,
       "availableQuantity": 16,
       "minStockLevel": 8,
       "unit": "500g",
@@ -775,7 +910,16 @@
       "isDemoData": true,
       "supplierId": "sup-2",
       "supplierName": "Rift Valley Dairy Direct",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-013",
@@ -792,7 +936,7 @@
       "brand": "Kenchic Select",
       "buyingPrice": 560,
       "sellingPrice": 760,
-      "discountedPrice": null,
+      "discountedPrice": 685,
       "availableQuantity": 22,
       "minStockLevel": 8,
       "unit": "1.4 kg",
@@ -829,7 +973,16 @@
       "isDemoData": true,
       "supplierId": "sup-2",
       "supplierName": "Rift Valley Dairy Direct",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-014",
@@ -883,7 +1036,16 @@
       "isDemoData": true,
       "supplierId": "sup-2",
       "supplierName": "Rift Valley Dairy Direct",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-015",
@@ -900,7 +1062,7 @@
       "brand": "Homa Bay Catch",
       "buyingPrice": 340,
       "sellingPrice": 480,
-      "discountedPrice": null,
+      "discountedPrice": 430,
       "availableQuantity": 18,
       "minStockLevel": 8,
       "unit": "500g",
@@ -937,7 +1099,16 @@
       "isDemoData": true,
       "supplierId": "sup-2",
       "supplierName": "Rift Valley Dairy Direct",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-016",
@@ -954,7 +1125,7 @@
       "brand": "Kisumu Fisheries",
       "buyingPrice": 320,
       "sellingPrice": 440,
-      "discountedPrice": null,
+      "discountedPrice": 395,
       "availableQuantity": 8,
       "minStockLevel": 10,
       "unit": "500g",
@@ -991,7 +1162,16 @@
       "isDemoData": true,
       "supplierId": "sup-2",
       "supplierName": "Rift Valley Dairy Direct",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-017",
@@ -1008,7 +1188,7 @@
       "brand": "Kilifi Coast",
       "buyingPrice": 680,
       "sellingPrice": 920,
-      "discountedPrice": null,
+      "discountedPrice": 830,
       "availableQuantity": 0,
       "minStockLevel": 5,
       "unit": "400g Pack",
@@ -1045,7 +1225,16 @@
       "isDemoData": true,
       "supplierId": "sup-2",
       "supplierName": "Rift Valley Dairy Direct",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-018",
@@ -1062,7 +1251,7 @@
       "brand": "Brookside",
       "buyingPrice": 48,
       "sellingPrice": 65,
-      "discountedPrice": null,
+      "discountedPrice": 60,
       "availableQuantity": 140,
       "minStockLevel": 30,
       "unit": "500ml Pouch",
@@ -1099,7 +1288,16 @@
       "isDemoData": true,
       "supplierId": "sup-2",
       "supplierName": "Rift Valley Dairy Direct",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-019",
@@ -1153,7 +1351,16 @@
       "isDemoData": true,
       "supplierId": "sup-2",
       "supplierName": "Rift Valley Dairy Direct",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-020",
@@ -1207,7 +1414,16 @@
       "isDemoData": true,
       "supplierId": "sup-2",
       "supplierName": "Rift Valley Dairy Direct",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-021",
@@ -1224,7 +1440,7 @@
       "brand": "Bio Food Products",
       "buyingPrice": 145,
       "sellingPrice": 205,
-      "discountedPrice": null,
+      "discountedPrice": 185,
       "availableQuantity": 29,
       "minStockLevel": 10,
       "unit": "450ml Tub",
@@ -1261,7 +1477,16 @@
       "isDemoData": true,
       "supplierId": "sup-2",
       "supplierName": "Rift Valley Dairy Direct",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-022",
@@ -1278,7 +1503,7 @@
       "brand": "New KCC",
       "buyingPrice": 280,
       "sellingPrice": 370,
-      "discountedPrice": null,
+      "discountedPrice": 335,
       "availableQuantity": 24,
       "minStockLevel": 8,
       "unit": "250g Block",
@@ -1315,7 +1540,16 @@
       "isDemoData": true,
       "supplierId": "sup-2",
       "supplierName": "Rift Valley Dairy Direct",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-023",
@@ -1332,7 +1566,7 @@
       "brand": "Festive",
       "buyingPrice": 52,
       "sellingPrice": 68,
-      "discountedPrice": null,
+      "discountedPrice": 60,
       "availableQuantity": 75,
       "minStockLevel": 20,
       "unit": "400g Loaf",
@@ -1369,7 +1603,16 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-024",
@@ -1386,7 +1629,7 @@
       "brand": "Broadways",
       "buyingPrice": 54,
       "sellingPrice": 72,
-      "discountedPrice": null,
+      "discountedPrice": 65,
       "availableQuantity": 68,
       "minStockLevel": 20,
       "unit": "400g Loaf",
@@ -1423,7 +1666,16 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-025",
@@ -1477,7 +1729,16 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-026",
@@ -1494,7 +1755,7 @@
       "brand": "Doorstep Bakery",
       "buyingPrice": 180,
       "sellingPrice": 290,
-      "discountedPrice": null,
+      "discountedPrice": 260,
       "availableQuantity": 20,
       "minStockLevel": 8,
       "unit": "Pack of 4",
@@ -1531,7 +1792,16 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-027",
@@ -1548,7 +1818,7 @@
       "brand": "Ketepa",
       "buyingPrice": 185,
       "sellingPrice": 260,
-      "discountedPrice": null,
+      "discountedPrice": 235,
       "availableQuantity": 62,
       "minStockLevel": 15,
       "unit": "100 Bags (200g)",
@@ -1585,7 +1855,12 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-028",
@@ -1639,7 +1914,12 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-029",
@@ -1656,7 +1936,7 @@
       "brand": "Del Monte Select",
       "buyingPrice": 180,
       "sellingPrice": 265,
-      "discountedPrice": null,
+      "discountedPrice": 240,
       "availableQuantity": 44,
       "minStockLevel": 12,
       "unit": "1 Litre Bottle",
@@ -1693,7 +1973,12 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-030",
@@ -1710,7 +1995,7 @@
       "brand": "Keringet",
       "buyingPrice": 110,
       "sellingPrice": 165,
-      "discountedPrice": null,
+      "discountedPrice": 150,
       "availableQuantity": 58,
       "minStockLevel": 15,
       "unit": "1 Litre Glass",
@@ -1747,7 +2032,12 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-031",
@@ -1801,7 +2091,12 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-032",
@@ -1818,7 +2113,7 @@
       "brand": "Manji",
       "buyingPrice": 95,
       "sellingPrice": 145,
-      "discountedPrice": null,
+      "discountedPrice": 130,
       "availableQuantity": 64,
       "minStockLevel": 15,
       "unit": "200g Pack",
@@ -1855,7 +2150,12 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-033",
@@ -1872,7 +2172,7 @@
       "brand": "Baringo Apiaries",
       "buyingPrice": 360,
       "sellingPrice": 520,
-      "discountedPrice": null,
+      "discountedPrice": 470,
       "availableQuantity": 19,
       "minStockLevel": 6,
       "unit": "350g Jar",
@@ -1909,7 +2209,12 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-034",
@@ -1963,7 +2268,16 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-035",
@@ -1980,7 +2294,7 @@
       "brand": "Unga Ltd",
       "buyingPrice": 120,
       "sellingPrice": 165,
-      "discountedPrice": null,
+      "discountedPrice": 150,
       "availableQuantity": 120,
       "minStockLevel": 30,
       "unit": "2 kg Pack",
@@ -2017,7 +2331,16 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-036",
@@ -2034,7 +2357,7 @@
       "brand": "Pembe",
       "buyingPrice": 135,
       "sellingPrice": 182,
-      "discountedPrice": null,
+      "discountedPrice": 165,
       "availableQuantity": 88,
       "minStockLevel": 25,
       "unit": "2 kg Pack",
@@ -2071,7 +2394,16 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-037",
@@ -2088,7 +2420,7 @@
       "brand": "Rift Harvest",
       "buyingPrice": 140,
       "sellingPrice": 210,
-      "discountedPrice": null,
+      "discountedPrice": 190,
       "availableQuantity": 54,
       "minStockLevel": 15,
       "unit": "1 kg Pack",
@@ -2125,7 +2457,16 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-038",
@@ -2142,7 +2483,7 @@
       "brand": "Quaker Style",
       "buyingPrice": 165,
       "sellingPrice": 240,
-      "discountedPrice": null,
+      "discountedPrice": 215,
       "availableQuantity": 41,
       "minStockLevel": 10,
       "unit": "500g Bag",
@@ -2179,7 +2520,16 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-039",
@@ -2233,7 +2583,16 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-040",
@@ -2250,7 +2609,7 @@
       "brand": "Mediterranean Press",
       "buyingPrice": 620,
       "sellingPrice": 890,
-      "discountedPrice": null,
+      "discountedPrice": 800,
       "availableQuantity": 15,
       "minStockLevel": 6,
       "unit": "500ml Bottle",
@@ -2287,7 +2646,16 @@
       "isDemoData": true,
       "supplierId": "sup-3",
       "supplierName": "Unga & Mwea Staples Distributors",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "Alliance High School",
+        "Kenya High School",
+        "Loreto Limuru",
+        "Precious Blood Riruta",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-041",
@@ -2304,7 +2672,7 @@
       "brand": "GreenHome KE",
       "buyingPrice": 210,
       "sellingPrice": 320,
-      "discountedPrice": null,
+      "discountedPrice": 290,
       "availableQuantity": 38,
       "minStockLevel": 10,
       "unit": "500ml Spray",
@@ -2341,7 +2709,12 @@
       "isDemoData": true,
       "supplierId": "sup-4",
       "supplierName": "GreenHome Botanical Supplies Ltd",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-042",
@@ -2395,7 +2768,12 @@
       "isDemoData": true,
       "supplierId": "sup-4",
       "supplierName": "GreenHome Botanical Supplies Ltd",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-043",
@@ -2412,7 +2790,7 @@
       "brand": "Unilever",
       "buyingPrice": 190,
       "sellingPrice": 265,
-      "discountedPrice": null,
+      "discountedPrice": 240,
       "availableQuantity": 52,
       "minStockLevel": 12,
       "unit": "750ml Bottle",
@@ -2449,7 +2827,12 @@
       "isDemoData": true,
       "supplierId": "sup-4",
       "supplierName": "GreenHome Botanical Supplies Ltd",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-044",
@@ -2466,7 +2849,7 @@
       "brand": "EcoWipe",
       "buyingPrice": 240,
       "sellingPrice": 345,
-      "discountedPrice": null,
+      "discountedPrice": 310,
       "availableQuantity": 9,
       "minStockLevel": 12,
       "unit": "4 Rolls",
@@ -2503,7 +2886,12 @@
       "isDemoData": true,
       "supplierId": "sup-4",
       "supplierName": "GreenHome Botanical Supplies Ltd",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-045",
@@ -2520,7 +2908,7 @@
       "brand": "GreenHome KE",
       "buyingPrice": 190,
       "sellingPrice": 295,
-      "discountedPrice": null,
+      "discountedPrice": 265,
       "availableQuantity": 33,
       "minStockLevel": 10,
       "unit": "300ml Pump",
@@ -2557,7 +2945,12 @@
       "isDemoData": true,
       "supplierId": "sup-4",
       "supplierName": "GreenHome Botanical Supplies Ltd",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-046",
@@ -2574,7 +2967,7 @@
       "brand": "Colgate",
       "buyingPrice": 160,
       "sellingPrice": 225,
-      "discountedPrice": null,
+      "discountedPrice": 205,
       "availableQuantity": 74,
       "minStockLevel": 15,
       "unit": "100ml Tube",
@@ -2611,7 +3004,12 @@
       "isDemoData": true,
       "supplierId": "sup-4",
       "supplierName": "GreenHome Botanical Supplies Ltd",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-047",
@@ -2665,7 +3063,12 @@
       "isDemoData": true,
       "supplierId": "sup-4",
       "supplierName": "GreenHome Botanical Supplies Ltd",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-048",
@@ -2682,7 +3085,7 @@
       "brand": "SoftCare",
       "buyingPrice": 780,
       "sellingPrice": 1050,
-      "discountedPrice": null,
+      "discountedPrice": 945,
       "availableQuantity": 24,
       "minStockLevel": 8,
       "unit": "48 Count",
@@ -2719,7 +3122,12 @@
       "isDemoData": true,
       "supplierId": "sup-4",
       "supplierName": "GreenHome Botanical Supplies Ltd",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-049",
@@ -2736,7 +3144,7 @@
       "brand": "TinyRoots KE",
       "buyingPrice": 290,
       "sellingPrice": 420,
-      "discountedPrice": null,
+      "discountedPrice": 380,
       "availableQuantity": 18,
       "minStockLevel": 6,
       "unit": "250g Tin",
@@ -2773,7 +3181,12 @@
       "isDemoData": true,
       "supplierId": "sup-4",
       "supplierName": "GreenHome Botanical Supplies Ltd",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-050",
@@ -2790,7 +3203,7 @@
       "brand": "Highland Freeze",
       "buyingPrice": 135,
       "sellingPrice": 210,
-      "discountedPrice": null,
+      "discountedPrice": 190,
       "availableQuantity": 39,
       "minStockLevel": 10,
       "unit": "500g Pack",
@@ -2827,7 +3240,12 @@
       "isDemoData": true,
       "supplierId": "sup-1",
       "supplierName": "Limuru & Kiambu Growers Co-op",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-051",
@@ -2881,7 +3299,12 @@
       "isDemoData": true,
       "supplierId": "sup-1",
       "supplierName": "Limuru & Kiambu Growers Co-op",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-052",
@@ -2898,7 +3321,7 @@
       "brand": "Kiondo Craft",
       "buyingPrice": 380,
       "sellingPrice": 580,
-      "discountedPrice": null,
+      "discountedPrice": 520,
       "availableQuantity": 21,
       "minStockLevel": 6,
       "unit": "Large",
@@ -2935,7 +3358,12 @@
       "isDemoData": true,
       "supplierId": "sup-4",
       "supplierName": "GreenHome Botanical Supplies Ltd",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-053",
@@ -2952,7 +3380,7 @@
       "brand": "Safari Paws",
       "buyingPrice": 520,
       "sellingPrice": 740,
-      "discountedPrice": null,
+      "discountedPrice": 665,
       "availableQuantity": 14,
       "minStockLevel": 5,
       "unit": "2 kg Bag",
@@ -2989,7 +3417,12 @@
       "isDemoData": true,
       "supplierId": "sup-4",
       "supplierName": "GreenHome Botanical Supplies Ltd",
-      "branchId": "br-nbo-kil"
+      "branchId": "br-nbo-kil",
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-054",
@@ -3043,7 +3476,12 @@
       },
       "rating": 4.3,
       "reviewCount": 11,
-      "isDemoData": true
+      "isDemoData": true,
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-055",
@@ -3060,7 +3498,7 @@
       "brand": "HomeCraft KE",
       "buyingPrice": 820,
       "sellingPrice": 1250,
-      "discountedPrice": null,
+      "discountedPrice": 1125,
       "availableQuantity": 16,
       "minStockLevel": 5,
       "unit": "Set of 3",
@@ -3097,7 +3535,12 @@
       },
       "rating": 4.3,
       "reviewCount": 22,
-      "isDemoData": true
+      "isDemoData": true,
+      "audienceTags": [
+        "Everyday Households",
+        "University Students"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-056",
@@ -3151,7 +3594,13 @@
       },
       "rating": 4.3,
       "reviewCount": 33,
-      "isDemoData": true
+      "isDemoData": true,
+      "audienceTags": [
+        "Everyday Households",
+        "Office & Remote Workers",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-057",
@@ -3168,7 +3617,7 @@
       "brand": "Savanna Living",
       "buyingPrice": 9500,
       "sellingPrice": 14800,
-      "discountedPrice": null,
+      "discountedPrice": 13320,
       "availableQuantity": 14,
       "minStockLevel": 3,
       "unit": "1 Piece",
@@ -3205,7 +3654,13 @@
       },
       "rating": 4.3,
       "reviewCount": 12,
-      "isDemoData": true
+      "isDemoData": true,
+      "audienceTags": [
+        "Everyday Households",
+        "Office & Remote Workers",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-058",
@@ -3259,7 +3714,13 @@
       },
       "rating": 4.3,
       "reviewCount": 23,
-      "isDemoData": true
+      "isDemoData": true,
+      "audienceTags": [
+        "Everyday Households",
+        "Office & Remote Workers",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-059",
@@ -3276,7 +3737,7 @@
       "brand": "Savanna Living",
       "buyingPrice": 39000,
       "sellingPrice": 56000,
-      "discountedPrice": null,
+      "discountedPrice": 50400,
       "availableQuantity": 6,
       "minStockLevel": 2,
       "unit": "7-Piece Set",
@@ -3313,7 +3774,13 @@
       },
       "rating": 4.3,
       "reviewCount": 34,
-      "isDemoData": true
+      "isDemoData": true,
+      "audienceTags": [
+        "Everyday Households",
+        "Office & Remote Workers",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-060",
@@ -3367,7 +3834,13 @@
       },
       "rating": 4.3,
       "reviewCount": 13,
-      "isDemoData": true
+      "isDemoData": true,
+      "audienceTags": [
+        "Everyday Households",
+        "Office & Remote Workers",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-061",
@@ -3384,7 +3857,7 @@
       "brand": "WorkPro KE",
       "buyingPrice": 8200,
       "sellingPrice": 13400,
-      "discountedPrice": null,
+      "discountedPrice": 12060,
       "availableQuantity": 11,
       "minStockLevel": 3,
       "unit": "1 Piece (160cm)",
@@ -3421,7 +3894,13 @@
       },
       "rating": 4.3,
       "reviewCount": 24,
-      "isDemoData": true
+      "isDemoData": true,
+      "audienceTags": [
+        "Everyday Households",
+        "Office & Remote Workers",
+        "Small Businesses (SMEs)"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-062",
@@ -3430,7 +3909,7 @@
       "name": "55\" 4K UHD Smart LED TV",
       "slug": "55-4k-uhd-smart-led-tv",
       "description": "Frameless 55-inch 4K HDR smart television with built-in Wi-Fi, YouTube, Netflix, and Dolby Audio. 2-year warranty.",
-      "imageUrl": "/src/assets/images/cat_electronics_appliances_1797756665266.jpg",
+      "imageUrl": "/src/assets/images/cat_3d_electronics_bundle_1797846858251.jpg",
       "categoryId": "cat-electronics",
       "categoryName": "Electronics",
       "categorySlug": "electronics",
@@ -3475,7 +3954,13 @@
       },
       "rating": 4.3,
       "reviewCount": 35,
-      "isDemoData": true
+      "isDemoData": true,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-063",
@@ -3484,7 +3969,7 @@
       "name": "250L Double-Door Inverter Fridge",
       "slug": "250l-double-door-inverter-fridge",
       "description": "Energy-saving frost-free double-door refrigerator with rapid cooling and stabilizer-free inverter compressor.",
-      "imageUrl": "/src/assets/images/cat_electronics_appliances_1797756665266.jpg",
+      "imageUrl": "/src/assets/images/cat_3d_electronics_bundle_1797846858251.jpg",
       "categoryId": "cat-electronics",
       "categoryName": "Electronics",
       "categorySlug": "electronics",
@@ -3492,7 +3977,7 @@
       "brand": "Von Kenya",
       "buyingPrice": 36500,
       "sellingPrice": 49500,
-      "discountedPrice": null,
+      "discountedPrice": 44550,
       "availableQuantity": 7,
       "minStockLevel": 2,
       "unit": "1 Unit",
@@ -3529,7 +4014,13 @@
       },
       "rating": 4.3,
       "reviewCount": 14,
-      "isDemoData": true
+      "isDemoData": true,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-064",
@@ -3538,7 +4029,7 @@
       "name": "23L Digital Microwave Oven",
       "slug": "23l-digital-microwave-oven",
       "description": "800W stainless-trim digital microwave with defrost presets, child lock, and quick-reheat buttons.",
-      "imageUrl": "/src/assets/images/cat_electronics_appliances_1797756665266.jpg",
+      "imageUrl": "/src/assets/images/cat_3d_electronics_bundle_1797846858251.jpg",
       "categoryId": "cat-electronics",
       "categoryName": "Electronics",
       "categorySlug": "electronics",
@@ -3583,7 +4074,13 @@
       },
       "rating": 4.3,
       "reviewCount": 25,
-      "isDemoData": true
+      "isDemoData": true,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-065",
@@ -3592,7 +4089,7 @@
       "name": "Heavy-Duty Countertop Blender (1200W)",
       "slug": "heavy-duty-countertop-blender-1200w",
       "description": "Commercial-grade stainless steel blades with 2L BPA-free jar for smoothies, nut butters, and crushing ice.",
-      "imageUrl": "/src/assets/images/cat_electronics_appliances_1797756665266.jpg",
+      "imageUrl": "/src/assets/images/cat_3d_electronics_bundle_1797846858251.jpg",
       "categoryId": "cat-electronics",
       "categoryName": "Electronics",
       "categorySlug": "electronics",
@@ -3637,7 +4134,13 @@
       },
       "rating": 4.3,
       "reviewCount": 4,
-      "isDemoData": true
+      "isDemoData": true,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-066",
@@ -3646,7 +4149,7 @@
       "name": "14\" Core i5 Business Laptop (16GB / 512GB)",
       "slug": "14-core-i5-business-laptop-16gb-512gb",
       "description": "Slim FHD anti-glare laptop powered by 12th Gen Intel Core i5, 16GB RAM, and 512GB NVMe SSD. Ships insured nationwide.",
-      "imageUrl": "/src/assets/images/cat_electronics_appliances_1797756665266.jpg",
+      "imageUrl": "/src/assets/images/cat_3d_electronics_bundle_1797846858251.jpg",
       "categoryId": "cat-electronics",
       "categoryName": "Electronics",
       "categorySlug": "electronics",
@@ -3691,7 +4194,13 @@
       },
       "rating": 4.3,
       "reviewCount": 15,
-      "isDemoData": true
+      "isDemoData": true,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-067",
@@ -3700,7 +4209,7 @@
       "name": "128GB 5G Dual-SIM Smartphone",
       "slug": "128gb-5g-dual-sim-smartphone",
       "description": "AMOLED 120Hz display smartphone with 50MP triple camera, 5000mAh fast-charge battery, and dual SIM 5G.",
-      "imageUrl": "/src/assets/images/cat_electronics_appliances_1797756665266.jpg",
+      "imageUrl": "/src/assets/images/cat_3d_electronics_bundle_1797846858251.jpg",
       "categoryId": "cat-electronics",
       "categoryName": "Electronics",
       "categorySlug": "electronics",
@@ -3708,7 +4217,7 @@
       "brand": "NovaMobile",
       "buyingPrice": 17500,
       "sellingPrice": 24900,
-      "discountedPrice": null,
+      "discountedPrice": 22410,
       "availableQuantity": 21,
       "minStockLevel": 5,
       "unit": "1 Unit",
@@ -3745,7 +4254,13 @@
       },
       "rating": 4.3,
       "reviewCount": 26,
-      "isDemoData": true
+      "isDemoData": true,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
     },
     {
       "id": "prod-068",
@@ -3754,7 +4269,7 @@
       "name": "Wireless Noise-Cancelling Headphones",
       "slug": "wireless-noise-cancelling-headphones",
       "description": "Over-ear Bluetooth 5.3 headphones with active noise cancellation, 40-hour battery life, and clear mic.",
-      "imageUrl": "/src/assets/images/cat_electronics_appliances_1797756665266.jpg",
+      "imageUrl": "/src/assets/images/cat_3d_electronics_bundle_1797846858251.jpg",
       "categoryId": "cat-electronics",
       "categoryName": "Electronics",
       "categorySlug": "electronics",
@@ -3799,6 +4314,1536 @@
       },
       "rating": 4.3,
       "reviewCount": 5,
+      "isDemoData": true,
+      "audienceTags": [
+        "Everyday Households",
+        "Small Businesses (SMEs)",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate"
+    },
+    {
+      "id": "prod-069",
+      "sku": "ODS-PHO-0069",
+      "barcode": "6161100111561",
+      "name": "Samsung Galaxy A15 5G (128GB)",
+      "slug": "samsung-galaxy-a15-5g-128gb",
+      "description": "6.5\" Super AMOLED 90Hz smartphone with 50MP camera, 5000mAh fast-charge battery, and East Africa warranty.",
+      "imageUrl": "/src/assets/images/cat_3d_phones_1797846854326.jpg",
+      "categoryId": "cat-phones",
+      "categoryName": "Phones & Tablets",
+      "categorySlug": "phones-and-tablets",
+      "subcategory": "Smartphones",
+      "brand": "Samsung",
+      "buyingPrice": 17200,
+      "sellingPrice": 24500,
+      "discountedPrice": 21499,
+      "availableQuantity": 24,
+      "minStockLevel": 5,
+      "unit": "1 Unit",
+      "weight": "200g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": true,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-68-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 24,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-68-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 22050,
+          "stock": 12,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 13,
+        "br-nbo-wst": 6,
+        "br-nbo-krn": 5
+      },
+      "rating": 4.3,
+      "reviewCount": 16,
+      "audienceTags": [
+        "University of Nairobi",
+        "Strathmore University",
+        "Technical University of Kenya",
+        "Everyday Households",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-070",
+      "sku": "ODS-PHO-0070",
+      "barcode": "6161100111732",
+      "name": "Xiaomi Redmi Note 13 (256GB)",
+      "slug": "xiaomi-redmi-note-13-256gb",
+      "description": "120Hz AMOLED display, 108MP triple camera, 33W fast charging, and generous 256GB storage.",
+      "imageUrl": "/src/assets/images/cat_3d_phones_1797846854326.jpg",
+      "categoryId": "cat-phones",
+      "categoryName": "Phones & Tablets",
+      "categorySlug": "phones-and-tablets",
+      "subcategory": "Smartphones",
+      "brand": "Xiaomi",
+      "buyingPrice": 18800,
+      "sellingPrice": 26500,
+      "discountedPrice": 23200,
+      "availableQuantity": 19,
+      "minStockLevel": 4,
+      "unit": "1 Unit",
+      "weight": "190g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": true,
+      "newArrival": true,
+      "trending": false,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-69-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 19,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-69-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 23850,
+          "stock": 9,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 10,
+        "br-nbo-wst": 5,
+        "br-nbo-krn": 4
+      },
+      "rating": 4.3,
+      "reviewCount": 27,
+      "audienceTags": [
+        "University of Nairobi",
+        "Strathmore University",
+        "Technical University of Kenya",
+        "Everyday Households",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-071",
+      "sku": "ODS-PHO-0071",
+      "barcode": "6161100111903",
+      "name": "Tecno Spark 20 Pro (256GB)",
+      "slug": "tecno-spark-20-pro-256gb",
+      "description": "Popular Kenyan student & everyday smartphone featuring 8GB+8GB RAM, 108MP camera, and dual speakers.",
+      "imageUrl": "/src/assets/images/cat_3d_phones_1797846854326.jpg",
+      "categoryId": "cat-phones",
+      "categoryName": "Phones & Tablets",
+      "categorySlug": "phones-and-tablets",
+      "subcategory": "Smartphones",
+      "brand": "Tecno",
+      "buyingPrice": 14200,
+      "sellingPrice": 20500,
+      "discountedPrice": 17900,
+      "availableQuantity": 32,
+      "minStockLevel": 6,
+      "unit": "1 Unit",
+      "weight": "205g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-70-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 32,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-70-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 18450,
+          "stock": 16,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 18,
+        "br-nbo-wst": 8,
+        "br-nbo-krn": 6
+      },
+      "rating": 4.3,
+      "reviewCount": 6,
+      "audienceTags": [
+        "University of Nairobi",
+        "Strathmore University",
+        "Technical University of Kenya",
+        "Everyday Households",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-072",
+      "sku": "ODS-PHO-0072",
+      "barcode": "6161100112074",
+      "name": "Apple iPhone 13 (128GB Unlocked)",
+      "slug": "apple-iphone-13-128gb-unlocked",
+      "description": "Factory-unlocked 6.1\" Super Retina XDR smartphone with A15 Bionic chip and cinematic dual-camera system.",
+      "imageUrl": "/src/assets/images/cat_3d_phones_1797846854326.jpg",
+      "categoryId": "cat-phones",
+      "categoryName": "Phones & Tablets",
+      "categorySlug": "phones-and-tablets",
+      "subcategory": "Smartphones",
+      "brand": "Apple",
+      "buyingPrice": 58500,
+      "sellingPrice": 76000,
+      "discountedPrice": 68900,
+      "availableQuantity": 9,
+      "minStockLevel": 2,
+      "unit": "1 Unit",
+      "weight": "174g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": true,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-71-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 9,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-71-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 68400,
+          "stock": 4,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 5,
+        "br-nbo-wst": 2,
+        "br-nbo-krn": 2
+      },
+      "rating": 4.3,
+      "reviewCount": 17,
+      "audienceTags": [
+        "University of Nairobi",
+        "Strathmore University",
+        "Technical University of Kenya",
+        "Everyday Households",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-073",
+      "sku": "ODS-PHO-0073",
+      "barcode": "6161100112245",
+      "name": "Infinix Hot 40 Pro (256GB)",
+      "slug": "infinix-hot-40-pro-256gb",
+      "description": "Smooth 120Hz gaming-ready display with Helio G99 processor and 5000mAh all-day battery.",
+      "imageUrl": "/src/assets/images/cat_3d_phones_1797846854326.jpg",
+      "categoryId": "cat-phones",
+      "categoryName": "Phones & Tablets",
+      "categorySlug": "phones-and-tablets",
+      "subcategory": "Smartphones",
+      "brand": "Infinix",
+      "buyingPrice": 13900,
+      "sellingPrice": 19900,
+      "discountedPrice": 17200,
+      "availableQuantity": 26,
+      "minStockLevel": 6,
+      "unit": "1 Unit",
+      "weight": "199g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": false,
+      "newArrival": true,
+      "trending": false,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-72-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 26,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-72-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 17910,
+          "stock": 13,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 14,
+        "br-nbo-wst": 7,
+        "br-nbo-krn": 5
+      },
+      "rating": 4.3,
+      "reviewCount": 28,
+      "audienceTags": [
+        "University of Nairobi",
+        "Strathmore University",
+        "Technical University of Kenya",
+        "Everyday Households",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-074",
+      "sku": "ODS-PHO-0074",
+      "barcode": "6161100112416",
+      "name": "Samsung Galaxy Tab A9+ Student Tablet (11\")",
+      "slug": "samsung-galaxy-tab-a9-student-tablet-11",
+      "description": "11-inch FHD+ tablet tailored for Kenyan university coursework, e-books, Zoom lectures, and family use.",
+      "imageUrl": "/src/assets/images/cat_3d_phones_1797846854326.jpg",
+      "categoryId": "cat-phones",
+      "categoryName": "Phones & Tablets",
+      "categorySlug": "phones-and-tablets",
+      "subcategory": "Tablets",
+      "brand": "Samsung",
+      "buyingPrice": 23500,
+      "sellingPrice": 32500,
+      "discountedPrice": 28400,
+      "availableQuantity": 15,
+      "minStockLevel": 3,
+      "unit": "1 Unit",
+      "weight": "480g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-73-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 15,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-73-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 29250,
+          "stock": 7,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 8,
+        "br-nbo-wst": 4,
+        "br-nbo-krn": 3
+      },
+      "rating": 4.3,
+      "reviewCount": 7,
+      "audienceTags": [
+        "University of Nairobi",
+        "Strathmore University",
+        "Technical University of Kenya",
+        "Everyday Households",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-075",
+      "sku": "ODS-LAP-0075",
+      "barcode": "6161100112587",
+      "name": "HP Pavilion 15 Core i5 (16GB / 512GB)",
+      "slug": "hp-pavilion-15-core-i5-16gb-512gb",
+      "description": "15.6\" FHD laptop with 12th Gen Intel Core i5, 16GB RAM, and 512GB SSD. Built for university & remote work.",
+      "imageUrl": "/src/assets/images/cat_3d_laptops_1797846855074.jpg",
+      "categoryId": "cat-laptops",
+      "categoryName": "Laptops & Computing",
+      "categorySlug": "laptops-and-computing",
+      "subcategory": "Laptops",
+      "brand": "HP",
+      "buyingPrice": 54000,
+      "sellingPrice": 74900,
+      "discountedPrice": 66900,
+      "availableQuantity": 14,
+      "minStockLevel": 3,
+      "unit": "1 Unit",
+      "weight": "1.75kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-74-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 14,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-74-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 67410,
+          "stock": 7,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 8,
+        "br-nbo-wst": 4,
+        "br-nbo-krn": 2
+      },
+      "rating": 4.3,
+      "reviewCount": 18,
+      "audienceTags": [
+        "University of Nairobi",
+        "Kenyatta University",
+        "JKUAT",
+        "Strathmore University",
+        "Moi University",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-076",
+      "sku": "ODS-LAP-0076",
+      "barcode": "6161100112758",
+      "name": "Lenovo ThinkPad E14 Core i5 (16GB / 512GB)",
+      "slug": "lenovo-thinkpad-e14-core-i5-16gb-512gb",
+      "description": "Military-grade durable ThinkPad keyboard, FHD anti-glare display, rapid charge, and business security.",
+      "imageUrl": "/src/assets/images/cat_3d_laptops_1797846855074.jpg",
+      "categoryId": "cat-laptops",
+      "categoryName": "Laptops & Computing",
+      "categorySlug": "laptops-and-computing",
+      "subcategory": "Laptops",
+      "brand": "Lenovo",
+      "buyingPrice": 59000,
+      "sellingPrice": 81500,
+      "discountedPrice": 72900,
+      "availableQuantity": 11,
+      "minStockLevel": 2,
+      "unit": "1 Unit",
+      "weight": "1.64kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": true,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-75-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 11,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-75-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 73350,
+          "stock": 5,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 6,
+        "br-nbo-wst": 3,
+        "br-nbo-krn": 2
+      },
+      "rating": 4.3,
+      "reviewCount": 29,
+      "audienceTags": [
+        "University of Nairobi",
+        "Kenyatta University",
+        "JKUAT",
+        "Strathmore University",
+        "Moi University",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-077",
+      "sku": "ODS-LAP-0077",
+      "barcode": "6161100112929",
+      "name": "Dell Latitude 5420 Student & Pro (16GB / 512GB)",
+      "slug": "dell-latitude-5420-student-pro-16gb-512gb",
+      "description": "Certified reliable 14\" compact laptop ideal for Kenyan university students, coding, and accounting software.",
+      "imageUrl": "/src/assets/images/cat_3d_laptops_1797846855074.jpg",
+      "categoryId": "cat-laptops",
+      "categoryName": "Laptops & Computing",
+      "categorySlug": "laptops-and-computing",
+      "subcategory": "Laptops",
+      "brand": "Dell",
+      "buyingPrice": 44500,
+      "sellingPrice": 61000,
+      "discountedPrice": 53900,
+      "availableQuantity": 16,
+      "minStockLevel": 3,
+      "unit": "1 Unit",
+      "weight": "1.4kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-76-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 16,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-76-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 54900,
+          "stock": 8,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 9,
+        "br-nbo-wst": 4,
+        "br-nbo-krn": 3
+      },
+      "rating": 4.3,
+      "reviewCount": 8,
+      "audienceTags": [
+        "University of Nairobi",
+        "Kenyatta University",
+        "JKUAT",
+        "Strathmore University",
+        "Moi University",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-078",
+      "sku": "ODS-LAP-0078",
+      "barcode": "6161100113090",
+      "name": "Apple MacBook Air M2 (13.6\" 256GB)",
+      "slug": "apple-macbook-air-m2-13-6-256gb",
+      "description": "Silent fanless M2 performance with 18-hour battery life and Liquid Retina display. Insured countrywide delivery.",
+      "imageUrl": "/src/assets/images/cat_3d_laptops_1797846855074.jpg",
+      "categoryId": "cat-laptops",
+      "categoryName": "Laptops & Computing",
+      "categorySlug": "laptops-and-computing",
+      "subcategory": "Laptops",
+      "brand": "Apple",
+      "buyingPrice": 102000,
+      "sellingPrice": 134000,
+      "discountedPrice": 119900,
+      "availableQuantity": 7,
+      "minStockLevel": 2,
+      "unit": "1 Unit",
+      "weight": "1.24kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": false,
+      "newArrival": true,
+      "trending": false,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-77-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 7,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-77-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 120600,
+          "stock": 3,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 4,
+        "br-nbo-wst": 2,
+        "br-nbo-krn": 1
+      },
+      "rating": 4.3,
+      "reviewCount": 19,
+      "audienceTags": [
+        "University of Nairobi",
+        "Kenyatta University",
+        "JKUAT",
+        "Strathmore University",
+        "Moi University",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-079",
+      "sku": "ODS-LAP-0079",
+      "barcode": "6161100113261",
+      "name": "HP ProBook 450 G9 Core i7 (16GB / 512GB)",
+      "slug": "hp-probook-450-g9-core-i7-16gb-512gb",
+      "description": "High-speed Intel Core i7 productivity machine for engineering, design, SMEs, and school labs.",
+      "imageUrl": "/src/assets/images/cat_3d_laptops_1797846855074.jpg",
+      "categoryId": "cat-laptops",
+      "categoryName": "Laptops & Computing",
+      "categorySlug": "laptops-and-computing",
+      "subcategory": "Laptops",
+      "brand": "HP",
+      "buyingPrice": 68000,
+      "sellingPrice": 92000,
+      "discountedPrice": 81900,
+      "availableQuantity": 8,
+      "minStockLevel": 2,
+      "unit": "1 Unit",
+      "weight": "1.74kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": true,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-78-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 8,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-78-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 82800,
+          "stock": 4,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 4,
+        "br-nbo-wst": 2,
+        "br-nbo-krn": 2
+      },
+      "rating": 4.3,
+      "reviewCount": 30,
+      "audienceTags": [
+        "University of Nairobi",
+        "Kenyatta University",
+        "JKUAT",
+        "Strathmore University",
+        "Moi University",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-080",
+      "sku": "ODS-LAP-0080",
+      "barcode": "6161100113432",
+      "name": "Epson EcoTank L3250 Wi-Fi Campus Printer",
+      "slug": "epson-ecotank-l3250-wi-fi-campus-printer",
+      "description": "Refillable ink-tank all-in-one print/scan/copy Wi-Fi printer delivering ultra-low cost per page for schools & homes.",
+      "imageUrl": "/src/assets/images/cat_3d_laptops_1797846855074.jpg",
+      "categoryId": "cat-laptops",
+      "categoryName": "Laptops & Computing",
+      "categorySlug": "laptops-and-computing",
+      "subcategory": "Printers",
+      "brand": "Epson",
+      "buyingPrice": 18200,
+      "sellingPrice": 26500,
+      "discountedPrice": 22900,
+      "availableQuantity": 12,
+      "minStockLevel": 3,
+      "unit": "1 Unit",
+      "weight": "3.9kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": false,
+      "newArrival": true,
+      "trending": false,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-79-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 12,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-79-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 23850,
+          "stock": 6,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 7,
+        "br-nbo-wst": 3,
+        "br-nbo-krn": 2
+      },
+      "rating": 4.3,
+      "reviewCount": 9,
+      "audienceTags": [
+        "University of Nairobi",
+        "Kenyatta University",
+        "JKUAT",
+        "Strathmore University",
+        "Moi University",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-081",
+      "sku": "ODS-ACC-0081",
+      "barcode": "6161100113603",
+      "name": "20,000mAh Fast-Charge Power Bank (22.5W)",
+      "slug": "20-000mah-fast-charge-power-bank-22-5w",
+      "description": "High-capacity dual-USB and USB-C PD fast-charging power bank built for long commutes and campus days.",
+      "imageUrl": "/src/assets/images/cat_3d_accessories_1797846856253.jpg",
+      "categoryId": "cat-accessories",
+      "categoryName": "Accessories",
+      "categorySlug": "accessories",
+      "subcategory": "Power Banks",
+      "brand": "Oraimo Style",
+      "buyingPrice": 1650,
+      "sellingPrice": 2900,
+      "discountedPrice": 2350,
+      "availableQuantity": 48,
+      "minStockLevel": 10,
+      "unit": "1 Unit",
+      "weight": "410g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-80-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 48,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-80-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 2610,
+          "stock": 24,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 26,
+        "br-nbo-wst": 12,
+        "br-nbo-krn": 10
+      },
+      "rating": 4.3,
+      "reviewCount": 20,
+      "audienceTags": [
+        "University of Nairobi",
+        "Kenyatta University",
+        "Strathmore University",
+        "Starehe Boys' Centre",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-082",
+      "sku": "ODS-ACC-0082",
+      "barcode": "6161100113774",
+      "name": "65W GaN USB-C Fast Laptop & Phone Charger",
+      "slug": "65w-gan-usb-c-fast-laptop-phone-charger",
+      "description": "Compact Gallium Nitride fast wall charger that safely powers laptops, tablets, and smartphones simultaneously.",
+      "imageUrl": "/src/assets/images/cat_3d_accessories_1797846856253.jpg",
+      "categoryId": "cat-accessories",
+      "categoryName": "Accessories",
+      "categorySlug": "accessories",
+      "subcategory": "Chargers",
+      "brand": "VoltCore KE",
+      "buyingPrice": 1400,
+      "sellingPrice": 2500,
+      "discountedPrice": 1990,
+      "availableQuantity": 39,
+      "minStockLevel": 8,
+      "unit": "1 Unit",
+      "weight": "165g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": false,
+      "newArrival": true,
+      "trending": false,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-81-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 39,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-81-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 2250,
+          "stock": 19,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 21,
+        "br-nbo-wst": 10,
+        "br-nbo-krn": 8
+      },
+      "rating": 4.3,
+      "reviewCount": 31,
+      "audienceTags": [
+        "University of Nairobi",
+        "Kenyatta University",
+        "Strathmore University",
+        "Starehe Boys' Centre",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-083",
+      "sku": "ODS-ACC-0083",
+      "barcode": "6161100113945",
+      "name": "True Wireless Earbuds Pro (ANC)",
+      "slug": "true-wireless-earbuds-pro-anc",
+      "description": "Clear calls, deep bass, touch controls, and 30-hour total battery life with pocket charging case.",
+      "imageUrl": "/src/assets/images/cat_3d_accessories_1797846856253.jpg",
+      "categoryId": "cat-accessories",
+      "categoryName": "Accessories",
+      "categorySlug": "accessories",
+      "subcategory": "Audio",
+      "brand": "SoundWave Pro",
+      "buyingPrice": 1950,
+      "sellingPrice": 3400,
+      "discountedPrice": 2790,
+      "availableQuantity": 44,
+      "minStockLevel": 10,
+      "unit": "1 Unit",
+      "weight": "95g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": true,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-82-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 44,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-82-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 3060,
+          "stock": 22,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 24,
+        "br-nbo-wst": 11,
+        "br-nbo-krn": 9
+      },
+      "rating": 4.3,
+      "reviewCount": 10,
+      "audienceTags": [
+        "University of Nairobi",
+        "Kenyatta University",
+        "Strathmore University",
+        "Starehe Boys' Centre",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-084",
+      "sku": "ODS-ACC-0084",
+      "barcode": "6161100114116",
+      "name": "Water-Resistant 15.6\" Laptop Backpack",
+      "slug": "water-resistant-15-6-laptop-backpack",
+      "description": "Padded shock-proof laptop compartment, anti-theft pocket, and USB pass-through port for students & commuters.",
+      "imageUrl": "/src/assets/images/cat_3d_accessories_1797846856253.jpg",
+      "categoryId": "cat-accessories",
+      "categoryName": "Accessories",
+      "categorySlug": "accessories",
+      "subcategory": "Bags",
+      "brand": "CampusPack KE",
+      "buyingPrice": 1500,
+      "sellingPrice": 2750,
+      "discountedPrice": 2190,
+      "availableQuantity": 35,
+      "minStockLevel": 8,
+      "unit": "1 Unit",
+      "weight": "680g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-83-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 35,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-83-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 2475,
+          "stock": 17,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 19,
+        "br-nbo-wst": 9,
+        "br-nbo-krn": 7
+      },
+      "rating": 4.3,
+      "reviewCount": 21,
+      "audienceTags": [
+        "University of Nairobi",
+        "Kenyatta University",
+        "Strathmore University",
+        "Starehe Boys' Centre",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-085",
+      "sku": "ODS-ACC-0085",
+      "barcode": "6161100114287",
+      "name": "Bluetooth Smart Watch Series 9 (AMOLED)",
+      "slug": "bluetooth-smart-watch-series-9-amoled",
+      "description": "Heart-rate, SpO2, sleep tracking, step counter, and crisp Bluetooth calling with 7-day battery.",
+      "imageUrl": "/src/assets/images/cat_3d_accessories_1797846856253.jpg",
+      "categoryId": "cat-accessories",
+      "categoryName": "Accessories",
+      "categorySlug": "accessories",
+      "subcategory": "Wearables",
+      "brand": "PulseFit KE",
+      "buyingPrice": 2800,
+      "sellingPrice": 4800,
+      "discountedPrice": 3890,
+      "availableQuantity": 29,
+      "minStockLevel": 6,
+      "unit": "1 Unit",
+      "weight": "110g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": false,
+      "newArrival": true,
+      "trending": true,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-84-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 29,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-84-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 4320,
+          "stock": 14,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 16,
+        "br-nbo-wst": 7,
+        "br-nbo-krn": 6
+      },
+      "rating": 4.3,
+      "reviewCount": 32,
+      "audienceTags": [
+        "University of Nairobi",
+        "Kenyatta University",
+        "Strathmore University",
+        "Starehe Boys' Centre",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-086",
+      "sku": "ODS-ACC-0086",
+      "barcode": "6161100114458",
+      "name": "5-in-1 USB-C Hub & 4K HDMI Adapter",
+      "slug": "5-in-1-usb-c-hub-4k-hdmi-adapter",
+      "description": "Aluminum USB-C hub adding 4K HDMI, three USB 3.0 ports, and SD card reader for modern ultrabooks.",
+      "imageUrl": "/src/assets/images/cat_3d_accessories_1797846856253.jpg",
+      "categoryId": "cat-accessories",
+      "categoryName": "Accessories",
+      "categorySlug": "accessories",
+      "subcategory": "Adapters",
+      "brand": "TechLink KE",
+      "buyingPrice": 1150,
+      "sellingPrice": 2100,
+      "discountedPrice": 1690,
+      "availableQuantity": 33,
+      "minStockLevel": 8,
+      "unit": "1 Unit",
+      "weight": "85g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-7",
+      "supplierName": "Nairobi Tech & Mobile Hub KE",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-85-std",
+          "label": "1 Unit",
+          "priceDelta": 0,
+          "stock": 33,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-85-fam",
+          "label": "Family Pack (2× 1 Unit)",
+          "priceDelta": 1890,
+          "stock": 16,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 18,
+        "br-nbo-wst": 8,
+        "br-nbo-krn": 7
+      },
+      "rating": 4.3,
+      "reviewCount": 11,
+      "audienceTags": [
+        "University of Nairobi",
+        "Kenyatta University",
+        "Strathmore University",
+        "Starehe Boys' Centre",
+        "University Students",
+        "Office & Remote Workers"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-087",
+      "sku": "ODS-SPO-0087",
+      "barcode": "6161100114629",
+      "name": "Match-Grade Size 5 Football",
+      "slug": "match-grade-size-5-football",
+      "description": "Thermo-bonded all-weather Size 5 football engineered for Kenyan schools, academies, and turf matches.",
+      "imageUrl": "/src/assets/images/cat_3d_sports_1797846856886.jpg",
+      "categoryId": "cat-sports",
+      "categoryName": "Sports & Fitness",
+      "categorySlug": "sports-and-fitness",
+      "subcategory": "Team Sports",
+      "brand": "ProKick KE",
+      "buyingPrice": 1150,
+      "sellingPrice": 2100,
+      "discountedPrice": 1690,
+      "availableQuantity": 42,
+      "minStockLevel": 10,
+      "unit": "1 Ball",
+      "weight": "430g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-8",
+      "supplierName": "East Africa Sports & Campus Gear",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-86-std",
+          "label": "1 Ball",
+          "priceDelta": 0,
+          "stock": 42,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-86-fam",
+          "label": "Family Pack (2× 1 Ball)",
+          "priceDelta": 1890,
+          "stock": 21,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 23,
+        "br-nbo-wst": 11,
+        "br-nbo-krn": 8
+      },
+      "rating": 4.3,
+      "reviewCount": 22,
+      "audienceTags": [
+        "Alliance High School",
+        "Kenya High School",
+        "Mang'u High School",
+        "Starehe Boys' Centre",
+        "Maseno School",
+        "Moi High School Kabarak",
+        "Youth & Athletes"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-088",
+      "sku": "ODS-SPO-0088",
+      "barcode": "6161100114790",
+      "name": "Official Indoor/Outdoor Basketball (Size 7)",
+      "slug": "official-indoor-outdoor-basketball-size-7",
+      "description": "Deep-channel high-grip composite leather basketball built for school courts and outdoor play.",
+      "imageUrl": "/src/assets/images/cat_3d_sports_1797846856886.jpg",
+      "categoryId": "cat-sports",
+      "categoryName": "Sports & Fitness",
+      "categorySlug": "sports-and-fitness",
+      "subcategory": "Team Sports",
+      "brand": "HoopMaster",
+      "buyingPrice": 1350,
+      "sellingPrice": 2450,
+      "discountedPrice": 1950,
+      "availableQuantity": 30,
+      "minStockLevel": 8,
+      "unit": "1 Ball",
+      "weight": "620g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": true,
+      "newArrival": false,
+      "trending": false,
+      "supplierId": "sup-8",
+      "supplierName": "East Africa Sports & Campus Gear",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-87-std",
+          "label": "1 Ball",
+          "priceDelta": 0,
+          "stock": 30,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-87-fam",
+          "label": "Family Pack (2× 1 Ball)",
+          "priceDelta": 2205,
+          "stock": 15,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 17,
+        "br-nbo-wst": 8,
+        "br-nbo-krn": 5
+      },
+      "rating": 4.3,
+      "reviewCount": 33,
+      "audienceTags": [
+        "Alliance High School",
+        "Kenya High School",
+        "Mang'u High School",
+        "Starehe Boys' Centre",
+        "Maseno School",
+        "Moi High School Kabarak",
+        "Youth & Athletes"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-089",
+      "sku": "ODS-SPO-0089",
+      "barcode": "6161100114961",
+      "name": "Non-Slip TPE Yoga & Exercise Mat (8mm)",
+      "slug": "non-slip-tpe-yoga-exercise-mat-8mm",
+      "description": "Extra-cushion eco-friendly exercise mat with alignment lines and carry strap for home or studio workouts.",
+      "imageUrl": "/src/assets/images/cat_3d_sports_1797846856886.jpg",
+      "categoryId": "cat-sports",
+      "categoryName": "Sports & Fitness",
+      "categorySlug": "sports-and-fitness",
+      "subcategory": "Fitness",
+      "brand": "ActiveKenya",
+      "buyingPrice": 950,
+      "sellingPrice": 1800,
+      "discountedPrice": 1390,
+      "availableQuantity": 38,
+      "minStockLevel": 8,
+      "unit": "1 Mat + Strap",
+      "weight": "950g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": false,
+      "newArrival": true,
+      "trending": false,
+      "supplierId": "sup-8",
+      "supplierName": "East Africa Sports & Campus Gear",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-88-std",
+          "label": "1 Mat + Strap",
+          "priceDelta": 0,
+          "stock": 38,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-88-fam",
+          "label": "Family Pack (2× 1 Mat + Strap)",
+          "priceDelta": 1620,
+          "stock": 19,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 21,
+        "br-nbo-wst": 10,
+        "br-nbo-krn": 7
+      },
+      "rating": 4.3,
+      "reviewCount": 12,
+      "audienceTags": [
+        "Alliance High School",
+        "Kenya High School",
+        "Mang'u High School",
+        "Starehe Boys' Centre",
+        "Maseno School",
+        "Moi High School Kabarak",
+        "Youth & Athletes"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-090",
+      "sku": "ODS-SPO-0090",
+      "barcode": "6161100115132",
+      "name": "Adjustable Cast-Iron Dumbbell Set (20kg)",
+      "slug": "adjustable-cast-iron-dumbbell-set-20kg",
+      "description": "Heavy-duty threaded steel dumbbells with rubber-grip bars and spin-lock collars for home strength training.",
+      "imageUrl": "/src/assets/images/cat_3d_sports_1797846856886.jpg",
+      "categoryId": "cat-sports",
+      "categoryName": "Sports & Fitness",
+      "categorySlug": "sports-and-fitness",
+      "subcategory": "Strength",
+      "brand": "IronFlex KE",
+      "buyingPrice": 3400,
+      "sellingPrice": 5600,
+      "discountedPrice": 4750,
+      "availableQuantity": 14,
+      "minStockLevel": 4,
+      "unit": "20kg Pair",
+      "weight": "20kg",
+      "expiryDate": null,
+      "status": "active",
+      "featured": true,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": true,
+      "supplierId": "sup-8",
+      "supplierName": "East Africa Sports & Campus Gear",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-89-std",
+          "label": "20kg Pair",
+          "priceDelta": 0,
+          "stock": 14,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-89-fam",
+          "label": "Family Pack (2× 20kg Pair)",
+          "priceDelta": 5040,
+          "stock": 7,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 8,
+        "br-nbo-wst": 4,
+        "br-nbo-krn": 2
+      },
+      "rating": 4.3,
+      "reviewCount": 23,
+      "audienceTags": [
+        "Alliance High School",
+        "Kenya High School",
+        "Mang'u High School",
+        "Starehe Boys' Centre",
+        "Maseno School",
+        "Moi High School Kabarak",
+        "Youth & Athletes"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-091",
+      "sku": "ODS-SPO-0091",
+      "barcode": "6161100115303",
+      "name": "Breathable Running Shoes (Unisex)",
+      "slug": "breathable-running-shoes-unisex",
+      "description": "Lightweight cushioned mesh running trainers designed for track training, morning jogs, and gym sessions.",
+      "imageUrl": "/src/assets/images/cat_3d_sports_1797846856886.jpg",
+      "categoryId": "cat-sports",
+      "categoryName": "Sports & Fitness",
+      "categorySlug": "sports-and-fitness",
+      "subcategory": "Footwear",
+      "brand": "StrideKE",
+      "buyingPrice": 2200,
+      "sellingPrice": 3950,
+      "discountedPrice": 3290,
+      "availableQuantity": 27,
+      "minStockLevel": 6,
+      "unit": "1 Pair (EU 38–45)",
+      "weight": "640g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": false,
+      "newArrival": false,
+      "trending": true,
+      "supplierId": "sup-8",
+      "supplierName": "East Africa Sports & Campus Gear",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-90-std",
+          "label": "1 Pair (EU 38–45)",
+          "priceDelta": 0,
+          "stock": 27,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-90-fam",
+          "label": "Family Pack (2× 1 Pair (EU 38–45))",
+          "priceDelta": 3555,
+          "stock": 13,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 15,
+        "br-nbo-wst": 7,
+        "br-nbo-krn": 5
+      },
+      "rating": 4.3,
+      "reviewCount": 34,
+      "audienceTags": [
+        "Alliance High School",
+        "Kenya High School",
+        "Mang'u High School",
+        "Starehe Boys' Centre",
+        "Maseno School",
+        "Moi High School Kabarak",
+        "Youth & Athletes"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
+      "isDemoData": true
+    },
+    {
+      "id": "prod-092",
+      "sku": "ODS-SPO-0092",
+      "barcode": "6161100115474",
+      "name": "Stainless Gym Shaker & Speed Jump Rope Kit",
+      "slug": "stainless-gym-shaker-speed-jump-rope-kit",
+      "description": "Leak-proof 700ml shaker bottle paired with a tangle-free bearing jump rope for school PE and cardio.",
+      "imageUrl": "/src/assets/images/cat_3d_sports_1797846856886.jpg",
+      "categoryId": "cat-sports",
+      "categoryName": "Sports & Fitness",
+      "categorySlug": "sports-and-fitness",
+      "subcategory": "Training Gear",
+      "brand": "ActiveKenya",
+      "buyingPrice": 680,
+      "sellingPrice": 1300,
+      "discountedPrice": 990,
+      "availableQuantity": 46,
+      "minStockLevel": 10,
+      "unit": "2-Piece Kit",
+      "weight": "420g",
+      "expiryDate": null,
+      "status": "active",
+      "featured": false,
+      "bestSeller": false,
+      "newArrival": true,
+      "trending": false,
+      "supplierId": "sup-8",
+      "supplierName": "East Africa Sports & Campus Gear",
+      "branchId": "br-nbo-kil",
+      "variations": [
+        {
+          "id": "v-91-std",
+          "label": "2-Piece Kit",
+          "priceDelta": 0,
+          "stock": 46,
+          "skuSuffix": "STD"
+        },
+        {
+          "id": "v-91-fam",
+          "label": "Family Pack (2× 2-Piece Kit)",
+          "priceDelta": 1170,
+          "stock": 23,
+          "skuSuffix": "FAM"
+        }
+      ],
+      "branchStock": {
+        "br-nbo-kil": 25,
+        "br-nbo-wst": 12,
+        "br-nbo-krn": 9
+      },
+      "rating": 4.3,
+      "reviewCount": 13,
+      "audienceTags": [
+        "Alliance High School",
+        "Kenya High School",
+        "Mang'u High School",
+        "Starehe Boys' Centre",
+        "Maseno School",
+        "Moi High School Kabarak",
+        "Youth & Athletes"
+      ],
+      "platformSource": "Kenya Verified Market Rate",
       "isDemoData": true
     }
   ],
@@ -4472,6 +6517,26 @@
       "category": "Electronics & Appliances",
       "leadTimeDays": 3,
       "balanceKES": 310000
+    },
+    {
+      "id": "sup-7",
+      "name": "Nairobi Tech & Mobile Hub KE",
+      "contactName": "Brian Otieno",
+      "phone": "+254722707070",
+      "email": "wholesale@nairobitechhub.co.ke",
+      "category": "Phones, Laptops & Accessories",
+      "leadTimeDays": 2,
+      "balanceKES": 420000
+    },
+    {
+      "id": "sup-8",
+      "name": "East Africa Sports & Campus Gear",
+      "contactName": "Faith Njeri",
+      "phone": "+254722808080",
+      "email": "orders@easportsgear.co.ke",
+      "category": "Sports, Fitness & School Gear",
+      "leadTimeDays": 3,
+      "balanceKES": 145000
     }
   ],
   "riders": [
@@ -6034,7 +8099,7 @@
       "id": "bank-kcb-demo",
       "bankName": "KCB Bank Kenya",
       "accountName": "Online Doorstep Supermarket Ltd",
-      "accountNumber": "enc:v1:AGbSUH1qjtZ/7+zw:Rg4fTIyimSCle6+gbLaW/w==:BotUesptzoZ9AAJj",
+      "accountNumber": "enc:v1:OMJeAtUvYu5XHhFK:DKxMtR4fEys6HElUp4VClA==:OfmPrGClW6BKtzlN",
       "branchName": "Kilimani Branch",
       "paybillOrTill": "522522",
       "swiftCode": "KCBLKENX",

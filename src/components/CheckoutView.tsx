@@ -30,6 +30,7 @@ import {
   SUPPORTED_COUNTIES,
   UPCOMING_COUNTIES,
   calculateDynamicDeliveryFee,
+  calculateTransportCommission,
   extractNeighbourhoodsForZone,
   isZoneCheckoutAllowed,
 } from '../utils/locations';
@@ -174,12 +175,18 @@ export function CheckoutView({
     zone: selectedZone,
   });
   const promoCheck = appliedPromo ? validatePromoCode(appliedPromo, baseTotals.subtotal) : null;
-  const feeBreakdown = calculateDynamicDeliveryFee({
+  const hasHeavyItems = items.some((ci) => {
+    const p = products.find((x) => x.id === ci.productId);
+    return Boolean(p && (p.categoryId === 'cat-furniture' || p.subcategory === 'Major Appliances' || p.subcategory === 'Televisions'));
+  });
+  const feeBreakdown = calculateTransportCommission({
     zone: selectedZone,
     subtotalAfterDiscount: Math.max(0, baseTotals.subtotal - baseTotals.discountAmount),
     distanceKm,
+    hasHeavyItems,
     promoFreeDelivery: Boolean(promoCheck?.valid && promoCheck.freeDelivery),
   });
+  void calculateDynamicDeliveryFee;
   const totalPayable = Math.max(0, baseTotals.subtotal - baseTotals.discountAmount + feeBreakdown.totalFee);
 
   const handleCountyChange = (newCounty: string) => {
@@ -1015,13 +1022,25 @@ export function CheckoutView({
               </div>
             )}
             <div className="flex justify-between text-[#55635B]">
-              <dt>Zone fee ({selectedZone?.estate || '—'})</dt>
+              <dt>Base transport ({selectedZone?.estate || '—'})</dt>
               <dd>{feeBreakdown.waivedReason ? 'Free' : formatKES(feeBreakdown.baseFee)}</dd>
             </div>
             {feeBreakdown.distanceFee > 0 && !feeBreakdown.waivedReason && (
               <div className="flex justify-between text-[#55635B] text-xs">
-                <dt>Distance surcharge (+{feeBreakdown.extraKm} km)</dt>
+                <dt>Distance charge (+{feeBreakdown.extraKm} km)</dt>
                 <dd>{formatKES(feeBreakdown.distanceFee)}</dd>
+              </div>
+            )}
+            {feeBreakdown.bulkyFee > 0 && (
+              <div className="flex justify-between text-[#55635B] text-xs">
+                <dt>Bulky / freight handling</dt>
+                <dd>{formatKES(feeBreakdown.bulkyFee)}</dd>
+              </div>
+            )}
+            {feeBreakdown.totalFee > 0 && (
+              <div className="flex justify-between text-[#047857] text-[11px] bg-[#F2F7F4] rounded-md px-2 py-1">
+                <dt>Transport split ({feeBreakdown.commissionRatePct}% dispatch / {100 - feeBreakdown.commissionRatePct}% rider)</dt>
+                <dd>{formatKES(feeBreakdown.transportCommission)} / {formatKES(feeBreakdown.riderPayout)}</dd>
               </div>
             )}
             {selectedZone && (

@@ -25,6 +25,7 @@ export default function App() {
   const [route, setRoute] = useState<AppRoute>('home');
   const [dashboardRole, setDashboardRole] = useState<DashboardRole>('customer');
   const [shopCategory, setShopCategory] = useState<string>('all');
+  const [shopAudience, setShopAudience] = useState<string>('all');
   const [policyTab, setPolicyTab] = useState<string>('delivery');
   const [trackOrderNum, setTrackOrderNum] = useState<string | undefined>(undefined);
 
@@ -130,10 +131,12 @@ export default function App() {
   const navigate = useCallback(
     (
       target: AppRoute,
-      opts?: { category?: string; policyTab?: string; dashboardRole?: DashboardRole }
+      opts?: { category?: string; audience?: string; policyTab?: string; dashboardRole?: DashboardRole }
     ) => {
       if (opts?.category) setShopCategory(opts.category);
       else if (target === 'shop' && !opts?.category) setShopCategory('all');
+      if (opts?.audience) setShopAudience(opts.audience);
+      else if (target === 'shop' && !opts?.audience) setShopAudience('all');
       if (opts?.policyTab) setPolicyTab(opts.policyTab);
       if (target === 'admin') {
         setDashboardRole('admin');
@@ -340,6 +343,7 @@ export default function App() {
                 categories={categories}
                 branches={branches}
                 initialCategory={shopCategory}
+                initialAudience={shopAudience}
                 wishlistIds={wishlistIds}
                 onAdd={handleAddToCart}
                 onToggleWishlist={handleToggleWishlist}

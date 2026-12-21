@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Heart, Plus } from 'lucide-react';
 import type { PublicProduct } from '../shared/types';
 import { formatKES } from '../utils/commerce';
+import { calculateDiscountInfo } from '../utils/audiences';
 
 interface ProductCardProps {
   product: PublicProduct;
@@ -19,12 +20,12 @@ export function ProductCard({
   onOpenDetail,
 }: ProductCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
-  const price = product.discountedPrice ?? product.sellingPrice;
+  const pricing = calculateDiscountInfo(product.sellingPrice, product.discountedPrice);
   const outOfStock = product.availableQuantity <= 0;
 
   return (
-    <article className="group bg-white border border-[#E0E7E2] rounded-xl overflow-hidden flex flex-col transition-transform duration-200 hover:-translate-y-0.5 hover:border-[#14452F]/35">
-      <div className="relative aspect-[4/3] bg-[#F2F7F4] overflow-hidden">
+    <article className="group bg-white border border-[#E0E7E2] rounded-xl overflow-hidden flex flex-col transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_14px_30px_-14px_rgba(20,69,47,0.28)] hover:border-[#14452F]/40 motion-reduce:transform-none">
+      <div className="relative aspect-[4/3] bg-[#F4F7F5] overflow-hidden">
         {!imgFailed ? (
           <img
             src={product.imageUrl}
@@ -32,7 +33,7 @@ export function ProductCard({
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
             onClick={() => onOpenDetail(product)}
-            className="w-full h-full object-cover cursor-pointer transition-transform duration-300 group-hover:scale-[1.03]"
+            className="w-full h-full object-cover cursor-pointer transition-transform duration-500 ease-out group-hover:scale-[1.06] motion-reduce:transform-none"
           />
         ) : (
           <div
@@ -47,7 +48,7 @@ export function ProductCard({
           type="button"
           onClick={() => onToggleWishlist(product.id)}
           aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-[#17201B] transition-colors cursor-pointer"
+          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-[#17201B] transition-colors cursor-pointer shadow-xs"
         >
           <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-[#14452F] text-[#14452F]' : 'text-[#55635B]'}`} />
         </button>
@@ -68,7 +69,7 @@ export function ProductCard({
           {product.name}
         </button>
 
-        <div className="mt-1 text-xs text-[#55635B]">
+        <div className="mt-1 text-xs text-[#55635B] truncate">
           {product.brand}
           <span aria-hidden="true" className="mx-1.5">·</span>
           {outOfStock ? (
@@ -78,14 +79,20 @@ export function ProductCard({
           ) : (
             <span>In stock</span>
           )}
+          {pricing.hasDiscount && (
+            <>
+              <span aria-hidden="true" className="mx-1.5">·</span>
+              <span className="text-[#047857] font-semibold">Save {pricing.savingsPercent}%</span>
+            </>
+          )}
         </div>
 
         <div className="mt-auto pt-4 flex items-center justify-between gap-2">
           <div className="tabular-nums">
-            <span className="text-[15px] font-semibold text-[#17201B]">{formatKES(price)}</span>
-            {product.discountedPrice && (
+            <span className="text-[15px] font-semibold text-[#17201B]">{formatKES(pricing.finalPrice)}</span>
+            {pricing.hasDiscount && (
               <span className="ml-2 text-xs text-[#55635B] line-through">
-                {formatKES(product.sellingPrice)}
+                {formatKES(pricing.originalPrice)}
               </span>
             )}
           </div>

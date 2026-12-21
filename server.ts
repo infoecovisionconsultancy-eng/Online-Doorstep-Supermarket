@@ -51,10 +51,17 @@ import type {
 import {
   aggregateOrdersByZoneAndNeighbourhood,
   calculateDynamicDeliveryFee,
+  calculateTransportCommission,
   filterLocations,
   isDuplicateLocation,
   isZoneCheckoutAllowed,
 } from './src/utils/locations';
+import {
+  calculateDiscountInfo,
+  haversineDistanceKm,
+  productMatchesAudience,
+} from './src/utils/audiences';
+import { findBarcodeReferencePreset } from './server/barcodeCatalog';
 import {
   escapeCsvCell,
   evaluatePasswordStrength,
@@ -474,9 +481,13 @@ app.get('/api/products', (req, res) => {
   const subcategory = String(req.query.subcategory || '').trim().toLowerCase();
   const brand = String(req.query.brand || '').trim().toLowerCase();
   const branchId = String(req.query.branchId || '').trim();
+  const audience = String(req.query.audience || '').trim();
   const maxPriceRaw = req.query.maxPrice ? Number(req.query.maxPrice) : NaN;
   const inStockOnly = req.query.inStock === 'true';
   const sort = String(req.query.sort || 'featured');
+  if (audience && audience !== 'all') {
+    list = list.filter((p) => productMatchesAudience(p, audience));
+  }
   if (q) {
     list = list.filter(
       (p) =>
@@ -486,7 +497,8 @@ app.get('/api/products', (req, res) => {
         p.subcategory.toLowerCase().includes(q) ||
         p.description.toLowerCase().includes(q) ||
         p.sku.toLowerCase().includes(q) ||
-        p.barcode.toLowerCase().includes(q)
+        p.barcode.toLowerCase().includes(q) ||
+        (p.audienceTags || []).some((t) => t.toLowerCase().includes(q))
     );
   }
   if (category && category !== 'all') {
@@ -517,6 +529,66 @@ app.get('/api/products', (req, res) => {
     list.sort((a, b) => Number(b.bestSeller) - Number(a.bestSeller));
   }
   res.json({ products: list, total: list.length });
+});
+
+app.get('/api/products/barcode/:code', (req, res) => {
+  const cleaned = normalizeBarcode(String(req.params.code || ''));
+  if (!cleaned) {
+    res.status(400).json({ error: 'Enter or scan a valid barcode (at least 4 characters).' });
+    return;
+  }
+  const store = getStore();
+  const isAdmin =
+    req.session?.kind === 'staff' &&
+    req.session.tv === store.security.tokenVersion &&
+    hasPermission(req.session.role as StaffRole, 'admin.all');
+
+  const match = store.products.find(
+    (p) => p.barcode.toUpperCase() === cleaned.toUpperCase() || p.sku.toUpperCase() === cleaned.toUpperCase()
+  );
+  if (match) {
+    const pricing = calculateDiscountInfo(match.sellingPrice, match.discountedPrice);
+    res.json({
+      found: true,
+      source: 'store',
+      barcode: cleaned,
+      pricing,
+      product: isAdmin ? match : toPublicProduct(match),
+    });
+    return;
+  }
+
+  const preset = findBarcodeReferencePreset(cleaned);
+  if (preset) {
+    const pricing = calculateDiscountInfo(preset.sellingPrice, preset.discountedPrice);
+    const publicPreset = {
+      barcode: preset.barcode,
+      name: preset.name,
+      brand: preset.brand,
+      categoryId: preset.categoryId,
+      subcategory: preset.subcategory,
+      unit: preset.unit,
+      weight: preset.weight,
+      sellingPrice: preset.sellingPrice,
+      discountedPrice: preset.discountedPrice,
+      description: preset.description,
+      ...(isAdmin ? { buyingPrice: preset.buyingPrice } : {}),
+    };
+    res.json({
+      found: true,
+      source: 'reference_preset',
+      barcode: cleaned,
+      pricing,
+      preset: publicPreset,
+    });
+    return;
+  }
+
+  res.status(404).json({
+    found: false,
+    barcode: cleaned,
+    error: 'Barcode not yet in catalogue. Snap or upload a product photo to install its details.',
+  });
 });
 
 app.get('/api/products/:id', (req, res) => {
@@ -721,12 +793,26 @@ app.post('/api/orders', (req, res) => {
   const promo = promoCodeUpper ? store.promotions.find((p) => p.code.toUpperCase() === promoCodeUpper) : null;
   const totals = calculateCartTotals({ items: orderItems, promo, zone });
   const promoResult = promo ? validatePromoCode(promo, totals.subtotal) : null;
-  const feeBreakdown = calculateDynamicDeliveryFee({
+  const branchObj = store.branches.find((b) => b.id === zone.branchId);
+  const computedDistanceKm =
+    typeof data.distanceKm === 'number' && Number.isFinite(data.distanceKm) && data.distanceKm > 0
+      ? data.distanceKm
+      : data.deliveryCoords && branchObj && typeof branchObj.lat === 'number' && typeof branchObj.lng === 'number'
+        ? haversineDistanceKm({ lat: branchObj.lat, lng: branchObj.lng }, data.deliveryCoords)
+        : null;
+  const hasHeavyItems = orderItems.some((line) => {
+    const prod = store.products.find((p) => p.id === line.productId);
+    return Boolean(prod && (prod.categoryId === 'cat-furniture' || prod.subcategory === 'Major Appliances' || prod.subcategory === 'Televisions'));
+  });
+  const feeBreakdown = calculateTransportCommission({
     zone,
     subtotalAfterDiscount: Math.max(0, totals.subtotal - totals.discountAmount),
-    distanceKm: data.distanceKm ?? null,
+    distanceKm: computedDistanceKm,
+    hasHeavyItems,
     promoFreeDelivery: Boolean(promoResult?.valid && promoResult.freeDelivery),
   });
+  // Preserve backward compatibility with legacy fee callers
+  void calculateDynamicDeliveryFee;
   totals.deliveryFee = feeBreakdown.totalFee;
   totals.totalAmount = Math.max(0, totals.subtotal - totals.discountAmount + totals.deliveryFee);
 
@@ -799,7 +885,7 @@ app.post('/api/orders', (req, res) => {
     landmarkLocationId: data.landmarkLocationId ?? null,
     deliveryAddress: data.deliveryAddress,
     landmark: data.landmark,
-    distanceKm: data.distanceKm ?? null,
+    distanceKm: computedDistanceKm ?? null,
     adminZoneOverride: isStaffOverrideAuthorized || undefined,
     deliveryCoords: data.deliveryCoords ?? null,
     liveLocation: null,
@@ -812,6 +898,11 @@ app.post('/api/orders', (req, res) => {
     discountAmount: totals.discountAmount,
     promoCode: promo && !totals.promoError ? promo.code : null,
     deliveryFee: totals.deliveryFee,
+    baseTransportFee: feeBreakdown.waivedReason ? 0 : feeBreakdown.baseFee,
+    distanceTransportFee: feeBreakdown.waivedReason ? 0 : feeBreakdown.distanceFee,
+    bulkyHandlingFee: feeBreakdown.bulkyFee,
+    transportCommission: feeBreakdown.transportCommission,
+    riderPayout: feeBreakdown.riderPayout,
     taxAmount: totals.taxAmount,
     totalAmount: totals.totalAmount,
     costOfGoodsSold: orderItems.reduce((s, i) => s + i.buyingPrice * i.quantity, 0),

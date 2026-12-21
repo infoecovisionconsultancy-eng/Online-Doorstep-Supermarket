@@ -112,6 +112,8 @@ export interface PublicProduct {
   branchStock: Record<string, number>;
   rating: number;
   reviewCount: number;
+  audienceTags?: string[];
+  platformSource?: string;
   isDemoData: boolean;
 }
 
@@ -216,6 +218,8 @@ export interface Branch {
   phone: string;
   hours: string;
   active: boolean;
+  lat?: number;
+  lng?: number;
 }
 
 export interface Supplier {
@@ -322,6 +326,11 @@ export interface Order {
   discountAmount: number;
   promoCode: string | null;
   deliveryFee: number;
+  baseTransportFee?: number;
+  distanceTransportFee?: number;
+  bulkyHandlingFee?: number;
+  transportCommission?: number;
+  riderPayout?: number;
   taxAmount: number;
   totalAmount: number;
   costOfGoodsSold: number;
