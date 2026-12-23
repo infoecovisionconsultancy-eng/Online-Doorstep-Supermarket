@@ -31,7 +31,7 @@ import { LiveDeliveryMap } from './LiveDeliveryMap';
 import { CustomerOtpSignupForm } from './CustomerOtpSignupForm';
 import { HirePurchaseReceiptModal } from './HirePurchaseReceiptModal';
 
-const LOGO_URL = '/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png';
+const LOGO_URL = '/assets/brand/doorstep-trolley-logo.png';
 
 const TRACK_STEPS: OrderStatus[] = [
   'Pending',

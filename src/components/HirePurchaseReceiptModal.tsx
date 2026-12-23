@@ -2,7 +2,7 @@ import { CheckCircle2, Printer, X } from 'lucide-react';
 import type { HirePurchasePlan, HirePurchaseReceipt } from '../shared/types';
 import { formatKES } from '../utils/commerce';
 
-const LOGO_URL = '/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png';
+const LOGO_URL = '/assets/brand/doorstep-trolley-logo.png';
 
 function fmtDate(iso: string | null | undefined): string {
   if (!iso) return '—';

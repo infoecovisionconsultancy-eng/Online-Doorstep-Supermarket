@@ -1,4 +1,4 @@
-const CACHE_NAME = 'doorstep-supermarket-v2';
+const CACHE_NAME = 'doorstep-supermarket-v3';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -8,7 +8,7 @@ const STATIC_ASSETS = [
   '/icon-192.png',
   '/icon-512.png',
   '/icon-maskable-512.png',
-  '/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png',
+  '/assets/brand/doorstep-trolley-logo.png',
 ];
 
 self.addEventListener('install', (event) => {

@@ -20,7 +20,7 @@ interface HeaderProps {
   cartCount: number;
   onNavigate: (
     route: AppRoute,
-    opts?: { category?: string; audience?: string; tier?: string; policyTab?: string; dashboardRole?: 'customer' | 'sales' | 'admin' }
+    opts?: { category?: string; audience?: string; tier?: string; query?: string; policyTab?: string; dashboardRole?: 'customer' | 'sales' | 'admin' }
   ) => void;
   onOpenCart: () => void;
 }
@@ -43,24 +43,24 @@ export function Header({ route, cartCount, onNavigate, onOpenCart }: HeaderProps
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E0E7E2]">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#DDE7E0]">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
         {/* Zone 1: Logo + single-line brand wordmark */}
         <button
           type="button"
           onClick={() => handleNav('home')}
-          className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#14452F] whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#168447] whitespace-nowrap shrink-0 cursor-pointer"
         >
           <img
-            src="/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png"
+            src="/assets/brand/doorstep-trolley-logo.png"
             alt="Online Doorstep Supermarket logo"
-            className="w-10 h-10 rounded-full object-contain bg-white shrink-0"
+            className="w-10 h-10 rounded-full object-contain bg-white p-0.5 border border-[#DDE7E0] shrink-0"
           />
           <span>Online Doorstep</span>
         </button>
 
-        {/* Zone 2: 5 concise single-line nav links */}
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
+        {/* Zone 2: Concise single-line nav links */}
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6">
           {NAV_ITEMS.map((item) => {
             const active =
               route === item.route ||
@@ -73,8 +73,8 @@ export function Header({ route, cartCount, onNavigate, onOpenCart }: HeaderProps
                 onClick={() => handleNav(item.route)}
                 className={`text-sm font-medium whitespace-nowrap shrink-0 pb-0.5 transition-colors cursor-pointer ${
                   active
-                    ? 'text-[#14452F] border-b-2 border-[#14452F]'
-                    : 'text-[#55635B] hover:text-[#14452F] border-b-2 border-transparent'
+                    ? 'text-[#168447] border-b-2 border-[#168447]'
+                    : 'text-[#526158] hover:text-[#168447] border-b-2 border-transparent'
                 }`}
               >
                 {item.label}
@@ -89,9 +89,9 @@ export function Header({ route, cartCount, onNavigate, onOpenCart }: HeaderProps
             type="button"
             onClick={onOpenCart}
             aria-label={`Open shopping cart with ${cartCount} items`}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#14452F] text-white text-sm font-medium hover:bg-[#1A563B] transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[40px]"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#168447] text-white text-sm font-semibold hover:bg-[#116A39] transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[40px] shadow-xs"
           >
-            <ShoppingBag className="w-4 h-4" />
+            <ShoppingBag className="w-4 h-4 text-[#FDE08D]" />
             <span className="tabular-nums">Cart ({cartCount})</span>
           </button>
           <button

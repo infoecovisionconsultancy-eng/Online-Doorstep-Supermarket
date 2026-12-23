@@ -1,34 +1,48 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Camera,
   CheckCircle2,
+  Flashlight,
+  History,
+  ImageUp,
   Loader2,
   PencilLine,
   RefreshCw,
   ScanBarcode,
   Sparkles,
+  SwitchCamera,
   Upload,
+  Volume2,
+  VolumeX,
+  Wand2,
   X,
 } from 'lucide-react';
 import type { AdminProduct, Category } from '../shared/types';
 import { api } from '../lib/api';
 import { formatKES, normalizeBarcode } from '../utils/commerce';
 import { calculateDiscountInfo } from '../utils/audiences';
-
-interface BarcodeDetectorInstance {
-  detect(source: HTMLVideoElement | HTMLCanvasElement): Promise<Array<{ rawValue: string }>>;
-}
-
-interface BarcodeDetectorConstructor {
-  new (options?: { formats?: string[] }): BarcodeDetectorInstance;
-}
-
-declare global {
-  interface Window {
-    BarcodeDetector?: BarcodeDetectorConstructor;
-  }
-}
+import { classifyMarketTier, MARKET_TIER_MAP } from '../utils/marketTiers';
+import { isHirePurchaseEligible } from '../utils/hirePurchase';
+import {
+  analyzeBarcode,
+  computeAdminMargin,
+  createWedgeBuffer,
+  generateKenyaEan13,
+  processWedgeKey,
+  sanitizeScannedBarcode,
+} from '../utils/barcode';
+import {
+  decodeBarcodeFromFile,
+  isNativeBarcodeDetectorAvailable,
+  listVideoCameras,
+  playScanBeep,
+  setStreamTorch,
+  startLiveBarcodeScanner,
+  streamSupportsTorch,
+  type LiveScannerHandle,
+  type VideoCameraInfo,
+} from '../lib/barcodeScanner';
 
 interface BarcodePhotoCatalogModalProps {
   open: boolean;
@@ -36,6 +50,14 @@ interface BarcodePhotoCatalogModalProps {
   existingProducts: AdminProduct[];
   onClose: () => void;
   onProductAdded: (product: AdminProduct, mode: 'created' | 'updated') => void;
+}
+
+interface ScanHistoryEntry {
+  code: string;
+  label: string;
+  status: 'matched' | 'preset' | 'new';
+  engine: string;
+  scannedAt: string;
 }
 
 function compressImageToJpegDataUrl(source: HTMLVideoElement | HTMLImageElement, maxWidth = 800): string {
@@ -64,11 +86,19 @@ export function BarcodePhotoCatalogModal({
   const [barcode, setBarcode] = useState('');
   const [photoDataUrl, setPhotoDataUrl] = useState('');
 
+  // Camera & multi-format scanner controls
   const [cameraActive, setCameraActive] = useState(false);
+  const [cameraMode, setCameraMode] = useState<'barcode' | 'photo'>('barcode');
+  const [activeEngine, setActiveEngine] = useState<'native' | 'zxing' | null>(null);
+  const [cameras, setCameras] = useState<VideoCameraInfo[]>([]);
+  const [selectedDeviceId, setSelectedDeviceId] = useState<string>('');
+  const [torchSupported, setTorchSupported] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
+  const [beepEnabled, setBeepEnabled] = useState(true);
+  const [scanFlash, setScanFlash] = useState(false);
+  const [decodingImage, setDecodingImage] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
-  const [detectorSupported] = useState(
-    () => typeof window !== 'undefined' && typeof window.BarcodeDetector === 'function'
-  );
+  const [scanHistory, setScanHistory] = useState<ScanHistoryEntry[]>([]);
 
   const [analyzing, setAnalyzing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -76,7 +106,7 @@ export function BarcodePhotoCatalogModal({
   const [aiNote, setAiNote] = useState<string | null>(null);
   const [savedProduct, setSavedProduct] = useState<AdminProduct | null>(null);
 
-  // Editable product details
+  // Admin-editable product details
   const [name, setName] = useState('');
   const [brand, setBrand] = useState('');
   const [categoryId, setCategoryId] = useState(categories[0]?.id || 'cat-produce');
@@ -104,23 +134,36 @@ export function BarcodePhotoCatalogModal({
   } | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const scanTimerRef = useRef<number | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const photoStreamRef = useRef<MediaStream | null>(null);
+  const scannerHandleRef = useRef<LiveScannerHandle | null>(null);
+  const barcodeFileInputRef = useRef<HTMLInputElement | null>(null);
+  const photoFileInputRef = useRef<HTMLInputElement | null>(null);
+  const wedgeStateRef = useRef(createWedgeBuffer());
+  const nativeSupported = isNativeBarcodeDetectorAvailable();
 
   const stopCamera = useCallback(() => {
-    if (scanTimerRef.current !== null) {
-      window.clearInterval(scanTimerRef.current);
-      scanTimerRef.current = null;
+    if (scannerHandleRef.current) {
+      scannerHandleRef.current.stop();
+      scannerHandleRef.current = null;
     }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
+    if (photoStreamRef.current) {
+      photoStreamRef.current.getTracks().forEach((track) => track.stop());
+      photoStreamRef.current = null;
     }
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
     setCameraActive(false);
+    setActiveEngine(null);
+    setTorchSupported(false);
+    setTorchOn(false);
+  }, []);
+
+  const pushScanHistory = useCallback((entry: ScanHistoryEntry) => {
+    setScanHistory((prev) => {
+      const deduped = prev.filter((item) => item.code.toUpperCase() !== entry.code.toUpperCase());
+      return [entry, ...deduped].slice(0, 6);
+    });
   }, []);
 
   const populateFromExisting = useCallback((existing: AdminProduct) => {
@@ -140,9 +183,29 @@ export function BarcodePhotoCatalogModal({
     setMinStock(String(existing.minStockLevel));
     setPhotoDataUrl(existing.imageUrl || '');
     setPresetMatch(null);
-    setAiNote(`Loaded existing item "${existing.name}" (${existing.sku}) with real selling & discount prices.`);
+    setAiNote(`Loaded "${existing.name}" (${existing.sku}) — edit name, description, prices, or stock below.`);
     setError(null);
   }, []);
+
+  const installPresetDetails = useCallback(
+    (preset: NonNullable<typeof presetMatch>) => {
+      setMode('create');
+      setEditingProductId(null);
+      setName(preset.name);
+      setBrand(preset.brand);
+      setCategoryId(preset.categoryId);
+      setUnit(preset.unit);
+      setWeight(preset.weight);
+      setDescription(preset.description);
+      setBuyingPrice(String(preset.buyingPrice ?? Math.round(preset.discountedPrice * 0.78)));
+      setSellingPrice(String(preset.sellingPrice));
+      setDiscountedPrice(String(preset.discountedPrice));
+      setAiNote(`Installed verified market details for "${preset.name}". Review and adjust before saving.`);
+      setError(null);
+      setStep(3);
+    },
+    []
+  );
 
   const resetAll = useCallback(() => {
     stopCamera();
@@ -172,16 +235,87 @@ export function BarcodePhotoCatalogModal({
   useEffect(() => {
     if (!open) {
       stopCamera();
+    } else {
+      void listVideoCameras().then((cams) => {
+        setCameras(cams);
+        if (cams.length > 0 && !selectedDeviceId) {
+          const backCam = cams.find((c) => /back|rear|environment/i.test(c.label));
+          setSelectedDeviceId(backCam?.deviceId ?? cams[0].deviceId);
+        }
+      });
     }
     return () => stopCamera();
-  }, [open, stopCamera]);
+  }, [open, stopCamera, selectedDeviceId]);
 
-  const normalizedBarcode = normalizeBarcode(barcode);
+  const cleanedRaw = sanitizeScannedBarcode(barcode);
+  const normalizedBarcode = normalizeBarcode(cleanedRaw);
+  const barcodeAnalysis = useMemo(() => analyzeBarcode(cleanedRaw), [cleanedRaw]);
   const matchingExisting = normalizedBarcode
-    ? existingProducts.find((p) => p.barcode.toUpperCase() === normalizedBarcode.toUpperCase())
+    ? existingProducts.find(
+        (p) =>
+          p.barcode.toUpperCase() === normalizedBarcode.toUpperCase() ||
+          p.sku.toUpperCase() === normalizedBarcode.toUpperCase()
+      )
     : undefined;
 
-  // Auto-load existing commodity details as soon as a scanned/typed barcode matches
+  const handleResolvedCode = useCallback(
+    (rawCode: string, engineLabel: string, jumpToEditor: boolean) => {
+      const cleaned = normalizeBarcode(sanitizeScannedBarcode(rawCode));
+      if (!cleaned) return;
+      stopCamera();
+      setScanFlash(true);
+      window.setTimeout(() => setScanFlash(false), 380);
+      setBarcode(cleaned);
+      setError(null);
+      setCameraError(null);
+
+      const found = existingProducts.find(
+        (p) => p.barcode.toUpperCase() === cleaned.toUpperCase() || p.sku.toUpperCase() === cleaned.toUpperCase()
+      );
+      if (found) {
+        if (beepEnabled) playScanBeep('success');
+        populateFromExisting(found);
+        pushScanHistory({
+          code: cleaned,
+          label: found.name,
+          status: 'matched',
+          engine: engineLabel,
+          scannedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        });
+        if (jumpToEditor) setStep(3);
+      } else {
+        if (beepEnabled) playScanBeep('warning');
+        setMode('create');
+        setEditingProductId(null);
+        pushScanHistory({
+          code: cleaned,
+          label: 'New / lookup barcode',
+          status: 'new',
+          engine: engineLabel,
+          scannedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        });
+      }
+    },
+    [stopCamera, existingProducts, beepEnabled, populateFromExisting, pushScanHistory]
+  );
+
+  // Global USB / Bluetooth HID keyboard-wedge barcode gun listener while modal is open
+  useEffect(() => {
+    if (!open || step === 4) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const result = processWedgeKey(wedgeStateRef.current, e.key, performance.now());
+      wedgeStateRef.current = result.state;
+      if (result.scannedCode) {
+        e.preventDefault();
+        handleResolvedCode(result.scannedCode, 'USB Scanner', true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, step, handleResolvedCode]);
+
+  // Auto-load existing commodity details as soon as a typed/scanned barcode matches
   const lastAutoLoadedRef = useRef<string>('');
   useEffect(() => {
     if (!open || step !== 1) return;
@@ -214,6 +348,13 @@ export function BarcodePhotoCatalogModal({
               ...res.preset,
               savingsPercent: res.pricing.savingsPercent,
             });
+            pushScanHistory({
+              code: normalizedBarcode,
+              label: res.preset.name,
+              status: 'preset',
+              engine: 'Registry',
+              scannedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+            });
           } else {
             setPresetMatch(null);
           }
@@ -224,12 +365,12 @@ export function BarcodePhotoCatalogModal({
         .finally(() => {
           if (!cancelled) setLookupLoading(false);
         });
-    }, 220);
+    }, 200);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [open, step, normalizedBarcode, matchingExisting]);
+  }, [open, step, normalizedBarcode, matchingExisting, pushScanHistory]);
 
   const runPhotoAnalysis = useCallback(
     async (dataUrl: string, currentBarcode: string) => {
@@ -253,7 +394,7 @@ export function BarcodePhotoCatalogModal({
           const matchedCat = categories.find((c) => c.slug === analysis.categorySlug);
           if (matchedCat) setCategoryId(matchedCat.id);
         }
-        setAiNote('Photo analysed automatically — review details below and save to catalogue.');
+        setAiNote('Photo analysed automatically — review name, description, prices, and save.');
       } catch (err) {
         setError(
           err instanceof Error
@@ -268,66 +409,112 @@ export function BarcodePhotoCatalogModal({
     [categories]
   );
 
-  const startCamera = useCallback(
-    async (modeType: 'barcode' | 'photo') => {
+  const startBarcodeScanner = useCallback(
+    async (deviceOverride?: string) => {
       stopCamera();
       setCameraError(null);
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setCameraError(
-          'Camera access is unavailable in this browser. Enter/scan the barcode with a USB reader or upload a commodity photo below.'
-        );
-        return;
-      }
+      setCameraMode('barcode');
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false,
+        if (!videoRef.current) return;
+        const handle = await startLiveBarcodeScanner({
+          videoEl: videoRef.current,
+          deviceId: deviceOverride ?? (selectedDeviceId || undefined),
+          onDetected: (hit) => {
+            handleResolvedCode(hit.code, `${hit.engine === 'native' ? 'Native' : 'ZXing'} · ${hit.format}`, true);
+          },
         });
-        streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          await videoRef.current.play();
-        }
+        scannerHandleRef.current = handle;
+        setActiveEngine(handle.engine);
         setCameraActive(true);
-
-        if (modeType === 'barcode' && window.BarcodeDetector) {
-          const detector = new window.BarcodeDetector({
-            formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'],
-          });
-          scanTimerRef.current = window.setInterval(async () => {
-            if (!videoRef.current || videoRef.current.readyState < 2) return;
-            try {
-              const codes = await detector.detect(videoRef.current);
-              const first = codes.find((c) => c.rawValue && c.rawValue.trim().length >= 4);
-              if (first) {
-                const cleaned = normalizeBarcode(first.rawValue);
-                if (cleaned) {
-                  stopCamera();
-                  setBarcode(cleaned);
-                  const found = existingProducts.find((p) => p.barcode.toUpperCase() === cleaned.toUpperCase());
-                  if (found) {
-                    populateFromExisting(found);
-                    setStep(3);
-                  } else {
-                    setMode('create');
-                    setEditingProductId(null);
-                    setStep(2);
-                  }
-                }
-              }
-            } catch {
-              // ignore frame errors
-            }
-          }, 350);
-        }
-      } catch {
+        setTorchSupported(streamSupportsTorch(handle.stream));
+        // Refresh device labels after permission grant
+        void listVideoCameras().then(setCameras);
+      } catch (err) {
         setCameraError(
-          'Camera permission was denied or no camera was detected. Use a USB barcode scanner / manual entry, or upload a photo.'
+          err instanceof Error && /not available/i.test(err.message)
+            ? 'Camera access is unavailable in this browser. Use a USB barcode gun, type the code, or upload a barcode image below.'
+            : 'Camera permission was denied or no camera was detected. Use a USB scanner, upload a barcode photo, or enter the code manually.'
         );
       }
     },
-    [stopCamera, existingProducts, populateFromExisting]
+    [stopCamera, selectedDeviceId, handleResolvedCode]
   );
+
+  const startPhotoCamera = useCallback(async () => {
+    stopCamera();
+    setCameraError(null);
+    setCameraMode('photo');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraError('Camera access is unavailable in this browser. Upload a commodity photo below.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: selectedDeviceId
+          ? { deviceId: { exact: selectedDeviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+          : { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false,
+      });
+      photoStreamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+      setCameraActive(true);
+      setTorchSupported(streamSupportsTorch(stream));
+    } catch {
+      setCameraError('Could not open camera. Upload a photo of the commodity instead.');
+    }
+  }, [stopCamera, selectedDeviceId]);
+
+  const handleToggleTorch = async () => {
+    const activeStream = scannerHandleRef.current?.stream ?? photoStreamRef.current;
+    const next = !torchOn;
+    const ok = await setStreamTorch(activeStream, next);
+    if (ok) setTorchOn(next);
+  };
+
+  const handleSwitchCamera = async () => {
+    if (cameras.length < 2) return;
+    const idx = cameras.findIndex((c) => c.deviceId === selectedDeviceId);
+    const nextCam = cameras[(idx + 1) % cameras.length];
+    setSelectedDeviceId(nextCam.deviceId);
+    if (cameraActive) {
+      if (cameraMode === 'barcode') {
+        await startBarcodeScanner(nextCam.deviceId);
+      } else {
+        await startPhotoCamera();
+      }
+    }
+  };
+
+  const handleBarcodeImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setError('Select a JPEG, PNG, or WebP barcode image.');
+      return;
+    }
+    setDecodingImage(true);
+    setError(null);
+    setCameraError(null);
+    try {
+      const hit = await decodeBarcodeFromFile(file);
+      if (hit) {
+        handleResolvedCode(hit.code, `Image (${hit.format})`, true);
+      } else {
+        if (beepEnabled) playScanBeep('error');
+        setCameraError(
+          'No clear barcode was detected in that image. Try a sharper close-up photo, a USB scanner, or type the digits below.'
+        );
+      }
+    } catch {
+      setCameraError('Could not read the uploaded barcode image.');
+    } finally {
+      setDecodingImage(false);
+    }
+  };
 
   const handleCapturePhoto = () => {
     if (!videoRef.current || videoRef.current.readyState < 2) {
@@ -348,7 +535,7 @@ export function BarcodePhotoCatalogModal({
     }
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
@@ -387,14 +574,17 @@ export function BarcodePhotoCatalogModal({
     }
     const sellNum = Number(sellingPrice);
     if (!Number.isFinite(sellNum) || sellNum <= 0) {
-      setError('Enter a valid selling price in KES.');
+      setError('Enter a valid retail selling price in KES.');
       return;
     }
     setSaving(true);
     setError(null);
     try {
       const discVal = discountedPrice.trim() ? Math.round(Number(discountedPrice)) : null;
-      const validDiscount = discVal !== null && Number.isFinite(discVal) && discVal > 0 && discVal < Math.round(sellNum) ? discVal : null;
+      const validDiscount =
+        discVal !== null && Number.isFinite(discVal) && discVal > 0 && discVal < Math.round(sellNum)
+          ? discVal
+          : null;
       if (mode === 'update' && editingProductId) {
         const { product } = await api.updateProduct(editingProductId, {
           name: name.trim(),
@@ -402,7 +592,7 @@ export function BarcodePhotoCatalogModal({
           categoryId,
           unit: unit.trim() || '1 Unit',
           weight: weight.trim() || '500g',
-          description: description.trim() || 'Quality Nairobi supermarket commodity.',
+          description: description.trim() || 'Quality supermarket commodity.',
           buyingPrice: Math.max(0, Number(buyingPrice) || Math.round(sellNum * 0.7)),
           sellingPrice: Math.round(sellNum),
           discountedPrice: validDiscount,
@@ -411,16 +601,17 @@ export function BarcodePhotoCatalogModal({
           imageUrl: photoDataUrl || undefined,
         });
         setSavedProduct(product);
+        if (beepEnabled) playScanBeep('success');
         onProductAdded(product, 'updated');
       } else {
         const { product } = await api.createProduct({
           name: name.trim(),
           brand: brand.trim() || 'Doorstep Select',
           categoryId,
-          barcode: normalizedBarcode || undefined,
+          barcode: normalizedBarcode || generateKenyaEan13(),
           unit: unit.trim() || '1 Unit',
           weight: weight.trim() || '500g',
-          description: description.trim() || 'Quality Nairobi supermarket commodity.',
+          description: description.trim() || 'Quality supermarket commodity.',
           buyingPrice: Math.max(0, Number(buyingPrice) || Math.round(sellNum * 0.7)),
           sellingPrice: Math.round(sellNum),
           discountedPrice: validDiscount,
@@ -429,6 +620,7 @@ export function BarcodePhotoCatalogModal({
           imageUrl: photoDataUrl || undefined,
         });
         setSavedProduct(product);
+        if (beepEnabled) playScanBeep('success');
         onProductAdded(product, 'created');
       }
       setStep(4);
@@ -438,6 +630,38 @@ export function BarcodePhotoCatalogModal({
       setSaving(false);
     }
   };
+
+  // Live admin analytics for Step 3 editor
+  const margin = useMemo(
+    () =>
+      computeAdminMargin(
+        Number(buyingPrice) || 0,
+        Number(sellingPrice) || 0,
+        discountedPrice.trim() ? Number(discountedPrice) : null
+      ),
+    [buyingPrice, sellingPrice, discountedPrice]
+  );
+  const previewTier = useMemo(
+    () =>
+      MARKET_TIER_MAP[
+        classifyMarketTier({
+          categoryId,
+          sellingPrice: margin.retailPrice,
+          discountedPrice: margin.discountPercent > 0 ? margin.effectivePrice : null,
+        })
+      ],
+    [categoryId, margin]
+  );
+  const previewLipaEligible = useMemo(
+    () =>
+      isHirePurchaseEligible({
+        categoryId,
+        sellingPrice: margin.retailPrice,
+        discountedPrice: margin.discountPercent > 0 ? margin.effectivePrice : null,
+        status: 'active',
+      }),
+    [categoryId, margin]
+  );
 
   if (!open) return null;
 
@@ -453,55 +677,72 @@ export function BarcodePhotoCatalogModal({
       aria-labelledby="scan-catalog-title"
       className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4"
     >
-      <div className="bg-white border border-[#E0E7E2] rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white border border-[#E0E7E2] rounded-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto shadow-2xl">
         {/* Header */}
-        <div className="sticky top-0 z-10 bg-gradient-to-r from-[#14452F] to-[#0F766E] text-white px-5 py-4 flex items-center justify-between gap-3">
-          <div>
-            <h2 id="scan-catalog-title" className="font-display text-lg font-bold">
-              {mode === 'update' ? 'Update Commodity by Barcode' : 'Scan Barcode & Photo Catalogue Intake'}
-            </h2>
+        <div className="sticky top-0 z-10 bg-gradient-to-r from-[#0B261A] via-[#14452F] to-[#0F766E] text-white px-5 py-4 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <ScanBarcode className="w-5 h-5 text-[#34D399] shrink-0" />
+              <h2 id="scan-catalog-title" className="font-display text-lg font-bold truncate">
+                {mode === 'update' ? 'Update Commodity by Barcode' : 'Pro Barcode Scanner & Catalogue Editor'}
+              </h2>
+            </div>
             <p className="text-xs text-white/80 mt-0.5">
-              {mode === 'update'
-                ? 'Existing barcode matched — details loaded automatically for fast update'
-                : 'Scan barcode or upload commodity photo to auto-fill and add to catalogue'}
+              Admin-only intake · Multi-format camera (EAN/UPC/Code 128/QR), barcode image upload &amp; USB scanner ready
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="Close scanner modal"
-            className="w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 inline-flex items-center justify-center text-white cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setBeepEnabled((prev) => !prev)}
+              aria-label={beepEnabled ? 'Mute scanner beep' : 'Enable scanner beep'}
+              title={beepEnabled ? 'Beep on scan: ON' : 'Beep on scan: OFF'}
+              className="w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 inline-flex items-center justify-center text-white cursor-pointer"
+            >
+              {beepEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 text-white/70" />}
+            </button>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close scanner modal"
+              className="w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 inline-flex items-center justify-center text-white cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Stepper */}
         {step < 4 && (
-          <div className="px-5 pt-4 flex flex-wrap items-center gap-2 text-xs">
-            {[
-              { n: 1, label: '1. Scan Barcode' },
-              { n: 2, label: '2. Photo / Upload' },
-              { n: 3, label: mode === 'update' ? '3. Update & Save' : '3. Review & Add' },
-            ].map((item) => (
-              <button
-                key={item.n}
-                type="button"
-                onClick={() => {
-                  stopCamera();
-                  setStep(item.n as 1 | 2 | 3);
-                }}
-                className={`px-3 py-1.5 rounded-lg font-medium cursor-pointer transition-colors ${
-                  step === item.n
-                    ? 'bg-[#14452F] text-white'
-                    : step > item.n
-                      ? 'bg-[#DCFCE7] text-[#14532D]'
-                      : 'bg-[#F8FAF8] text-[#55635B] border border-[#E0E7E2]'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+          <div className="px-5 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              {[
+                { n: 1, label: '1. Scan Barcode' },
+                { n: 2, label: '2. Photo / Auto-Fill' },
+                { n: 3, label: mode === 'update' ? '3. Edit & Update Item' : '3. Review & Add Item' },
+              ].map((item) => (
+                <button
+                  key={item.n}
+                  type="button"
+                  onClick={() => {
+                    stopCamera();
+                    setStep(item.n as 1 | 2 | 3);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg font-medium cursor-pointer transition-colors ${
+                    step === item.n
+                      ? 'bg-[#14452F] text-white'
+                      : step > item.n
+                        ? 'bg-[#DCFCE7] text-[#14532D]'
+                        : 'bg-[#F8FAF8] text-[#55635B] border border-[#E0E7E2]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <span className="text-[11px] text-[#55635B] font-medium">
+              Engine: {activeEngine === 'native' ? 'Native HW' : activeEngine === 'zxing' ? 'ZXing Multi-Format' : nativeSupported ? 'Native + ZXing Auto' : 'ZXing Multi-Format'}
+            </span>
           </div>
         )}
 
@@ -524,7 +765,11 @@ export function BarcodePhotoCatalogModal({
           {step === 1 && (
             <div className="space-y-4">
               <div className="bg-[#F8FAF8] border border-[#E0E7E2] rounded-xl overflow-hidden">
-                <div className="aspect-video bg-[#0F291E] relative flex items-center justify-center">
+                <div
+                  className={`aspect-[16/8.5] bg-[#0B2218] relative flex items-center justify-center transition-all ${
+                    scanFlash ? 'ring-4 ring-inset ring-[#34D399]' : ''
+                  }`}
+                >
                   <video
                     ref={videoRef}
                     playsInline
@@ -532,39 +777,93 @@ export function BarcodePhotoCatalogModal({
                     className={`w-full h-full object-cover ${cameraActive ? 'block' : 'hidden'}`}
                   />
                   {cameraActive && (
-                    <div className="pointer-events-none absolute inset-x-10 top-1/2 -translate-y-1/2 h-24 border-2 border-[#34D399] rounded-lg" />
+                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                      <div className="relative w-3/4 max-w-sm h-32">
+                        {/* Glowing corner reticle */}
+                        <span className="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-[#34D399] rounded-tl-md" />
+                        <span className="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-[#34D399] rounded-tr-md" />
+                        <span className="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-[#34D399] rounded-bl-md" />
+                        <span className="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-[#34D399] rounded-br-md" />
+                        <span className="barcode-laser-line absolute inset-x-2 h-0.5 bg-[#34D399] shadow-[0_0_12px_#34D399]" />
+                      </div>
+                    </div>
                   )}
                   {!cameraActive && (
-                    <div className="text-center p-6 text-white/90 space-y-2">
-                      <ScanBarcode className="w-10 h-10 mx-auto text-[#34D399]" />
-                      <p className="text-sm font-medium">Scan a barcode to update existing details or add a new item</p>
+                    <div className="text-center p-6 text-white/90 space-y-2 max-w-md">
+                      <ScanBarcode className="w-11 h-11 mx-auto text-[#34D399]" />
+                      <p className="text-sm font-semibold">Ready to scan EAN-13, EAN-8, UPC, Code 128 &amp; QR</p>
                       <p className="text-xs text-white/70">
-                        {detectorSupported
-                          ? 'Live EAN/UPC auto-scan is active when you start the camera.'
-                          : 'Use a USB barcode scanner, type the barcode, or upload the item photo next.'}
+                        Start the live camera, upload a barcode photo, type digits below, or pull the trigger on any USB / Bluetooth barcode gun.
                       </p>
                     </div>
                   )}
                 </div>
+
+                {/* Camera Controls Toolbar */}
                 <div className="p-3 flex flex-wrap gap-2 items-center justify-between bg-white border-t border-[#E0E7E2]">
-                  {cameraActive ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {cameraActive ? (
+                      <button
+                        type="button"
+                        onClick={stopCamera}
+                        className="px-3.5 py-2 rounded-lg border border-[#E0E7E2] text-xs font-semibold text-[#17201B] hover:bg-[#F8FAF8] cursor-pointer"
+                      >
+                        Stop Camera
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void startBarcodeScanner()}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#047857] text-white text-xs font-semibold hover:bg-[#065F46] cursor-pointer"
+                      >
+                        <Camera className="w-3.5 h-3.5" /> Start Live Scanner
+                      </button>
+                    )}
+
                     <button
                       type="button"
-                      onClick={stopCamera}
-                      className="px-3.5 py-2 rounded-lg border border-[#E0E7E2] text-xs font-medium text-[#17201B] cursor-pointer"
+                      disabled={decodingImage}
+                      onClick={() => barcodeFileInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#047857] text-[#047857] bg-[#ECFDF5] hover:bg-[#D1FAE5] text-xs font-semibold disabled:opacity-60 cursor-pointer"
                     >
-                      Stop Camera
+                      {decodingImage ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageUp className="w-3.5 h-3.5" />}
+                      <span>{decodingImage ? 'Decoding…' : 'Read Barcode Image'}</span>
                     </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => startCamera('barcode')}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#047857] text-white text-xs font-semibold hover:bg-[#065F46] cursor-pointer"
-                    >
-                      <Camera className="w-3.5 h-3.5" /> Start Barcode Camera
-                    </button>
-                  )}
-                  <span className="text-[11px] text-[#55635B]">Auto-matches existing Nairobi catalogue items</span>
+                    <input
+                      ref={barcodeFileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleBarcodeImageUpload}
+                      className="hidden"
+                    />
+
+                    {cameraActive && torchSupported && (
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleTorch()}
+                        className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold border cursor-pointer ${
+                          torchOn
+                            ? 'bg-[#FEF3C7] text-[#92400E] border-[#FCD34D]'
+                            : 'bg-white text-[#334155] border-[#E0E7E2]'
+                        }`}
+                      >
+                        <Flashlight className="w-3.5 h-3.5" />
+                        <span>{torchOn ? 'Flash ON' : 'Flash'}</span>
+                      </button>
+                    )}
+
+                    {cameras.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => void handleSwitchCamera()}
+                        className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-white border border-[#E0E7E2] text-xs font-medium text-[#334155] hover:bg-[#F8FAF8] cursor-pointer"
+                      >
+                        <SwitchCamera className="w-3.5 h-3.5" />
+                        <span>Switch Camera</span>
+                      </button>
+                    )}
+                  </div>
+                  <span className="text-[11px] text-[#55635B]">USB HID gun auto-detected</span>
                 </div>
               </div>
 
@@ -574,16 +873,38 @@ export function BarcodePhotoCatalogModal({
                 </p>
               )}
 
+              {/* Barcode Input + Format/Check-Digit Readout */}
               <div>
-                <label htmlFor="scan-barcode-input" className="block text-xs font-medium text-[#55635B] mb-1">
-                  Scanned or manual barcode
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label htmlFor="scan-barcode-input" className="text-xs font-semibold text-[#17201B]">
+                    Scanned or manual barcode / SKU
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const generated = generateKenyaEan13();
+                      setBarcode(generated);
+                      setMode('create');
+                      setEditingProductId(null);
+                      setAiNote(`Generated valid Kenya GS1 EAN-13 barcode (${generated}) for this item.`);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#047857] hover:underline cursor-pointer"
+                  >
+                    <Wand2 className="w-3 h-3" /> Generate Kenya EAN-13
+                  </button>
+                </div>
                 <div className="flex gap-2">
                   <input
                     id="scan-barcode-input"
                     value={barcode}
                     onChange={(e) => setBarcode(e.target.value)}
-                    placeholder="e.g. 6161100100003 (updates existing) or new barcode"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && normalizedBarcode) {
+                        e.preventDefault();
+                        handleResolvedCode(normalizedBarcode, 'Manual Enter', true);
+                      }
+                    }}
+                    placeholder="Scan with gun or enter e.g. 6161100100003 / ODS-LAP-0091"
                     className="flex-1 h-11 px-3 rounded-lg border border-[#E0E7E2] text-sm font-mono focus:border-[#047857]"
                   />
                   {barcode && (
@@ -595,12 +916,34 @@ export function BarcodePhotoCatalogModal({
                         setEditingProductId(null);
                         setAiNote(null);
                       }}
-                      className="px-3 rounded-lg border border-[#E0E7E2] text-xs text-[#55635B] cursor-pointer"
+                      className="px-3.5 rounded-lg border border-[#E0E7E2] text-xs font-medium text-[#55635B] hover:bg-[#F8FAF8] cursor-pointer"
                     >
                       Clear
                     </button>
                   )}
                 </div>
+
+                {cleanedRaw && (
+                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#55635B]">
+                    <span>
+                      Format: <strong className="text-[#17201B]">{barcodeAnalysis.symbology}</strong>
+                    </span>
+                    {barcodeAnalysis.hasValidCheckDigit !== null && (
+                      <span
+                        className={`font-semibold ${
+                          barcodeAnalysis.hasValidCheckDigit ? 'text-[#047857]' : 'text-[#B91C1C]'
+                        }`}
+                      >
+                        {barcodeAnalysis.hasValidCheckDigit ? '✓ Valid GS1 check digit' : '⚠ Check digit mismatch'}
+                      </span>
+                    )}
+                    {barcodeAnalysis.originHint && (
+                      <span>
+                        Origin: <strong className="text-[#17201B]">{barcodeAnalysis.originHint}</strong>
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
 
               {lookupLoading && !matchingExisting && (
@@ -623,24 +966,10 @@ export function BarcodePhotoCatalogModal({
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setMode('create');
-                      setEditingProductId(null);
-                      setName(presetMatch.name);
-                      setBrand(presetMatch.brand);
-                      setCategoryId(presetMatch.categoryId);
-                      setUnit(presetMatch.unit);
-                      setWeight(presetMatch.weight);
-                      setDescription(presetMatch.description);
-                      setBuyingPrice(String(presetMatch.buyingPrice ?? Math.round(presetMatch.discountedPrice * 0.78)));
-                      setSellingPrice(String(presetMatch.sellingPrice));
-                      setDiscountedPrice(String(presetMatch.discountedPrice));
-                      setAiNote(`Installed real-price details for "${presetMatch.name}" from barcode registry. Review and save.`);
-                      setStep(3);
-                    }}
+                    onClick={() => installPresetDetails(presetMatch)}
                     className="px-3.5 py-2 rounded-lg bg-[#1E3A8A] text-white text-xs font-semibold hover:opacity-95 cursor-pointer"
                   >
-                    Install item details
+                    Install &amp; Edit Details
                   </button>
                 </div>
               )}
@@ -648,37 +977,73 @@ export function BarcodePhotoCatalogModal({
               {matchingExisting && (() => {
                 const disc = calculateDiscountInfo(matchingExisting.sellingPrice, matchingExisting.discountedPrice);
                 return (
-                <div className="p-4 rounded-xl bg-[#ECFDF5] border border-[#6EE7B7] flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <img
-                      src={matchingExisting.imageUrl}
-                      alt={matchingExisting.name}
-                      className="w-12 h-12 rounded-lg object-cover border border-[#A7F3D0] bg-white shrink-0"
-                    />
-                    <div className="text-xs min-w-0">
-                      <p className="font-semibold text-[#065F46] truncate">
-                        Matched existing item: {matchingExisting.name}
-                      </p>
-                      <p className="text-[#047857] tabular-nums">
-                        SKU {matchingExisting.sku} · {formatKES(disc.finalPrice)}
-                        {disc.hasDiscount ? ` (was ${formatKES(disc.originalPrice)}, Save ${disc.savingsPercent}%)` : ''} · Stock {matchingExisting.availableQuantity}
-                      </p>
+                  <div className="p-4 rounded-xl bg-[#ECFDF5] border border-[#6EE7B7] flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src={matchingExisting.imageUrl}
+                        alt={matchingExisting.name}
+                        className="w-12 h-12 rounded-lg object-cover border border-[#A7F3D0] bg-white shrink-0"
+                      />
+                      <div className="text-xs min-w-0">
+                        <p className="font-semibold text-[#065F46] truncate">
+                          Matched existing item: {matchingExisting.name}
+                        </p>
+                        <p className="text-[#047857] tabular-nums">
+                          SKU {matchingExisting.sku} · {formatKES(disc.finalPrice)}
+                          {disc.hasDiscount ? ` (was ${formatKES(disc.originalPrice)}, Save ${disc.savingsPercent}%)` : ''} · Stock{' '}
+                          {matchingExisting.availableQuantity}
+                        </p>
+                      </div>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        stopCamera();
+                        populateFromExisting(matchingExisting);
+                        setStep(3);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#047857] text-white text-xs font-semibold hover:bg-[#065F46] cursor-pointer shrink-0"
+                    >
+                      <PencilLine className="w-3.5 h-3.5" /> Edit Name, Desc &amp; Prices
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      stopCamera();
-                      populateFromExisting(matchingExisting);
-                      setStep(3);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#047857] text-white text-xs font-semibold cursor-pointer shrink-0"
-                  >
-                    <PencilLine className="w-3.5 h-3.5" /> Update Commodity Details
-                  </button>
-                </div>
                 );
               })()}
+
+              {/* Recent Scans Strip */}
+              {scanHistory.length > 0 && (
+                <div className="pt-2 border-t border-[#E0E7E2]">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] flex items-center gap-1.5 mb-2">
+                    <History className="w-3.5 h-3.5" /> Recent Scans This Session
+                  </p>
+                  <div className="grid sm:grid-cols-2 gap-2">
+                    {scanHistory.map((item) => (
+                      <button
+                        key={`${item.code}-${item.scannedAt}`}
+                        type="button"
+                        onClick={() => handleResolvedCode(item.code, 'History', false)}
+                        className="text-left px-3 py-2 rounded-lg border border-[#E0E7E2] bg-[#F8FAF8] hover:border-[#14452F] text-xs flex items-center justify-between gap-2 cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-mono font-semibold text-[#17201B] truncate">{item.code}</p>
+                          <p className="text-[11px] text-[#55635B] truncate">{item.label}</p>
+                        </div>
+                        <span
+                          className={`text-[10px] font-bold uppercase shrink-0 ${
+                            item.status === 'matched'
+                              ? 'text-[#047857]'
+                              : item.status === 'preset'
+                                ? 'text-[#1D4ED8]'
+                                : 'text-[#B45309]'
+                          }`}
+                        >
+                          {item.status}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="flex justify-end gap-2 pt-1">
                 <button
@@ -695,9 +1060,9 @@ export function BarcodePhotoCatalogModal({
                     setError(null);
                     setStep(2);
                   }}
-                  className="px-5 py-2.5 rounded-lg bg-[#14452F] text-white text-sm font-semibold cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg bg-[#14452F] text-white text-sm font-semibold hover:bg-[#1A563B] cursor-pointer"
                 >
-                  {matchingExisting ? 'Replace Photo & Update' : 'Next: Upload / Snap Photo'}
+                  {matchingExisting ? 'Replace Photo & Edit' : 'Next: Upload / Snap Photo'}
                 </button>
               </div>
             </div>
@@ -739,7 +1104,7 @@ export function BarcodePhotoCatalogModal({
                           <Camera className="w-10 h-10 mx-auto text-[#34D399]" />
                           <p className="text-sm font-medium">Upload or take a picture of the commodity</p>
                           <p className="text-xs text-white/70">
-                            Details are extracted automatically right after you capture or upload the image.
+                            Name, brand, unit, description, and suggested prices are extracted automatically right after capture.
                           </p>
                         </div>
                       )}
@@ -752,7 +1117,7 @@ export function BarcodePhotoCatalogModal({
                     {!cameraActive && (
                       <button
                         type="button"
-                        onClick={() => startCamera('photo')}
+                        onClick={() => void startPhotoCamera()}
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#047857] text-white text-xs font-semibold cursor-pointer"
                       >
                         <Camera className="w-3.5 h-3.5" /> {photoDataUrl ? 'Retake with Camera' : 'Open Camera'}
@@ -769,17 +1134,17 @@ export function BarcodePhotoCatalogModal({
                     )}
                     <button
                       type="button"
-                      onClick={() => fileInputRef.current?.click()}
+                      onClick={() => photoFileInputRef.current?.click()}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1D4ED8] text-white text-xs font-semibold hover:bg-[#1E40AF] cursor-pointer"
                     >
                       <Upload className="w-3.5 h-3.5" /> Upload Photo
                     </button>
                     <input
-                      ref={fileInputRef}
+                      ref={photoFileInputRef}
                       type="file"
                       accept="image/*"
                       capture="environment"
-                      onChange={handleFileUpload}
+                      onChange={handlePhotoFileUpload}
                       className="hidden"
                     />
                   </div>
@@ -829,7 +1194,7 @@ export function BarcodePhotoCatalogModal({
             </div>
           )}
 
-          {/* STEP 3: REVIEW DETAILS & SAVE (CREATE OR UPDATE) */}
+          {/* STEP 3: ADMIN REVIEW & EDIT DETAILS + LIVE MARGIN ANALYTICS */}
           {step === 3 && (
             <form onSubmit={handleSaveProduct} className="space-y-4">
               <div className="flex items-start gap-4 p-3.5 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0]">
@@ -841,10 +1206,15 @@ export function BarcodePhotoCatalogModal({
                   )}
                 </div>
                 <div className="min-w-0 flex-1 space-y-1">
-                  <p className="text-xs font-semibold text-[#17201B]">
-                    {mode === 'update' ? 'Updating existing barcode: ' : 'New barcode: '}
-                    <span className="font-mono text-[#047857]">{normalizedBarcode || 'Auto-generate on save'}</span>
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-[#17201B]">
+                      {mode === 'update' ? 'Updating barcode: ' : 'New barcode: '}
+                      <span className="font-mono text-[#047857]">{normalizedBarcode || 'Auto-generate GS1 EAN-13'}</span>
+                    </p>
+                    <span className="text-[11px] font-semibold text-[#14452F]">
+                      {previewTier.label} · {previewLipaEligible ? 'Lipa Mdogo Mdogo Eligible' : 'Cash / Standard Only'}
+                    </span>
+                  </div>
                   {aiNote && <p className="text-xs text-[#047857]">{aiNote}</p>}
                   <div className="flex flex-wrap gap-3 pt-1">
                     <button
@@ -870,8 +1240,17 @@ export function BarcodePhotoCatalogModal({
 
               <div className="grid sm:grid-cols-2 gap-3">
                 <div className="sm:col-span-2">
-                  <label htmlFor="cat-name" className="block text-xs font-medium text-[#55635B] mb-1">Product name *</label>
-                  <input id="cat-name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Brookside Fresh Whole Milk 500ml" className="w-full h-10 px-3 rounded-lg border border-[#E0E7E2] text-sm" />
+                  <label htmlFor="cat-name" className="block text-xs font-semibold text-[#17201B] mb-1">
+                    Commodity / Product Name *
+                  </label>
+                  <input
+                    id="cat-name"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Brookside Fresh Whole Milk 500ml"
+                    className="w-full h-10 px-3 rounded-lg border border-[#E0E7E2] text-sm focus:border-[#047857]"
+                  />
                 </div>
                 <div>
                   <label htmlFor="cat-brand" className="block text-xs font-medium text-[#55635B] mb-1">Brand</label>
@@ -892,7 +1271,9 @@ export function BarcodePhotoCatalogModal({
                   <input id="cat-weight" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="e.g. 500ml" className="w-full h-10 px-3 rounded-lg border border-[#E0E7E2] text-sm" />
                 </div>
                 <div>
-                  <label htmlFor="cat-barcode-edit" className="block text-xs font-medium text-[#55635B] mb-1">Barcode</label>
+                  <label htmlFor="cat-barcode-edit" className="block text-xs font-medium text-[#55635B] mb-1">
+                    Barcode ({barcodeAnalysis.symbology})
+                  </label>
                   <input
                     id="cat-barcode-edit"
                     value={barcode}
@@ -906,27 +1287,69 @@ export function BarcodePhotoCatalogModal({
                   <label htmlFor="cat-stock" className="block text-xs font-medium text-[#55635B] mb-1">Stock quantity</label>
                   <input id="cat-stock" type="number" min={0} value={stock} onChange={(e) => setStock(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-[#E0E7E2] text-sm tabular-nums" />
                 </div>
+
+                {/* Admin Price Editing Row */}
                 <div className="sm:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
-                    <label htmlFor="cat-buy" className="block text-xs font-medium text-[#55635B] mb-1">Buying (KES)</label>
+                    <label htmlFor="cat-buy" className="block text-xs font-medium text-[#55635B] mb-1">Buying Cost (KES)</label>
                     <input id="cat-buy" type="number" min={0} value={buyingPrice} onChange={(e) => setBuyingPrice(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-[#E0E7E2] text-sm tabular-nums" />
                   </div>
                   <div>
-                    <label htmlFor="cat-sell" className="block text-xs font-medium text-[#55635B] mb-1">Retail (KES) *</label>
+                    <label htmlFor="cat-sell" className="block text-xs font-semibold text-[#17201B] mb-1">Retail Price (KES) *</label>
                     <input id="cat-sell" type="number" min={1} required value={sellingPrice} onChange={(e) => setSellingPrice(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-[#E0E7E2] text-sm tabular-nums" />
                   </div>
                   <div>
-                    <label htmlFor="cat-discount" className="block text-xs font-medium text-[#047857] mb-1">Discount (KES)</label>
-                    <input id="cat-discount" type="number" min={0} placeholder="Fair price" value={discountedPrice} onChange={(e) => setDiscountedPrice(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-[#A7F3D0] text-sm tabular-nums" />
+                    <label htmlFor="cat-discount" className="block text-xs font-semibold text-[#047857] mb-1">Discounted (KES)</label>
+                    <input id="cat-discount" type="number" min={0} placeholder="Optional fair price" value={discountedPrice} onChange={(e) => setDiscountedPrice(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-[#A7F3D0] text-sm tabular-nums" />
                   </div>
                   <div>
                     <label htmlFor="cat-min-stock" className="block text-xs font-medium text-[#55635B] mb-1">Low-stock alert</label>
                     <input id="cat-min-stock" type="number" min={1} value={minStock} onChange={(e) => setMinStock(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-[#E0E7E2] text-sm tabular-nums" />
                   </div>
                 </div>
+
+                {/* Live Margin & Anti-Overcharge Summary Strip */}
+                <div
+                  className={`sm:col-span-2 rounded-xl px-4 py-3 border grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs tabular-nums ${
+                    margin.isLossMaking
+                      ? 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+                      : 'bg-[#F8FAF8] border-[#E0E7E2] text-[#17201B]'
+                  }`}
+                >
+                  <div>
+                    <p className="text-[11px] opacity-75">Customer Pays</p>
+                    <p className="font-bold text-sm">{formatKES(margin.effectivePrice)}</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] opacity-75">Savings vs Retail</p>
+                    <p className="font-bold text-sm text-[#047857]">{margin.discountPercent}% off</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] opacity-75">Unit Profit</p>
+                    <p className={`font-bold text-sm ${margin.isLossMaking ? 'text-[#B91C1C]' : 'text-[#14452F]'}`}>
+                      {formatKES(margin.unitProfitKES)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] opacity-75">Gross Margin</p>
+                    <p className={`font-bold text-sm ${margin.isLossMaking ? 'text-[#B91C1C]' : 'text-[#14452F]'}`}>
+                      {margin.grossMarginPercent}%
+                    </p>
+                  </div>
+                </div>
+
                 <div className="sm:col-span-2">
-                  <label htmlFor="cat-desc" className="block text-xs font-medium text-[#55635B] mb-1">Description</label>
-                  <textarea id="cat-desc" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Short customer-facing product description..." className="w-full p-2.5 rounded-lg border border-[#E0E7E2] text-sm" />
+                  <label htmlFor="cat-desc" className="block text-xs font-semibold text-[#17201B] mb-1">
+                    Description (Admin Editable)
+                  </label>
+                  <textarea
+                    id="cat-desc"
+                    rows={3}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Clear customer-facing description, specs, warranty, or pack details..."
+                    className="w-full p-2.5 rounded-lg border border-[#E0E7E2] text-sm focus:border-[#047857]"
+                  />
                 </div>
               </div>
 
@@ -943,7 +1366,7 @@ export function BarcodePhotoCatalogModal({
                   disabled={saving}
                   className="px-6 py-2.5 rounded-lg bg-[#047857] text-white text-sm font-semibold hover:bg-[#065F46] disabled:opacity-60 cursor-pointer"
                 >
-                  {saving ? 'Saving…' : mode === 'update' ? 'Update Commodity' : 'Add to Catalogue'}
+                  {saving ? 'Saving…' : mode === 'update' ? 'Save Admin Updates' : 'Add Commodity to Catalogue'}
                 </button>
               </div>
             </form>
@@ -956,7 +1379,7 @@ export function BarcodePhotoCatalogModal({
               <h3 className="font-display text-xl font-bold text-[#14452F]">
                 {mode === 'update' ? 'Commodity Updated in Catalogue' : 'New Item Added to Catalogue'}
               </h3>
-              <div className="max-w-sm mx-auto bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl p-4 flex items-center gap-4 text-left">
+              <div className="max-w-md mx-auto bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl p-4 flex items-center gap-4 text-left">
                 <img
                   src={savedProduct.imageUrl}
                   alt={savedProduct.name}
@@ -966,7 +1389,7 @@ export function BarcodePhotoCatalogModal({
                   <p className="font-semibold text-sm text-[#17201B] truncate">{savedProduct.name}</p>
                   <p className="text-xs font-mono text-[#047857]">{savedProduct.barcode}</p>
                   <p className="text-xs font-semibold text-[#14452F] tabular-nums mt-0.5">
-                    {formatKES(savedProduct.sellingPrice)} · Stock {savedProduct.availableQuantity}
+                    {formatKES(savedProduct.discountedPrice ?? savedProduct.sellingPrice)} · Stock {savedProduct.availableQuantity}
                   </p>
                 </div>
               </div>

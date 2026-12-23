@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Heart, MapPin, Plus, Search, Star, X } from 'lucide-react';
+import { Heart, MapPin, Plus, ScanBarcode, Search, Star, X } from 'lucide-react';
 import type { Branch, Category, ProductReview, PublicProduct } from '../shared/types';
 import { api } from '../lib/api';
 import { formatKES } from '../utils/commerce';
@@ -11,6 +11,7 @@ import {
 } from '../utils/audiences';
 import { getEffectiveMarketTier, MARKET_TIER_MAP, MARKET_TIERS } from '../utils/marketTiers';
 import { ProductCard } from './ProductCard';
+import { PublicBarcodeLookupModal } from './PublicBarcodeLookupModal';
 
 interface ShopViewProps {
   mode: 'shop' | 'categories';
@@ -20,6 +21,7 @@ interface ShopViewProps {
   initialCategory: string;
   initialAudience?: string;
   initialTier?: string;
+  initialQuery?: string;
   wishlistIds: string[];
   onAdd: (product: PublicProduct, variationId?: string) => void;
   onToggleWishlist: (productId: string) => void;
@@ -35,13 +37,14 @@ export function ShopView({
   initialCategory,
   initialAudience = 'all',
   initialTier = 'all',
+  initialQuery = '',
   wishlistIds,
   onAdd,
   onToggleWishlist,
   onOpenDetail,
   onSelectCategoryMode,
 }: ShopViewProps) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [categoryId, setCategoryId] = useState(initialCategory || 'all');
   const [subcategory, setSubcategory] = useState('all');
   const [brand, setBrand] = useState('all');
@@ -52,6 +55,7 @@ export function ShopView({
   const [sort, setSort] = useState<'featured' | 'price_asc' | 'price_desc' | 'bestseller' | 'newest'>('featured');
   const [inStockOnly, setInStockOnly] = useState(false);
   const [discountedOnly, setDiscountedOnly] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   useEffect(() => {
     setCategoryId(initialCategory || 'all');
@@ -65,6 +69,10 @@ export function ShopView({
   useEffect(() => {
     setTier(initialTier || 'all');
   }, [initialTier]);
+
+  useEffect(() => {
+    setQuery(initialQuery || '');
+  }, [initialQuery]);
 
   const subcategories = useMemo(() => {
     const scope = categoryId === 'all' ? products : products.filter((p) => p.categoryId === categoryId);
@@ -217,9 +225,17 @@ export function ShopView({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search name, brand, SKU, barcode"
               aria-label="Search products"
-              className="h-10 pl-9 pr-3 w-80 max-w-full rounded-lg border border-[#E0E7E2] bg-white text-sm text-[#17201B] focus:border-[#14452F]"
+              className="h-10 pl-9 pr-3 w-72 max-w-full rounded-lg border border-[#E0E7E2] bg-white text-sm text-[#17201B] focus:border-[#14452F]"
             />
           </div>
+          <button
+            type="button"
+            onClick={() => setScannerOpen(true)}
+            className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg bg-[#14452F] text-white text-xs font-semibold hover:bg-[#1A563B] transition-colors cursor-pointer"
+          >
+            <ScanBarcode className="w-4 h-4 text-[#34D399]" />
+            <span>Scan Barcode</span>
+          </button>
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as typeof sort)}
@@ -420,6 +436,12 @@ export function ShopView({
           ))}
         </div>
       )}
+      <PublicBarcodeLookupModal
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onAddToCart={(p) => onAdd(p)}
+        onOpenDetail={onOpenDetail}
+      />
     </section>
   );
 }

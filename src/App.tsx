@@ -22,6 +22,7 @@ import { GmailDigestsView } from './components/GmailDigestsView';
 import { DashboardsHubView, type DashboardRole } from './components/DashboardsHubView';
 import { HirePurchaseView } from './components/HirePurchaseView';
 import { FestiveSparklesOverlay, FestiveTopStrip } from './components/FestiveSeason';
+import { MobileBottomNav } from './components/MobileBottomNav';
 
 export default function App() {
   const [route, setRoute] = useState<AppRoute>('home');
@@ -29,6 +30,7 @@ export default function App() {
   const [shopCategory, setShopCategory] = useState<string>('all');
   const [shopAudience, setShopAudience] = useState<string>('all');
   const [shopTier, setShopTier] = useState<string>('all');
+  const [shopQuery, setShopQuery] = useState<string>('');
   const [policyTab, setPolicyTab] = useState<string>('delivery');
   const [trackOrderNum, setTrackOrderNum] = useState<string | undefined>(undefined);
 
@@ -151,7 +153,7 @@ export default function App() {
   const navigate = useCallback(
     (
       target: AppRoute,
-      opts?: { category?: string; audience?: string; tier?: string; policyTab?: string; dashboardRole?: DashboardRole }
+      opts?: { category?: string; audience?: string; tier?: string; query?: string; policyTab?: string; dashboardRole?: DashboardRole }
     ) => {
       if (opts?.category) setShopCategory(opts.category);
       else if (target === 'shop' && !opts?.category) setShopCategory('all');
@@ -159,6 +161,8 @@ export default function App() {
       else if (target === 'shop' && !opts?.audience) setShopAudience('all');
       if (opts?.tier) setShopTier(opts.tier);
       else if (target === 'shop' && !opts?.tier) setShopTier('all');
+      if (typeof opts?.query === 'string') setShopQuery(opts.query);
+      else if (target === 'shop') setShopQuery('');
       if (opts?.policyTab) setPolicyTab(opts.policyTab);
       if (target === 'admin') {
         setDashboardRole('admin');
@@ -351,7 +355,7 @@ export default function App() {
         onOpenCart={() => setCartOpen(true)}
       />
 
-      <main className="flex-1">
+      <main className="flex-1 pb-20 md:pb-0">
         {loadingStore && route === 'home' ? (
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6">
             <div className="h-96 rounded-2xl bg-white border border-[#E0E7E2] animate-pulse" />
@@ -392,6 +396,7 @@ export default function App() {
                 initialCategory={shopCategory}
                 initialAudience={shopAudience}
                 initialTier={shopTier}
+                initialQuery={shopQuery}
                 wishlistIds={wishlistIds}
                 onAdd={handleAddToCart}
                 onToggleWishlist={handleToggleWishlist}
@@ -526,11 +531,18 @@ export default function App() {
         onToggleWishlist={handleToggleWishlist}
       />
 
+      <MobileBottomNav
+        route={route}
+        cartCount={cartCount}
+        onNavigate={navigate}
+        onOpenCart={() => setCartOpen(true)}
+      />
+
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[#14452F] text-white text-sm font-medium shadow-lg"
+          className="fixed bottom-20 md:bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[#168447] text-white text-sm font-medium shadow-lg"
         >
           {toast}
         </div>

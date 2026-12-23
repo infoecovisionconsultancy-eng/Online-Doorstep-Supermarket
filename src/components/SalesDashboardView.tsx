@@ -18,7 +18,7 @@ import type { Branch, Order, OrderStatus, PaymentMethod, PublicProduct } from '.
 import { api } from '../lib/api';
 import { formatKES } from '../utils/commerce';
 
-const LOGO_URL = '/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png';
+const LOGO_URL = '/assets/brand/doorstep-trolley-logo.png';
 
 type SalesTab = 'pos' | 'prep' | 'lookup' | 'history';
 
@@ -171,7 +171,7 @@ export function SalesDashboardView({ onStorefrontChanged, onNotify }: SalesDashb
   if (loading && !summary) {
     return (
       <div className="bg-white border border-slate-200 rounded-2xl p-10 text-sm text-[#475569]">
-        Loading Sales Person Dashboard…
+        Loading Sales Dashboard…
       </div>
     );
   }
@@ -192,7 +192,7 @@ export function SalesDashboardView({ onStorefrontChanged, onNotify }: SalesDashb
           />
           <div>
             <p className="text-xs font-semibold text-[#BAE6FD]">Cashier &amp; Sales Attendant Workspace · Kenya-wide Orders</p>
-            <h2 className="mt-0.5 font-display text-2xl sm:text-3xl font-bold">Sales Person Dashboard</h2>
+            <h2 className="mt-0.5 font-display text-2xl sm:text-3xl font-bold">Sales Dashboard</h2>
             <p className="text-xs text-white/85 mt-0.5">
               Fast counter checkout, order packing, and read-only price &amp; stock lookup across Nairobi dispatch hubs.
             </p>

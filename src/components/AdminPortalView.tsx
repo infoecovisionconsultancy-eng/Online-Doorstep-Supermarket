@@ -16,7 +16,6 @@ import {
   BarChart3,
   Boxes,
   CalendarClock,
-  Camera,
   CheckCircle2,
   DollarSign,
   Download,
@@ -71,8 +70,14 @@ import { RiderGpsControlPanel } from './RiderGpsControlPanel';
 import { SecurityCenterTab } from './SecurityCenterTab';
 import { AdminHirePurchaseTab } from './AdminHirePurchaseTab';
 import { summarizeMarketTiers } from '../utils/marketTiers';
+import {
+  buildSalesReportCsv,
+  summarizeEcosystemUsers,
+  summarizeSalesByPeriod,
+  type ReportPeriod,
+} from '../utils/reporting';
 
-const LOGO_URL = '/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png';
+const LOGO_URL = '/assets/brand/doorstep-trolley-logo.png';
 const CATEGORY_COLORS = ['#059669', '#2563EB', '#0D9488', '#D97706', '#7C3AED', '#E11D48', '#0284C7', '#EA580C'];
 
 type AdminTab =
@@ -130,6 +135,7 @@ interface AdminPortalViewProps {
 export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalViewProps) {
   const [tab, setTab] = useState<AdminTab>('overview');
   const [dateDays, setDateDays] = useState(0);
+  const [reportPeriod, setReportPeriod] = useState<ReportPeriod>('weekly');
   const [loading, setLoading] = useState(true);
   const [securityStatus, setSecurityStatus] = useState<AdminSecurityStatus | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
@@ -502,8 +508,8 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
 
   return (
     <section className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-2">
-      {/* Vivid Admin Header Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-[#14452F] via-[#0F766E] to-[#1E3A8A] text-white p-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+      {/* Branded Admin Header Banner */}
+      <div className="rounded-2xl bg-gradient-to-r from-[#168447] via-[#116A39] to-[#202A24] text-white p-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
         <div className="flex items-center gap-4">
           <img
             src={LOGO_URL}
@@ -511,10 +517,12 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
             className="w-16 h-16 rounded-full object-contain bg-white p-0.5 shrink-0 shadow-xs"
           />
           <div>
-            <p className="text-xs font-semibold text-[#A7F3D0]">Central Nairobi Supermarket Operations</p>
+            <p className="text-xs font-semibold text-[#FDE08D]">
+              Your Needs, Our Priority — Delivered to Your Doorstep.
+            </p>
             <h1 className="font-display text-2xl sm:text-3xl font-bold">Admin, POS &amp; Logistics</h1>
             <p className="text-xs text-white/85 mt-0.5">
-              Kilimani Flagship · Westlands Hub · Karen &amp; Lang’ata Hub
+              Kilimani Flagship · Westlands Hub · Karen &amp; Lang’ata Hub · 10 Kenyan Counties
             </p>
           </div>
         </div>
@@ -522,10 +530,10 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
           <button
             type="button"
             onClick={() => setScannerOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F59E0B] text-[#0F172A] text-xs font-bold hover:bg-[#FBBF24] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F3A712] text-[#202A24] text-xs font-bold hover:bg-[#DD940B] cursor-pointer"
           >
-            <Camera className="w-3.5 h-3.5" />
-            <span>Scan &amp; Photo Add</span>
+            <ScanBarcode className="w-3.5 h-3.5" />
+            <span>Pro Barcode Scanner</span>
           </button>
           <button
             type="button"
@@ -623,53 +631,53 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
                   {
-                    label: 'Net Sales Revenue',
+                    label: 'Total Sales (KSh)',
                     value: formatKES(overview.finance.netSalesRevenue),
-                    sub: `${overview.finance.orderCount} valid Kenya orders`,
-                    bar: 'bg-[#059669]',
-                    well: 'bg-[#ECFDF5]',
-                    iconColor: 'text-[#059669]',
-                    valueColor: 'text-[#065F46]',
+                    sub: `${overview.finance.orderCount} valid orders`,
+                    bar: 'bg-[#168447]',
+                    well: 'bg-[#E6F3EC]',
+                    iconColor: 'text-[#168447]',
+                    valueColor: 'text-[#116A39]',
                     icon: DollarSign,
                   },
                   {
-                    label: 'Gross Profit',
-                    value: formatKES(overview.finance.grossProfit),
-                    sub: `${overview.finance.grossMarginPct}% gross margin`,
-                    bar: 'bg-[#2563EB]',
-                    well: 'bg-[#EFF6FF]',
-                    iconColor: 'text-[#2563EB]',
-                    valueColor: 'text-[#1E3A8A]',
-                    icon: TrendingUp,
+                    label: 'Total Orders',
+                    value: overview.counts.totalOrders.toLocaleString('en-KE'),
+                    sub: `${overview.counts.pendingOrders} pending · ${overview.counts.completedOrders} completed`,
+                    bar: 'bg-[#F3A712]',
+                    well: 'bg-[#FEF3C7]',
+                    iconColor: 'text-[#B45309]',
+                    valueColor: 'text-[#202A24]',
+                    icon: ShoppingCart,
                   },
                   {
-                    label: 'Est. Net Operating Profit',
-                    value: formatKES(overview.finance.netOperatingProfit),
-                    sub: `After ${formatKES(overview.finance.operatingExpenses)} expenses`,
-                    bar: 'bg-[#0D9488]',
+                    label: 'Customers',
+                    value: overview.counts.totalCustomers.toLocaleString('en-KE'),
+                    sub: 'Registered shopper accounts',
+                    bar: 'bg-[#0F766E]',
                     well: 'bg-[#F0FDFA]',
-                    iconColor: 'text-[#0D9488]',
+                    iconColor: 'text-[#0F766E]',
                     valueColor: 'text-[#115E59]',
-                    icon: CheckCircle2,
+                    icon: Users,
                   },
                   {
-                    label: 'Inventory Value',
-                    value: formatKES(overview.counts.inventoryValue),
+                    label: 'Products',
+                    value: overview.counts.totalProducts.toLocaleString('en-KE'),
                     sub: `${overview.counts.lowStockCount} low-stock alert(s)`,
-                    bar: 'bg-[#D97706]',
-                    well: 'bg-[#FFFBEB]',
-                    iconColor: 'text-[#D97706]',
-                    valueColor: 'text-[#92400E]',
-                    icon: AlertTriangle,
+                    bar: 'bg-[#202A24]',
+                    well: 'bg-[#F1F5F3]',
+                    iconColor: 'text-[#202A24]',
+                    valueColor: 'text-[#202A24]',
+                    icon: Package,
                   },
                 ].map((kpi) => {
                   const Icon = kpi.icon;
                   return (
-                    <div key={kpi.label} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+                    <div key={kpi.label} className="bg-white border border-[#DDE7E0] rounded-xl overflow-hidden shadow-xs">
                       <div className={`h-1 ${kpi.bar}`} />
                       <div className="p-5">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-xs font-semibold text-[#475569]">{kpi.label}</p>
+                          <p className="text-xs font-semibold text-[#526158]">{kpi.label}</p>
                           <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${kpi.well}`}>
                             <Icon className={`w-4 h-4 ${kpi.iconColor}`} />
                           </div>
@@ -677,12 +685,173 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
                         <p className={`mt-2 font-display text-2xl sm:text-3xl font-bold tabular-nums ${kpi.valueColor}`}>
                           {kpi.value}
                         </p>
-                        <p className="mt-1 text-xs text-[#64748B] tabular-nums">{kpi.sub}</p>
+                        <p className="mt-1 text-xs text-[#526158] tabular-nums">{kpi.sub}</p>
                       </div>
                     </div>
                   );
                 })}
               </div>
+
+              {/* Financial Health Snapshot */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                {[
+                  { label: 'Gross Profit', value: formatKES(overview.finance.grossProfit), sub: `${overview.finance.grossMarginPct}% margin`, icon: TrendingUp },
+                  { label: 'Est. Net Operating Profit', value: formatKES(overview.finance.netOperatingProfit), sub: `After ${formatKES(overview.finance.operatingExpenses)} opex`, icon: CheckCircle2 },
+                  { label: 'Inventory Value', value: formatKES(overview.counts.inventoryValue), sub: `${overview.counts.lowStockCount} below min stock`, icon: AlertTriangle },
+                  { label: 'Avg Order Value', value: formatKES(overview.finance.averageOrderValue), sub: `${overview.counts.cancelledOrders} cancelled`, icon: Wallet },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div key={item.label} className="bg-[#F8FAF8] border border-[#DDE7E0] rounded-xl p-4 flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-[11px] font-semibold text-[#526158]">{item.label}</p>
+                        <p className="mt-1 font-display text-lg font-bold text-[#202A24] tabular-nums">{item.value}</p>
+                        <p className="text-[11px] text-[#526158] tabular-nums">{item.sub}</p>
+                      </div>
+                      <Icon className="w-4 h-4 text-[#168447] shrink-0 mt-0.5" />
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* 4-User Ecosystem & M-Pesa Daraja Readiness */}
+              {data && (() => {
+                const eco = summarizeEcosystemUsers({
+                  customersCount: overview.counts.totalCustomers,
+                  staff: data.staff,
+                  riders: data.riders,
+                });
+                const periodReport = summarizeSalesByPeriod(data.orders, reportPeriod);
+                const handleDownloadPeriodCsv = () => {
+                  const csv = buildSalesReportCsv(data.orders, reportPeriod);
+                  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `online-doorstep-sales-${reportPeriod}.csv`;
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  URL.revokeObjectURL(url);
+                  onNotify(`Downloaded ${periodReport.label} CSV report.`);
+                };
+                return (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      {[
+                        { label: 'Customers', count: eco.customers, sub: 'Shop, pay & track orders', action: () => setTab('orders'), cta: 'View orders' },
+                        { label: 'Administrators', count: eco.admins, sub: 'Pricing, stock & finance', action: () => setTab('staff'), cta: 'Manage staff' },
+                        { label: 'Store Attendants', count: eco.attendants, sub: 'POS, prep & packaging', action: () => setTab('pos'), cta: 'Open POS' },
+                        { label: 'Delivery Personnel', count: eco.riders, sub: `${eco.ridersAvailable} free · ${eco.ridersOnDelivery} on route`, action: () => setTab('delivery'), cta: 'Dispatch' },
+                      ].map((roleCard) => (
+                        <button
+                          key={roleCard.label}
+                          type="button"
+                          onClick={roleCard.action}
+                          className="text-left bg-white border border-[#DDE7E0] hover:border-[#168447] rounded-xl p-4 transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-xs font-semibold text-[#526158]">{roleCard.label}</p>
+                            <span className="font-display text-xl font-bold text-[#168447] tabular-nums">{roleCard.count}</span>
+                          </div>
+                          <p className="mt-1 text-[11px] text-[#526158]">{roleCard.sub}</p>
+                          <p className="mt-2 text-[11px] font-semibold text-[#168447]">{roleCard.cta} →</p>
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Daily / Weekly / Monthly Sales Report */}
+                    <div className="bg-white border border-[#DDE7E0] rounded-2xl p-5 shadow-xs space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <h3 className="font-display text-sm font-bold text-[#202A24]">
+                            Daily, Weekly &amp; Monthly Sales Reports
+                          </h3>
+                          <p className="text-xs text-[#526158]">
+                            {periodReport.label} · excludes cancelled, returned, and refunded orders.
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="inline-flex rounded-lg border border-[#DDE7E0] bg-[#F8FAF8] p-0.5">
+                            {(['daily', 'weekly', 'monthly'] as const).map((p) => (
+                              <button
+                                key={p}
+                                type="button"
+                                onClick={() => setReportPeriod(p)}
+                                className={`px-3 py-1.5 rounded-md text-xs font-semibold capitalize cursor-pointer transition-colors ${
+                                  reportPeriod === p ? 'bg-[#168447] text-white' : 'text-[#526158] hover:text-[#168447]'
+                                }`}
+                              >
+                                {p}
+                              </button>
+                            ))}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={handleDownloadPeriodCsv}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#202A24] text-white text-xs font-semibold hover:bg-[#314037] cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Download CSV</span>
+                          </button>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 text-xs tabular-nums">
+                        <div className="rounded-xl bg-[#F8FAF8] border border-[#DDE7E0] p-3">
+                          <p className="text-[#526158]">Valid Orders</p>
+                          <p className="mt-1 font-display text-lg font-bold text-[#202A24]">{periodReport.orderCount}</p>
+                          <p className="text-[11px] text-[#526158]">{periodReport.onlineCount} online · {periodReport.posCount} POS</p>
+                        </div>
+                        <div className="rounded-xl bg-[#F8FAF8] border border-[#DDE7E0] p-3">
+                          <p className="text-[#526158]">Gross Sales</p>
+                          <p className="mt-1 font-display text-lg font-bold text-[#168447]">{formatKES(periodReport.grossSalesKES)}</p>
+                          <p className="text-[11px] text-[#526158]">{periodReport.paidOrderCount} paid/settled</p>
+                        </div>
+                        <div className="rounded-xl bg-[#F8FAF8] border border-[#DDE7E0] p-3">
+                          <p className="text-[#526158]">Gross Profit</p>
+                          <p className="mt-1 font-display text-lg font-bold text-[#202A24]">{formatKES(periodReport.grossProfitKES)}</p>
+                          <p className="text-[11px] text-[#526158]">{periodReport.grossMarginPct}% margin</p>
+                        </div>
+                        <div className="rounded-xl bg-[#F8FAF8] border border-[#DDE7E0] p-3">
+                          <p className="text-[#526158]">Avg Order Value</p>
+                          <p className="mt-1 font-display text-lg font-bold text-[#202A24]">{formatKES(periodReport.avgOrderValueKES)}</p>
+                          <p className="text-[11px] text-[#526158]">Delivery: {formatKES(periodReport.deliveryFeesKES)}</p>
+                        </div>
+                        <div className="rounded-xl bg-[#F8FAF8] border border-[#DDE7E0] p-3 col-span-2 lg:col-span-1">
+                          <p className="text-[#526158]">By Payment</p>
+                          <p className="mt-1 text-[11px] text-[#202A24]">M-Pesa: <strong>{formatKES(periodReport.paymentBreakdown.mpesa)}</strong></p>
+                          <p className="text-[11px] text-[#526158]">COD: {formatKES(periodReport.paymentBreakdown.cod)} · Bank: {formatKES(periodReport.paymentBreakdown.bank_transfer)}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* M-Pesa Daraja Readiness Callout */}
+                    <div className={`rounded-xl border p-4 flex flex-wrap items-center justify-between gap-3 text-xs ${
+                      data.mpesaConfigured
+                        ? 'bg-[#E6F3EC] border-[#A7D7BA] text-[#116A39]'
+                        : 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]'
+                    }`}>
+                      <div>
+                        <p className="font-bold">
+                          {data.mpesaConfigured
+                            ? 'M-Pesa Daraja credentials configured on server'
+                            : 'M-Pesa Daraja running in sandbox mode (production callback pending Cloud Run)'}
+                        </p>
+                        <p className="mt-0.5 opacity-90">
+                          Daraja keys remain strictly server-side. Verify live Safaricom callbacks on your deployed HTTPS Cloud Run endpoint before enabling real customer charges.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setTab('finance')}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-current/20 font-semibold cursor-pointer shrink-0"
+                      >
+                        Review Payments
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {data && data.products.length > 0 && (() => {
                 const tierRows = summarizeMarketTiers(data.products);
@@ -854,7 +1023,7 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
                       onClick={() => setScannerOpen(true)}
                       className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#14452F] text-white text-xs font-semibold hover:bg-[#1A563B] cursor-pointer whitespace-nowrap"
                     >
-                      <Camera className="w-3.5 h-3.5" /> Scan &amp; Photo Add
+                      <ScanBarcode className="w-3.5 h-3.5" /> Pro Barcode Scanner
                     </button>
                     <select value={posBranch} onChange={(e) => setPosBranch(e.target.value)} className="h-9 px-2 rounded-lg border border-[#E0E7E2] text-xs bg-white">
                       {data.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
@@ -1590,19 +1759,19 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
           {tab === 'roadmap' && (
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                { n: '01', title: 'Customer website and branding', status: 'Live', desc: 'Homepage, 16 aisles, product catalogue, responsive shopping.' },
-                { n: '02', title: 'Accounts and database', status: 'Live', desc: 'Registration, login, server-backed store, wishlist, shopping cart.' },
-                { n: '03', title: 'Orders and payments', status: 'Sandbox ready', desc: '6-step checkout, M-Pesa Daraja sandbox, COD & bank verification.' },
-                { n: '04', title: 'Inventory and POS', status: 'Live', desc: 'Stock movements, low-stock alerts, barcode lookup & POS checkout.' },
-                { n: '05', title: 'Delivery management', status: 'Live', desc: '24 zones across 10 Kenyan counties, landmark directory, freight dispatch, GPS tracking & PIN confirmation.' },
-                { n: '06', title: 'Administration and finance', status: 'Live', desc: '11-role RBAC, P&L report, expenses, Recharts analytics & CSV export.' },
-                { n: '07', title: 'Android installation', status: 'PWA ready', desc: 'Manifest, icon & service worker ready. Native APK not compiled in web container.' },
-                { n: '08', title: 'Testing and deployment', status: 'Verified', desc: 'Unit tests, TypeScript check, audit logs & production build.' },
+                { n: '01', title: 'Customer website & branding', status: 'Live', desc: 'Fresh green #168447 & gold #F3A712 identity, packed trolley logo, 20 aisles, best sellers, offers, new arrivals & festive 2027 showcase.' },
+                { n: '02', title: 'Accounts & backend store', status: 'Live (JSON store)', desc: 'Email OTP signup, wishlist, orders, and server-side store active. Supabase/PostgreSQL migration remains an external next phase.' },
+                { n: '03', title: 'Orders, Lipa Mdogo Mdogo & M-Pesa', status: 'Sandbox ready', desc: 'Checkout, 4/5-month Lipa Mdogo Mdogo quotes/receipts, bank & COD live. Production Safaricom Daraja callback pending Cloud Run deployment.' },
+                { n: '04', title: 'Pro Barcode, Inventory & POS', status: 'Live', desc: 'Multi-format ZXing barcode scanner, stock movements, low-stock alerts, demand tiers & Sales Dashboard counter POS.' },
+                { n: '05', title: 'Delivery management', status: 'Live', desc: '24 zones across 10 Kenyan counties, distance transport fees, rider assignment, GPS tracking & PIN confirmation.' },
+                { n: '06', title: 'Admin KPIs & Sales Reports', status: 'Live', desc: '11-role RBAC, Daily/Weekly/Monthly reports, formula-safe CSV export, 4-user ecosystem view & P&L analytics.' },
+                { n: '07', title: 'Android mobile experience', status: 'PWA + Bottom Nav', desc: 'Persistent mobile bottom nav (Home/Shop/Cart/Orders/Account), manifest & service worker ready. Native Capacitor APK pending build.' },
+                { n: '08', title: 'Testing & Security Hardening', status: 'Verified', desc: 'Automated unit tests, TypeScript check, audit logs, protected admin APIs & production Vite bundle.' },
               ].map((phase) => (
-                <div key={phase.n} className="bg-white border border-[#E0E7E2] rounded-xl p-5">
-                  <p className="font-mono text-xs text-[#1F6E4A]">{phase.n} · {phase.status}</p>
-                  <h3 className="mt-1 font-display text-base font-bold text-[#17201B]">{phase.title}</h3>
-                  <p className="mt-1.5 text-xs text-[#55635B] leading-relaxed">{phase.desc}</p>
+                <div key={phase.n} className="bg-white border border-[#DDE7E0] rounded-xl p-5">
+                  <p className="font-mono text-xs text-[#168447] font-semibold">{phase.n} · {phase.status}</p>
+                  <h3 className="mt-1 font-display text-base font-bold text-[#202A24]">{phase.title}</h3>
+                  <p className="mt-1.5 text-xs text-[#526158] leading-relaxed">{phase.desc}</p>
                 </div>
               ))}
             </div>

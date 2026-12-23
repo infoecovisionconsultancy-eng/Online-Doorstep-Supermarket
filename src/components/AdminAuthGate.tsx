@@ -18,7 +18,7 @@ import {
   generateStrongPassword,
 } from '../utils/security';
 
-const LOGO_URL = '/assets/aistudio/online_doorstep_supermarket_logo_768px_631e61e8.png';
+const LOGO_URL = '/assets/brand/doorstep-trolley-logo.png';
 
 const STRENGTH_COLORS = [
   'bg-slate-200',

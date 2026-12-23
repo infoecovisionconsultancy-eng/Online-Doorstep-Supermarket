@@ -8,15 +8,21 @@
   --color-forest-950: #0B261A;
   --color-forest-900: #14452F;
   --color-forest-800: #1A563B;
-  --color-forest-700: #1F6E4A;
-  --color-forest-100: #E6F0EA;
-  --color-forest-50: #F2F7F4;
+  --color-forest-700: #168447;
+  --color-forest-100: #E6F3EC;
+  --color-forest-50: #F2F8F4;
+
+  --color-brand-green: #168447;
+  --color-brand-green-dark: #116A39;
+  --color-brand-gold: #F3A712;
+  --color-brand-gold-hover: #DD940B;
+  --color-brand-charcoal: #202A24;
 
   --color-canvas: #F8FAF8;
   --color-surface: #FFFFFF;
-  --color-ink: #17201B;
-  --color-muted: #55635B;
-  --color-hairline: #E0E7E2;
+  --color-ink: #202A24;
+  --color-muted: #526158;
+  --color-hairline: #DDE7E0;
 }
 
 @layer base {
@@ -144,8 +150,24 @@
   animation-iteration-count: infinite;
 }
 
+@keyframes barcode-laser {
+  0%, 100% {
+    top: 16%;
+    opacity: 0.7;
+  }
+  50% {
+    top: 82%;
+    opacity: 1;
+  }
+}
+
+.barcode-laser-line {
+  animation: barcode-laser 1.9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .festive-particle {
+  .festive-particle,
+  .barcode-laser-line {
     display: none;
   }
   *, *::before, *::after {
