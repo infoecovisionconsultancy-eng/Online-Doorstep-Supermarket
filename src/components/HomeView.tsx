@@ -4,6 +4,7 @@ import type { Category, DeliveryZone, PublicProduct } from '../shared/types';
 import type { AppRoute } from './Header';
 import { ProductCard } from './ProductCard';
 import { FestiveSeasonShowcase } from './FestiveSeason';
+import { DoorstepReelsShowcase } from './DoorstepReelsShowcase';
 import { KenyaEcosystemShowcase } from './KenyaEcosystemShowcase';
 import { pickHomeHighlights } from '../utils/reporting';
 
@@ -668,6 +669,9 @@ export function HomeView({
           ))}
         </div>
       </section>
+
+      {/* Spotlight Reels: Affordable Charges, Quality Standards & Diaspora Bridge */}
+      <DoorstepReelsShowcase onNavigate={onNavigate} />
 
       {/* Kenya Digital Commerce Ecosystem & Supermarket Benchmarks */}
       <KenyaEcosystemShowcase />
