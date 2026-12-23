@@ -340,7 +340,7 @@ const COMPARISON_ROWS: Array<{
   doorstep: string;
 }> = [
   { feature: 'Online shopping', carrefour: 'Yes', naivas: 'Yes', quickmart: 'Yes', doorstep: 'Yes' },
-  { feature: 'Grocery categories', carrefour: 'Yes', naivas: 'Yes', quickmart: 'Yes', doorstep: '20 Aisles' },
+  { feature: 'Grocery categories', carrefour: 'Yes', naivas: 'Yes', quickmart: 'Yes', doorstep: '26 Aisles' },
   { feature: 'Mobile app / PWA', carrefour: 'Yes', naivas: 'Yes', quickmart: 'Q-Soko', doorstep: 'Web + Mobile' },
   { feature: 'M-Pesa checkout', carrefour: 'Supported', naivas: 'Verify at checkout', quickmart: 'Yes', doorstep: 'Daraja STK' },
   { feature: 'Home delivery', carrefour: 'Yes', naivas: 'Yes', quickmart: 'Yes', doorstep: '10 Counties' },

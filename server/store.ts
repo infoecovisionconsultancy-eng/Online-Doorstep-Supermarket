@@ -484,6 +484,36 @@ export function getStore(): DatabaseState {
             migrated = true;
           }
         }
+        // Idempotently add new school & electronics departments to existing stores
+        const schoolDeptCatIds = new Set((parsed.categories ?? []).map((c) => c.id));
+        const newDeptIds = new Set([
+          'cat-uniforms',
+          'cat-lab',
+          'cat-books',
+          'cat-smart-tvs',
+          'cat-woofers',
+          'cat-cyber-cafe',
+        ]);
+        for (const c of INITIAL_CATEGORIES) {
+          if (newDeptIds.has(c.id) && !schoolDeptCatIds.has(c.id)) {
+            parsed.categories.push({ ...c });
+            migrated = true;
+          }
+        }
+        const schoolDeptSupIds = new Set((parsed.suppliers ?? []).map((s) => s.id));
+        for (const sup of EXTENDED_SUPPLIERS) {
+          if (!schoolDeptSupIds.has(sup.id)) {
+            parsed.suppliers.push({ ...sup });
+            migrated = true;
+          }
+        }
+        const schoolDeptProductNames = new Set((parsed.products ?? []).map((p) => p.name.toLowerCase()));
+        for (const sp of buildSeedProducts()) {
+          if (newDeptIds.has(sp.categoryId) && !schoolDeptProductNames.has(sp.name.toLowerCase())) {
+            parsed.products.push(sp);
+            migrated = true;
+          }
+        }
         cachedState = parsed;
         if (migrated) persistStore();
         return cachedState;

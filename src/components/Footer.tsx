@@ -117,7 +117,7 @@ export function Footer({
   const catalogLabel =
     productCount > 0 && categoryCount > 0
       ? `${productCount} items across ${categoryCount} aisles`
-      : '20 curated supermarket aisles';
+      : '26 curated supermarket aisles';
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -350,6 +350,12 @@ export function Footer({
               { label: 'Phones & Laptops', action: () => onNavigate('shop', { category: 'cat-phones' }) },
               { label: 'Power Cables', action: () => onNavigate('shop', { category: 'cat-cables' }) },
               { label: 'Music & Band Gear', action: () => onNavigate('shop', { category: 'cat-music' }) },
+              { label: 'School Uniforms', action: () => onNavigate('shop', { category: 'cat-uniforms' }) },
+              { label: 'Lab Test Apparatus', action: () => onNavigate('shop', { category: 'cat-lab' }) },
+              { label: 'Books & Textbooks', action: () => onNavigate('shop', { category: 'cat-books' }) },
+              { label: 'Smart Televisions', action: () => onNavigate('shop', { category: 'cat-smart-tvs' }) },
+              { label: 'Woofers & Hoofers', action: () => onNavigate('shop', { category: 'cat-woofers' }) },
+              { label: 'Cyber Café Gear', action: () => onNavigate('shop', { category: 'cat-cyber-cafe' }) },
               { label: 'Lipa Mdogo Mdogo', action: () => onNavigate('hire-purchase') },
             ].map((link) => (
               <li key={link.label}>

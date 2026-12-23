@@ -39,6 +39,12 @@ export const IMG_3D_ACCESSORIES = '/src/assets/images/cat_3d_accessories_1797846
 export const IMG_3D_SPORTS = '/src/assets/images/cat_3d_sports_1797846856886.jpg';
 export const IMG_3D_CABLES = '/src/assets/images/cat_3d_power_cables_1797848467375.jpg';
 export const IMG_3D_MUSIC = '/src/assets/images/cat_3d_music_band_1797848469070.jpg';
+export const IMG_UNIFORMS = '/src/assets/images/cat_school_uniforms_1798022523622.jpg';
+export const IMG_LAB = '/src/assets/images/cat_lab_apparatus_1798022522785.jpg';
+export const IMG_BOOKS = '/src/assets/images/cat_books_textbooks_1798022525934.jpg';
+export const IMG_SMART_TVS = '/src/assets/images/cat_smart_tvs_1798022781693.jpg';
+export const IMG_WOOFERS = '/src/assets/images/cat_woofers_hoofers_1798022780372.jpg';
+export const IMG_CYBER_CAFE = '/src/assets/images/cat_cyber_cafe_electronics_1798022781046.jpg';
 
 export interface StoredCustomer extends CustomerProfile {
   passwordHash: string;
@@ -139,6 +145,12 @@ export const INITIAL_CATEGORIES: Category[] = [
   { id: 'cat-sports', slug: 'sports-and-fitness', name: 'Sports & Fitness', description: 'Footballs, basketballs, dumbbells, yoga mats, and running gear for Kenyan schools, clubs & citizens.', imageUrl: IMG_3D_SPORTS, iconKey: 'dumbbell', sortOrder: 18 },
   { id: 'cat-cables', slug: 'power-cables-and-electricals', name: 'Power Cables & Electricals', description: 'Surge strips, heavy-duty reels, USB-C power cords, copper wiring rolls, solar DC & generator cables.', imageUrl: IMG_3D_CABLES, iconKey: 'zap', sortOrder: 19 },
   { id: 'cat-music', slug: 'music-and-band-equipment', name: 'Music & Band Equipment', description: 'Guitars, keyboards, drum kits, PA speakers, wireless mics & school/church band gear across Kenya.', imageUrl: IMG_3D_MUSIC, iconKey: 'music', sortOrder: 20 },
+  { id: 'cat-uniforms', slug: 'school-uniforms', name: 'School Uniforms', description: 'White cotton shirts, navy knit sweaters, pleated skirts, grey trousers, ties, socks & leather school shoes across Kenya.', imageUrl: IMG_UNIFORMS, iconKey: 'shirt', sortOrder: 21 },
+  { id: 'cat-lab', slug: 'lab-test-apparatus', name: 'Lab Test Apparatus', description: 'Borosilicate beakers, flasks, test tubes, vernier calipers, safety goggles & student microscopes for school and college labs.', imageUrl: IMG_LAB, iconKey: 'flask', sortOrder: 22 },
+  { id: 'cat-books', slug: 'books-and-textbooks', name: 'Books & Textbooks', description: 'Kenyan curriculum textbooks, dictionaries, revision guides, exercise books, storybooks & geometry sets.', imageUrl: IMG_BOOKS, iconKey: 'book-open', sortOrder: 23 },
+  { id: 'cat-smart-tvs', slug: 'smart-televisions', name: 'Smart Televisions', description: 'Frameless 32" to 65" HD, Full HD, 4K UHD & QLED Android/Google Smart TVs plus wall mounts delivered across Kenya.', imageUrl: IMG_SMART_TVS, iconKey: 'tv', sortOrder: 24 },
+  { id: 'cat-woofers', slug: 'woofers-and-home-theatre', name: 'Woofers & Home Theatre', description: 'Powerful 2.1, 3.1 & 5.1 subwoofers (hoofers), Bluetooth tower speakers, soundbars & portable bass systems.', imageUrl: IMG_WOOFERS, iconKey: 'speaker', sortOrder: 25 },
+  { id: 'cat-cyber-cafe', slug: 'cyber-cafe-electronics', name: 'Cyber Café Electronics', description: 'Desktop PC bundles, multifunction laser printers, laminators, spiral binders, document scanners, routers & UPS backups.', imageUrl: IMG_CYBER_CAFE, iconKey: 'printer', sortOrder: 26 },
 ];
 
 export const LEGACY_CATEGORY_MAP: Record<string, string> = {
@@ -187,6 +199,12 @@ export const CATEGORY_SUPPLIER_MAP: Record<string, { id: string; name: string }>
   'cat-sports': { id: 'sup-8', name: 'East Africa Sports & Campus Gear' },
   'cat-cables': { id: 'sup-9', name: 'KenVolt Electricals & Cable Depot' },
   'cat-music': { id: 'sup-10', name: 'Savanna Sound & Band Supply KE' },
+  'cat-uniforms': { id: 'sup-11', name: 'Nairobi Schoolwear & Tailors Ltd' },
+  'cat-lab': { id: 'sup-12', name: 'EduSci Lab Apparatus Kenya' },
+  'cat-books': { id: 'sup-13', name: 'Highland Books & Stationery KE' },
+  'cat-smart-tvs': { id: 'sup-14', name: 'VisionPlus & SmartScreen Kenya' },
+  'cat-woofers': { id: 'sup-15', name: 'BassKing Audio & Hoofers KE' },
+  'cat-cyber-cafe': { id: 'sup-16', name: 'CyberTech Bureau & Print Supplies' },
 };
 
 export const EXTENDED_SUPPLIERS: Supplier[] = [
@@ -196,6 +214,12 @@ export const EXTENDED_SUPPLIERS: Supplier[] = [
   { id: 'sup-8', name: 'East Africa Sports & Campus Gear', contactName: 'Faith Njeri', phone: '+254722808080', email: 'orders@easportsgear.co.ke', category: 'Sports, Fitness & School Gear', leadTimeDays: 3, balanceKES: 145000 },
   { id: 'sup-9', name: 'KenVolt Electricals & Cable Depot', contactName: 'George Odhiambo', phone: '+254722909090', email: 'sales@kenvoltcables.co.ke', category: 'Power Cables & Electricals', leadTimeDays: 2, balanceKES: 215000 },
   { id: 'sup-10', name: 'Savanna Sound & Band Supply KE', contactName: 'Grace Mutua', phone: '+254722919191', email: 'info@savannasound.co.ke', category: 'Music & Band Equipment', leadTimeDays: 4, balanceKES: 275000 },
+  { id: 'sup-11', name: 'Nairobi Schoolwear & Tailors Ltd', contactName: 'Peter Kariuki', phone: '+254722929292', email: 'uniforms@nairobischoolwear.co.ke', category: 'School Uniforms', leadTimeDays: 3, balanceKES: 165000 },
+  { id: 'sup-12', name: 'EduSci Lab Apparatus Kenya', contactName: 'Dr. Alice Wambui', phone: '+254722939393', email: 'sales@eduscilab.co.ke', category: 'Lab Test Apparatus', leadTimeDays: 4, balanceKES: 290000 },
+  { id: 'sup-13', name: 'Highland Books & Stationery KE', contactName: 'Samuel Ochieng', phone: '+254722949494', email: 'orders@highlandbooks.co.ke', category: 'Books & Textbooks', leadTimeDays: 2, balanceKES: 178000 },
+  { id: 'sup-14', name: 'VisionPlus & SmartScreen Kenya', contactName: 'Kevin Mutiso', phone: '+254722959595', email: 'orders@smartscreen.co.ke', category: 'Smart Televisions', leadTimeDays: 2, balanceKES: 380000 },
+  { id: 'sup-15', name: 'BassKing Audio & Hoofers KE', contactName: 'Mercy Achieng', phone: '+254722969696', email: 'sales@basskingaudio.co.ke', category: 'Woofers & Home Theatre', leadTimeDays: 2, balanceKES: 245000 },
+  { id: 'sup-16', name: 'CyberTech Bureau & Print Supplies', contactName: 'Daniel Kiprop', phone: '+254722979797', email: 'orders@cybertechke.co.ke', category: 'Cyber Café Electronics', leadTimeDays: 2, balanceKES: 410000 },
 ];
 
 type ProductTuple = [
@@ -373,6 +397,54 @@ const PRODUCT_SPECS: ProductTuple[] = [
   ['Barista Pro Espresso & Cappuccino Maker', 'cat-home', 'Coffee Makers', 'BrewMaster KE', '1 Unit', '6.2kg', 16800, 26500, 23900, 9, 2, IMG_HOUSEHOLD, { n: true, t: true }, '15-bar stainless steel espresso machine with milk frother wand for executive kitchens and boardrooms.'],
   ['Flagship 65-Inch 4K OLED Smart TV', 'cat-electronics', 'Televisions', 'LG / Sony Class', '1 Unit', '24kg', 79000, 118000, 105900, 6, 2, IMG_ELECTRONICS, { f: true, t: true }, 'Cinema-grade 65-inch 4K OLED ultra-thin television with Dolby Atmos audio, voice remote, and 2-year warranty.'],
   ['Premium 4-Door Inverter French Fridge (520L)', 'cat-electronics', 'Major Appliances', 'Samsung / Hisense', '1 Unit', '88kg', 69000, 99500, 89900, 5, 2, IMG_ELECTRONICS, { f: true }, 'Ultra-quiet digital inverter side-by-side fridge with water dispenser and multi-air-flow cooling for executive homes.'],
+
+  // School Uniforms (6) — Primary & Secondary Kenyan Schools
+  ['Crisp White Cotton School Shirts (2-Pack)', 'cat-uniforms', 'Shirts', 'KenyaWear School', '2-Pack (Sizes 28–42)', '460g', 620, 980, 850, 75, 15, IMG_UNIFORMS, { b: true, f: true }, 'Breathable poly-cotton non-iron white button-down school shirts tailored for primary and secondary students across Kenya.'],
+  ['Navy Blue Knit V-Neck School Sweater', 'cat-uniforms', 'Sweaters', 'KenyaWear School', '1 Sweater (Sizes 26–42)', '520g', 780, 1250, 1090, 58, 12, IMG_UNIFORMS, { b: true, n: true }, 'Soft warm acrylic-wool blend V-neck pullover knit resistant to pilling, ideal for chilly Nairobi and highland mornings.'],
+  ['Tailored Grey School Trousers / Pleated Skirt', 'cat-uniforms', 'Trousers & Skirts', 'KenyaWear School', '1 Piece (Sizes 26–40)', '440g', 680, 1100, 950, 64, 15, IMG_UNIFORMS, { b: true }, 'Durable crease-resistant grey school trousers and pleated skirts with reinforced seams for daily term wear.'],
+  ['Maroon & Green Striped Tie + Socks Kit', 'cat-uniforms', 'Accessories', 'CampusPride KE', '1 Tie + 3 Pairs Socks', '260g', 340, 590, 490, 92, 20, IMG_UNIFORMS, { n: true }, 'Classic striped woven school tie paired with three cushioned knee-high cotton school socks.'],
+  ['Genuine Leather Lace-Up School Shoes', 'cat-uniforms', 'School Shoes', 'Toughees Class KE', '1 Pair (EU 32–44)', '890g', 1450, 2350, 2050, 44, 10, IMG_UNIFORMS, { f: true, t: true }, 'Polish-friendly full-grain black leather school shoes with sturdy slip-resistant rubber soles built to last multiple terms.'],
+  ['Complete Boarding School Uniform Starter Bundle', 'cat-uniforms', 'Uniform Bundles', 'KenyaWear School', '8-Piece Full Set', '2.8kg', 3850, 5950, 5290, 24, 6, IMG_UNIFORMS, { f: true, n: true }, 'Full back-to-school kit: 2 white shirts, 1 navy sweater, 2 trousers/skirts, 1 tie, 3 sock pairs & 1 pair of black leather shoes. Eligible for Lipa Mdogo Mdogo.'],
+
+  // Lab Test Apparatus (6) — Schools, Universities & Science Labs
+  ['Borosilicate Glass Beaker Set (5-Piece)', 'cat-lab', 'Glassware', 'EduSci Lab KE', '50ml–1000ml Set', '1.1kg', 1350, 2200, 1890, 38, 8, IMG_LAB, { b: true, f: true }, 'Heat-resistant 3.3 borosilicate laboratory beakers with clear graduation marks for chemistry practicals and titration tests.'],
+  ['Test Tube & Wooden Rack Kit (12 Tubes)', 'cat-lab', 'Test Kits', 'EduSci Lab KE', '12 Tubes + Rack + Brush', '780g', 790, 1350, 1150, 46, 10, IMG_LAB, { b: true }, 'Standard borosilicate glass test tubes with cork stoppers, sturdy hardwood drying rack, tube clamp, and cleaning brush.'],
+  ['Erlenmeyer Flask & Measuring Cylinder Set', 'cat-lab', 'Glassware', 'EduSci Lab KE', '4-Piece Set', '1.3kg', 1550, 2490, 2150, 32, 6, IMG_LAB, { n: true }, 'Precision conical flasks (100ml, 250ml) paired with tall graduated cylinders for accurate school and college lab measurements.'],
+  ['Vernier Caliper & Safety Goggles Lab Kit', 'cat-lab', 'Physics & Safety', 'EduSci Lab KE', '3-Piece Kit', '540g', 980, 1650, 1390, 42, 10, IMG_LAB, { t: true }, 'Stainless precision vernier caliper, anti-fog chemical splash safety goggles, and insulated nitrile lab gloves.'],
+  ['Student Compound Optical Microscope (40x–1000x)', 'cat-lab', 'Microscopes', 'OptiLab Edu KE', '1 Microscope + Slides', '3.4kg', 8900, 13500, 11900, 14, 3, IMG_LAB, { f: true, t: true }, 'All-metal optical compound microscope with revolving objective turret, fine focus knobs, mirror & LED illuminator, plus 10 prepared slides. Eligible for Lipa Mdogo Mdogo.'],
+  ['Complete KCSE Chemistry & Physics Lab Starter Kit', 'cat-lab', 'Complete Lab Kits', 'EduSci Lab KE', '28-Piece School Kit', '5.8kg', 6200, 9450, 8490, 18, 4, IMG_LAB, { f: true, n: true }, 'Classroom-ready practical test apparatus kit covering beakers, flasks, burette stand, test tubes, tripod, thermometer, caliper & goggles. Eligible for Lipa Mdogo Mdogo.'],
+
+  // Books & Textbooks (6) — Primary, Secondary, University & Storybooks
+  ['200-Page A4 Exercise Books (Pack of 12)', 'cat-books', 'Exercise Books', 'Highland Paper KE', '12 Books (Ruled/Squared)', '3.6kg', 780, 1290, 1090, 96, 20, IMG_BOOKS, { b: true, f: true }, 'Smooth bright-white A4 school exercise books with durable stitched covers—mix of single-lined, squared, and graph books.'],
+  ['Mathematical Geometry Set & Scientific Calculator', 'cat-books', 'Math & Stationery', 'EduDesk KE', '2-Piece Exam Kit', '380g', 1050, 1690, 1450, 68, 15, IMG_BOOKS, { b: true }, 'Metal tin precision geometry set paired with a dual-power scientific calculator approved for Kenyan national exams.'],
+  ['English & Kiswahili Dictionary Pair', 'cat-books', 'Reference Books', 'Highland Books KE', '2 Hardcover Books', '1.8kg', 1180, 1890, 1650, 44, 10, IMG_BOOKS, { n: true }, 'Essential bilingual reference set featuring an English Student Dictionary and Kamusi ya Kiswahili Sanifu for homes and schools.'],
+  ['Secondary Science & Maths Revision Bundle', 'cat-books', 'Revision Guides', 'Kenya Scholars Press', '4-Book Set', '2.4kg', 1850, 2950, 2590, 36, 8, IMG_BOOKS, { f: true, t: true }, 'Up-to-date revision workbooks covering Mathematics, Physics, Chemistry, and Biology with worked past-paper answers.'],
+  ['Illustrated Children’s Storybooks Set (6 Books)', 'cat-books', 'Storybooks', 'Savanna Readers', '6-Book Gift Set', '1.4kg', 1120, 1790, 1490, 52, 10, IMG_BOOKS, { n: true, t: true }, 'Colourful reading collection of East African fables, adventures, and early-reader tales ideal for gifts and school libraries.'],
+  ['Full Term 1 Textbook & Encyclopedia Study Pack', 'cat-books', 'Textbook Bundles', 'Kenya Scholars Press', '10-Book Hardcover Pack', '6.5kg', 4400, 6850, 5990, 20, 5, IMG_BOOKS, { f: true, b: true }, 'Comprehensive study bundle combining core curriculum textbooks, world atlas, encyclopedia, dictionary, and spiral notebooks. Eligible for Lipa Mdogo Mdogo.'],
+
+  // Smart Televisions (6) — 32" to 65" + Mounting Accessories
+  ['32" Frameless HD Android Smart TV', 'cat-smart-tvs', '32-Inch TVs', 'Vitron / VisionPlus Class', '1 Smart TV', '4.6kg', 10200, 14900, 12990, 34, 6, IMG_SMART_TVS, { b: true, f: true }, 'Crisp 32-inch frameless HD Smart TV with built-in YouTube, Netflix, Wi-Fi, 2x HDMI, USB & digital decoder. Eligible for Lipa Mdogo Mdogo.'],
+  ['43" Full HD Frameless Google Smart TV', 'cat-smart-tvs', '43-Inch TVs', 'TCL / Hisense Class', '1 Smart TV', '7.8kg', 19500, 27900, 24500, 22, 5, IMG_SMART_TVS, { b: true, t: true }, 'Vibrant 43-inch 1080p frameless Google TV with voice remote, Chromecast built-in, Dolby Audio & 2-year warranty. Eligible for Lipa Mdogo Mdogo.'],
+  ['50" 4K UHD HDR Smart TV', 'cat-smart-tvs', '50-Inch TVs', 'Hisense / Skyworth Class', '1 Smart TV', '11.2kg', 29800, 41500, 36900, 16, 4, IMG_SMART_TVS, { f: true, n: true }, 'Ultra-sharp 50-inch 4K UHD smart television with HDR10, low-lag game mode, Bluetooth audio & sleek bezel-less design. Eligible for Lipa Mdogo Mdogo.'],
+  ['55" QLED 4K Cinema Smart TV', 'cat-smart-tvs', '55-Inch TVs', 'Samsung / TCL Class', '1 Smart TV', '14.5kg', 41500, 56900, 49900, 11, 3, IMG_SMART_TVS, { f: true, t: true }, 'Quantum Dot 55-inch 4K Smart TV delivering vivid cinema color, Dolby Atmos sound, and fast streaming apps. Eligible for Lipa Mdogo Mdogo.'],
+  ['65" Flagship 4K Crystal Smart TV', 'cat-smart-tvs', '65-Inch TVs', 'Samsung / LG Class', '1 Smart TV', '21.8kg', 62500, 84500, 75900, 7, 2, IMG_SMART_TVS, { f: true }, 'Expansive 65-inch 4K living-room flagship Smart TV with AI upscaling, multi-HDMI eARC, and insured nationwide delivery. Eligible for Lipa Mdogo Mdogo.'],
+  ['Heavy-Duty Full-Motion TV Wall Mount & HDMI Kit', 'cat-smart-tvs', 'Accessories', 'MountPro KE', 'Fits 32"–75" TVs', '2.8kg', 1250, 2200, 1790, 56, 12, IMG_SMART_TVS, { b: true }, 'Powder-coated steel swivel TV wall bracket rated up to 50kg paired with a braided 3m 4K HDMI 2.1 cable.'],
+
+  // Woofers & Home Theatre / Hoofers (6) — 2.1, 3.1, 5.1, Towers & Soundbars
+  ['Compact 2.1 Bluetooth Sub-Woofer (Hoofer)', 'cat-woofers', '2.1 Woofers', 'Sayona / Amtec Class', '3-Piece System', '3.8kg', 2950, 4650, 3990, 48, 10, IMG_WOOFERS, { b: true, f: true }, 'Punchy deep-bass 2.1 channel woofer/hoofer with Bluetooth, USB, SD card, FM radio, LED display & remote control.'],
+  ['3.1 Channel Digital Woofer System (FM/USB/BT)', 'cat-woofers', '3.1 Woofers', 'Vitron / Sayona Class', '4-Piece System', '6.2kg', 4600, 6950, 5990, 32, 6, IMG_WOOFERS, { b: true, n: true }, 'High-clarity 3.1 subwoofer (hoofer) with three surround satellite speakers, heavy bass control & wireless Bluetooth pairing. Eligible for Lipa Mdogo Mdogo.'],
+  ['5.1 Surround Home Theatre Woofer Rig', 'cat-woofers', '5.1 Home Theatre', 'Sony / LG Class', '6-Piece Surround Rig', '11.4kg', 13900, 20500, 17900, 16, 4, IMG_WOOFERS, { f: true, t: true }, 'Immersive 5.1 channel home theatre subwoofer system with front/rear tallboy speakers, center bar, HDMI ARC & remote. Eligible for Lipa Mdogo Mdogo.'],
+  ['Tallboy Dual-Woofer Party Tower Speaker', 'cat-woofers', 'Tower Speakers', 'BassKing Pro KE', 'Twin Tower Set', '16.5kg', 11800, 17500, 15200, 14, 3, IMG_WOOFERS, { f: true, t: true }, 'Room-shaking dual 8" floor-standing Bluetooth woofer towers with karaoke mic inputs, RGB party accents & FM tuner. Eligible for Lipa Mdogo Mdogo.'],
+  ['Dolby Soundbar + Wireless Subwoofer Bundle', 'cat-woofers', 'Soundbars', 'Samsung / JBL Class', '2-Piece Bundle', '7.6kg', 12400, 18900, 16400, 18, 4, IMG_WOOFERS, { n: true }, 'Sleek cinema TV soundbar paired with a wireless matte-black bass subwoofer (hoofer) for clutter-free living rooms. Eligible for Lipa Mdogo Mdogo.'],
+  ['Portable Rechargeable Heavy-Bass Hoofer', 'cat-woofers', 'Portable Woofers', 'SoundWave Pro KE', '1 Trolley Speaker + Mic', '5.4kg', 4200, 6450, 5490, 26, 6, IMG_WOOFERS, { b: true }, 'Cordless rechargeable bass hoofer on wheels with telescopic handle, wireless microphone & 8-hour battery life. Eligible for Lipa Mdogo Mdogo.'],
+
+  // Cyber Café Electronics (6) — Complete Bureau, Printing & Networking Gear
+  ['Core i5 Cyber Workstation PC + 22" Monitor', 'cat-cyber-cafe', 'Desktop PCs', 'HP / Dell Class', 'Full Desk Set', '9.8kg', 21500, 29900, 26500, 18, 4, IMG_CYBER_CAFE, { f: true, b: true }, 'Refurbished business-grade Intel Core i5 desktop (16GB RAM, 512GB SSD), 22" FHD monitor, keyboard & mouse ready for cyber cafés & offices. Eligible for Lipa Mdogo Mdogo.'],
+  ['Multifunction Laser Printer, Copier & Scanner', 'cat-cyber-cafe', 'Printers & Copiers', 'Canon / HP Class', '1 Unit (Wi-Fi/Duplex)', '11.5kg', 24500, 34900, 30900, 12, 3, IMG_CYBER_CAFE, { f: true, t: true }, 'High-speed monochrome laser multifunction printer with ADF scanner, duplex printing, network port & low cost per page. Eligible for Lipa Mdogo Mdogo.'],
+  ['A3/A4 Thermal Laminator & Spiral Binding Kit', 'cat-cyber-cafe', 'Finishing Machines', 'Fellowes / CyberPro', '2-Machine Bundle', '5.2kg', 5800, 8950, 7890, 22, 5, IMG_CYBER_CAFE, { b: true, n: true }, 'Quick warm-up A3/A4 heavy-duty pouch laminator paired with a 21-hole steel spiral comb binding machine for cyber bureaux. Eligible for Lipa Mdogo Mdogo.'],
+  ['High-Speed Document Scanner & Guillotine Cutter', 'cat-cyber-cafe', 'Scanners & Cutters', 'CyberTech KE', '2-Piece Bureau Kit', '4.4kg', 7900, 11800, 10200, 15, 4, IMG_CYBER_CAFE, { n: true }, 'Flatbed/ADF ID & document scanner paired with a heavy-base A4 steel paper guillotine cutter for passports, flyers & reports. Eligible for Lipa Mdogo Mdogo.'],
+  ['Dual-Band Gigabit Wi-Fi Router & 8-Port Switch', 'cat-cyber-cafe', 'Networking', 'TP-Link Class KE', '2-Piece Network Kit', '1.4kg', 4100, 6450, 5650, 28, 6, IMG_CYBER_CAFE, { b: true }, 'High-throughput AC1200 dual-band Wi-Fi router plus an unmanaged 8-port Gigabit Ethernet switch for stable multi-PC cyber cafés. Eligible for Lipa Mdogo Mdogo.'],
+  ['1200VA Line-Interactive UPS Power Backup', 'cat-cyber-cafe', 'UPS & Power Backup', 'APC / Eaton Class', '1 UPS Unit', '8.2kg', 6800, 9950, 8790, 24, 5, IMG_CYBER_CAFE, { f: true, b: true }, 'Automatic voltage regulation (AVR) 1200VA UPS safeguarding cyber PCs, routers, and printers against surges and outages. Eligible for Lipa Mdogo Mdogo.'],
 ];
 
 const NON_PERISHABLE_CATEGORIES = new Set([
@@ -386,6 +458,12 @@ const NON_PERISHABLE_CATEGORIES = new Set([
   'cat-sports',
   'cat-cables',
   'cat-music',
+  'cat-uniforms',
+  'cat-lab',
+  'cat-books',
+  'cat-smart-tvs',
+  'cat-woofers',
+  'cat-cyber-cafe',
 ]);
 const SHORT_EXPIRY_CATEGORIES = new Set(['cat-produce', 'cat-meat-fish', 'cat-bakery', 'cat-dairy-eggs']);
 

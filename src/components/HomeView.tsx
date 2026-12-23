@@ -22,6 +22,12 @@ const IMG_3D_ACCESSORIES = '/src/assets/images/cat_3d_accessories_1797846856253.
 const IMG_3D_SPORTS = '/src/assets/images/cat_3d_sports_1797846856886.jpg';
 const IMG_3D_CABLES = '/src/assets/images/cat_3d_power_cables_1797848467375.jpg';
 const IMG_3D_MUSIC = '/src/assets/images/cat_3d_music_band_1797848469070.jpg';
+const IMG_UNIFORMS = '/src/assets/images/cat_school_uniforms_1798022523622.jpg';
+const IMG_LAB = '/src/assets/images/cat_lab_apparatus_1798022522785.jpg';
+const IMG_BOOKS = '/src/assets/images/cat_books_textbooks_1798022525934.jpg';
+const IMG_SMART_TVS = '/src/assets/images/cat_smart_tvs_1798022781693.jpg';
+const IMG_WOOFERS = '/src/assets/images/cat_woofers_hoofers_1798022780372.jpg';
+const IMG_CYBER_CAFE = '/src/assets/images/cat_cyber_cafe_electronics_1798022781046.jpg';
 import { KENYA_AUDIENCE_DIRECTORY } from '../utils/audiences';
 import { MARKET_TIERS } from '../utils/marketTiers';
 
@@ -387,6 +393,106 @@ export function HomeView({
                     {item.title}
                   </p>
                   <p className="text-xs text-[#55635B] mt-1 leading-relaxed">{item.sub}</p>
+                  <span className="mt-3 text-xs font-semibold text-[#14452F] inline-flex items-center gap-1">
+                    Explore aisle <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* School Uniforms, Lab Test Apparatus & Books Showcase */}
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              {
+                catId: 'cat-uniforms',
+                title: 'School Uniforms',
+                sub: 'White shirts, navy sweaters, trousers, pleated skirts, ties & leather shoes',
+                img: IMG_UNIFORMS,
+              },
+              {
+                catId: 'cat-lab',
+                title: 'Lab Test Apparatus',
+                sub: 'Borosilicate beakers, flasks, test tubes, calipers, goggles & microscopes',
+                img: IMG_LAB,
+              },
+              {
+                catId: 'cat-books',
+                title: 'Books & Textbooks',
+                sub: 'Curriculum books, dictionaries, revision guides, exercise books & storybooks',
+                img: IMG_BOOKS,
+              },
+            ].map((item) => (
+              <button
+                key={item.catId}
+                type="button"
+                onClick={() => onNavigate('shop', { category: item.catId })}
+                className="group flex flex-col text-left bg-white border border-[#E0E7E2] rounded-2xl overflow-hidden transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-14px_rgba(20,69,47,0.28)] hover:border-[#14452F]/40 motion-reduce:transform-none cursor-pointer"
+              >
+                <div className="aspect-[4/3] bg-[#F4F7F5] overflow-hidden shrink-0">
+                  <img
+                    src={item.img}
+                    alt={item.title}
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05] motion-reduce:transform-none"
+                  />
+                </div>
+                <div className="p-4 flex-1 flex flex-col justify-between">
+                  <div>
+                    <p className="font-display text-base font-bold text-[#17201B] group-hover:text-[#14452F]">
+                      {item.title}
+                    </p>
+                    <p className="text-xs text-[#55635B] mt-1 leading-relaxed">{item.sub}</p>
+                  </div>
+                  <span className="mt-3 text-xs font-semibold text-[#14452F] inline-flex items-center gap-1">
+                    Explore aisle <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* Smart TVs, Woofers / Hoofers & Cyber Café Electronics Showcase */}
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              {
+                catId: 'cat-smart-tvs',
+                title: 'Smart Televisions',
+                sub: '32" to 65" frameless HD, 4K UHD & QLED Android/Google Smart TVs + mounts',
+                img: IMG_SMART_TVS,
+              },
+              {
+                catId: 'cat-woofers',
+                title: 'Woofers & Home Theatre',
+                sub: '2.1, 3.1 & 5.1 subwoofers (hoofers), soundbars & Bluetooth party towers',
+                img: IMG_WOOFERS,
+              },
+              {
+                catId: 'cat-cyber-cafe',
+                title: 'Cyber Café Electronics',
+                sub: 'Desktop PCs, multifunction printers, laminators, binders, routers & UPS',
+                img: IMG_CYBER_CAFE,
+              },
+            ].map((item) => (
+              <button
+                key={item.catId}
+                type="button"
+                onClick={() => onNavigate('shop', { category: item.catId })}
+                className="group flex flex-col text-left bg-white border border-[#E0E7E2] rounded-2xl overflow-hidden transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-14px_rgba(20,69,47,0.28)] hover:border-[#14452F]/40 motion-reduce:transform-none cursor-pointer"
+              >
+                <div className="aspect-[4/3] bg-[#F4F7F5] overflow-hidden shrink-0">
+                  <img
+                    src={item.img}
+                    alt={item.title}
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05] motion-reduce:transform-none"
+                  />
+                </div>
+                <div className="p-4 flex-1 flex flex-col justify-between">
+                  <div>
+                    <p className="font-display text-base font-bold text-[#17201B] group-hover:text-[#14452F]">
+                      {item.title}
+                    </p>
+                    <p className="text-xs text-[#55635B] mt-1 leading-relaxed">{item.sub}</p>
+                  </div>
                   <span className="mt-3 text-xs font-semibold text-[#14452F] inline-flex items-center gap-1">
                     Explore aisle <ArrowRight className="w-3.5 h-3.5" />
                   </span>

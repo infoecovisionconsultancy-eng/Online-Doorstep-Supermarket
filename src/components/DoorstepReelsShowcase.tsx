@@ -65,7 +65,7 @@ const DOORSTEP_REELS: ReelItem[] = [
   {
     id: 'quality-standards',
     tag: 'Quality Checked',
-    badge: '20 Curated Aisles',
+    badge: '26 Curated Aisles',
     title: 'High-Standard Commodities',
     headline: 'Fresh produce, chilled dairy, and inspected essentials packed with care.',
     caption:
@@ -106,15 +106,15 @@ const DOORSTEP_REELS: ReelItem[] = [
     id: 'tech-essentials',
     tag: 'Non-Food Standards',
     badge: 'Lipa Mdogo Mdogo',
-    title: 'Tech, Home & Campus Gear',
-    headline: 'Beyond groceries—phones, laptops, cables, furniture & music gear built to last.',
+    title: 'Tech, School & Home Gear',
+    headline: 'Beyond groceries—school uniforms, lab apparatus, books, tech & music gear.',
     caption:
-      'Equip your Kenyan home, university student, office, or church band with genuine commodities and optional 4 or 5-month instalment plans.',
+      'Equip your Kenyan home, student, school lab, or office with genuine commodities and optional 4 or 5-month instalment plans.',
     image: IMG_ELECTRONICS,
     imageAlt: 'Electronics bundle including phones, laptops and accessories for Kenya',
     durationLabel: 'Reel 04 / 05',
     points: [
-      'Phones, study laptops, power cables, appliances & sound equipment',
+      'Smart TVs, woofers, cyber café gear, school uniforms, lab kits & books',
       'Transparent 4 or 5-month Lipa Mdogo Mdogo quotes on eligible items',
       'Official digital receipts saved to your customer account',
     ],
@@ -138,7 +138,7 @@ const DOORSTEP_REELS: ReelItem[] = [
       'Reach across 24 delivery zones spanning 10 Kenyan counties',
       'Track prep, dispatch, rider assignment & delivery confirmation PIN online',
     ],
-    ctaLabel: 'Explore All 20 Aisles',
+    ctaLabel: 'Explore All 26 Aisles',
     ctaKind: 'route',
     route: 'categories',
   },

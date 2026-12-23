@@ -112,6 +112,18 @@ export function getProductAudienceTags(product: Pick<PublicProduct, 'categoryId'
       return ['Everyday Households', 'Small Businesses (SMEs)', 'Office & Remote Workers', 'University of Nairobi', 'Technical University of Kenya', 'JKUAT'];
     case 'cat-music':
       return ['Alliance High School', 'Kenya High School', "Mang'u High School", "Starehe Boys' Centre", 'Moi High School Kabarak', 'Maseno School', 'Kenyatta University', 'Youth & Athletes', 'Small Businesses (SMEs)'];
+    case 'cat-uniforms':
+      return ['Alliance High School', 'Kenya High School', "Mang'u High School", "Starehe Boys' Centre", 'Precious Blood Riruta', 'Loreto Limuru', 'Maseno School', 'Moi High School Kabarak', 'Everyday Households'];
+    case 'cat-lab':
+      return ['Alliance High School', 'Kenya High School', "Mang'u High School", "Starehe Boys' Centre", 'Maseno School', 'Moi High School Kabarak', 'University of Nairobi', 'Kenyatta University', 'JKUAT', 'Technical University of Kenya'];
+    case 'cat-books':
+      return ['Alliance High School', 'Kenya High School', "Mang'u High School", "Starehe Boys' Centre", 'Precious Blood Riruta', 'Loreto Limuru', 'Maseno School', 'Moi High School Kabarak', 'University of Nairobi', 'Kenyatta University', 'University Students', 'Everyday Households'];
+    case 'cat-smart-tvs':
+      return ['Everyday Households', 'Office & Remote Workers', 'Small Businesses (SMEs)', 'University Students'];
+    case 'cat-woofers':
+      return ['Everyday Households', 'Youth & Athletes', 'University Students', 'Small Businesses (SMEs)'];
+    case 'cat-cyber-cafe':
+      return ['Small Businesses (SMEs)', 'Office & Remote Workers', 'University of Nairobi', 'Kenyatta University', 'JKUAT', 'Technical University of Kenya'];
     case 'cat-cereals-dry':
     case 'cat-produce':
     case 'cat-dairy-eggs':

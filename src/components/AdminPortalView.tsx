@@ -1864,7 +1864,7 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
             <div className="space-y-8">
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                  { n: '01', title: 'Customer website & branding', status: 'Live', desc: 'Fresh green #168447 & gold #F3A712 identity, packed trolley logo, 20 aisles, best sellers, offers, new arrivals & festive 2027 showcase.' },
+                  { n: '01', title: 'Customer website & branding', status: 'Live', desc: 'Fresh green #168447 & gold #F3A712 identity, packed trolley logo, 26 aisles (incl. school kits, Smart TVs, woofers & cyber café gear), offers & festive 2027 showcase.' },
                   { n: '02', title: 'Accounts & backend store', status: 'Live (JSON store)', desc: 'Email OTP signup, wishlist, orders, and server-side store active. Supabase/PostgreSQL migration remains an external next phase.' },
                   { n: '03', title: 'Orders, Lipa Mdogo Mdogo & M-Pesa', status: 'Sandbox ready', desc: 'Checkout, 4/5-month Lipa Mdogo Mdogo quotes/receipts, bank & COD live. Production Safaricom Daraja callback pending Cloud Run deployment.' },
                   { n: '04', title: 'Pro Barcode, Inventory & POS', status: 'Live', desc: 'Multi-format ZXing barcode scanner, stock movements, low-stock alerts, demand tiers & Sales Dashboard counter POS.' },
