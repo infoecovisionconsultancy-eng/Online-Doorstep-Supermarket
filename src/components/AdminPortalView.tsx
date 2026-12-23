@@ -170,6 +170,15 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
       callbackTokenProtected: boolean;
       missingEnvVars: string[];
     };
+    emailStatus?: {
+      mode: 'resend' | 'smtp' | 'preview' | 'unconfigured';
+      liveDeliveryReady: boolean;
+      signupMode: 'otp' | 'preview' | 'direct' | 'blocked';
+      emailRequired: boolean;
+      fromAddressConfigured: boolean;
+      smtpHostResolved: string | null;
+      missingEnvVars: string[];
+    };
   } | null>(null);
 
   // POS state
@@ -865,6 +874,41 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
                         Review Payments
                       </button>
                     </div>
+
+                    {/* Email Verification & Delivery Readiness Callout */}
+                    {data.emailStatus && (
+                      <div className={`rounded-xl border p-4 flex flex-wrap items-center justify-between gap-3 text-xs ${
+                        data.emailStatus.liveDeliveryReady
+                          ? 'bg-[#E6F3EC] border-[#A7D7BA] text-[#116A39]'
+                          : data.emailStatus.mode === 'preview'
+                            ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1E3A8A]'
+                            : 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]'
+                      }`}>
+                        <div className="space-y-1">
+                          <p className="font-bold">
+                            {data.emailStatus.liveDeliveryReady
+                              ? `Email OTP & Notifications LIVE (${data.emailStatus.mode === 'resend' ? 'Resend' : `SMTP ${data.emailStatus.smtpHostResolved || ''}`})`
+                              : data.emailStatus.mode === 'preview'
+                                ? 'Email OTP running in preview mode (development environment)'
+                                : data.emailStatus.signupMode === 'direct'
+                                  ? 'Email verification not configured — direct customer signup fallback active'
+                                  : 'Email verification required, but no mail provider is configured'}
+                          </p>
+                          <p className="opacity-90">
+                            {data.emailStatus.liveDeliveryReady
+                              ? 'Every new customer account is verified with a real 6-digit email OTP before activation.'
+                              : 'To send live inbox codes, set server secrets: RESEND_API_KEY + EMAIL_FROM, or SMTP_USER + SMTP_PASS (Gmail defaults to smtp.gmail.com automatically).'}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setTab('security')}
+                          className="px-3 py-1.5 rounded-lg bg-white border border-current/20 font-semibold cursor-pointer shrink-0"
+                        >
+                          Security & Auth
+                        </button>
+                      </div>
+                    )}
                   </div>
                 );
               })()}

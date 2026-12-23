@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /api/admin/
+Sitemap: https://online-doorstep-supermarket-production-aaf1903a.up.railway.app/sitemap.xml

@@ -10,6 +10,17 @@ import {
 } from '../src/utils/otp';
 
 export type EmailOtpProviderMode = 'resend' | 'smtp' | 'preview' | 'unconfigured';
+export type PublicSignupMode = 'otp' | 'preview' | 'direct' | 'blocked';
+
+export interface EmailStatusSummary {
+  mode: EmailOtpProviderMode;
+  liveDeliveryReady: boolean;
+  signupMode: PublicSignupMode;
+  emailRequired: boolean;
+  fromAddressConfigured: boolean;
+  smtpHostResolved: string | null;
+  missingEnvVars: string[];
+}
 
 export interface PendingSignupChallenge {
   challengeId: string;
@@ -44,11 +55,78 @@ export function escapeEmailHtml(text: string): string {
 
 const escapeHtml = escapeEmailHtml;
 
-export async function sendTransactionalEmail(input: {
+export function resolveSmtpSettings(env: NodeJS.ProcessEnv = process.env): {
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string;
+  pass: string;
+} | null {
+  const user = (env.SMTP_USER || '').trim();
+  const pass = (env.SMTP_PASS || '').trim();
+  if (!user || !pass) return null;
+
+  let host = (env.SMTP_HOST || '').trim();
+  if (!host && /@(gmail|googlemail)\.com$/i.test(user)) {
+    host = 'smtp.gmail.com';
+  }
+  if (!host) return null;
+
+  const port = Number(env.SMTP_PORT) || 587;
+  const secure = env.SMTP_SECURE === 'true' || port === 465;
+  return { host, port, secure, user, pass };
+}
+
+export function getEmailOtpProviderMode(env: NodeJS.ProcessEnv = process.env): EmailOtpProviderMode {
+  if (env.RESEND_API_KEY?.trim()) return 'resend';
+  if (resolveSmtpSettings(env)) return 'smtp';
+  if (env.NODE_ENV !== 'production' && env.OTP_EMAIL_REQUIRED !== 'true') {
+    return 'preview';
+  }
+  return 'unconfigured';
+}
+
+export function getPublicSignupMode(env: NodeJS.ProcessEnv = process.env): {
+  signupMode: PublicSignupMode;
+  emailRequired: boolean;
+} {
+  const emailRequired = env.OTP_EMAIL_REQUIRED === 'true';
+  const mode = getEmailOtpProviderMode(env);
+  if (mode === 'resend' || mode === 'smtp') {
+    return { signupMode: 'otp', emailRequired: true };
+  }
+  if (mode === 'preview') {
+    return { signupMode: 'preview', emailRequired: false };
+  }
+  return { signupMode: emailRequired ? 'blocked' : 'direct', emailRequired };
+}
+
+export function getEmailStatusSummary(env: NodeJS.ProcessEnv = process.env): EmailStatusSummary {
+  const mode = getEmailOtpProviderMode(env);
+  const smtp = resolveSmtpSettings(env);
+  const { signupMode, emailRequired } = getPublicSignupMode(env);
+  const liveDeliveryReady = mode === 'resend' || mode === 'smtp';
+  const missingEnvVars = liveDeliveryReady
+    ? []
+    : ['RESEND_API_KEY (or SMTP_USER + SMTP_PASS, plus SMTP_HOST for non-Gmail)'];
+
+  return {
+    mode,
+    liveDeliveryReady,
+    signupMode,
+    emailRequired,
+    fromAddressConfigured: Boolean(env.EMAIL_FROM?.trim() || env.SMTP_USER?.trim()),
+    smtpHostResolved: smtp ? smtp.host : null,
+    missingEnvVars,
+  };
+}
+
+async function dispatchEmailMessage(input: {
   to: string;
   subject: string;
   text: string;
   html: string;
+  purpose: 'otp' | 'transactional';
 }): Promise<{ deliveryMode: 'email' | 'preview'; error?: string }> {
   const mode = getEmailOtpProviderMode();
   const from =
@@ -59,7 +137,10 @@ export async function sendTransactionalEmail(input: {
   if (mode === 'unconfigured') {
     return {
       deliveryMode: 'email',
-      error: 'Email service is not configured yet. Please configure RESEND_API_KEY or SMTP credentials.',
+      error:
+        input.purpose === 'otp'
+          ? 'Email verification is temporarily unavailable. Please try again shortly or call +254701313210.'
+          : 'Email delivery is not active yet. Configure RESEND_API_KEY or SMTP credentials on the server.',
     };
   }
 
@@ -86,25 +167,34 @@ export async function sendTransactionalEmail(input: {
       });
       if (!resp.ok) {
         console.error(`Resend email delivery failed with status ${resp.status}`);
-        return { deliveryMode: 'email', error: 'Could not send email right now. Please try again.' };
+        return {
+          deliveryMode: 'email',
+          error:
+            resp.status === 403
+              ? 'Email sender domain is not verified yet. Please verify EMAIL_FROM in your email provider.'
+              : 'Could not send email right now. Please try again shortly.',
+        };
       }
       return { deliveryMode: 'email' };
     } catch {
       console.error('Resend email delivery encountered a network error');
-      return { deliveryMode: 'email', error: 'Could not reach the email delivery service.' };
+      return { deliveryMode: 'email', error: 'Could not reach the email delivery service. Please try again.' };
     }
   }
 
+  const smtp = resolveSmtpSettings();
+  if (!smtp) {
+    return { deliveryMode: 'email', error: 'SMTP email settings are incomplete.' };
+  }
+
   try {
-    const port = Number(process.env.SMTP_PORT) || 587;
-    const secure = process.env.SMTP_SECURE === 'true' || port === 465;
     const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST!.trim(),
-      port,
-      secure,
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.secure,
       auth: {
-        user: process.env.SMTP_USER!.trim(),
-        pass: process.env.SMTP_PASS!.trim(),
+        user: smtp.user,
+        pass: smtp.pass,
       },
       connectionTimeout: 10_000,
       greetingTimeout: 10_000,
@@ -120,8 +210,17 @@ export async function sendTransactionalEmail(input: {
     return { deliveryMode: 'email' };
   } catch {
     console.error('SMTP email delivery failed');
-    return { deliveryMode: 'email', error: 'Could not send email via SMTP.' };
+    return { deliveryMode: 'email', error: 'Could not send email via SMTP. Please check email settings or try again.' };
   }
+}
+
+export async function sendTransactionalEmail(input: {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+}): Promise<{ deliveryMode: 'email' | 'preview'; error?: string }> {
+  return dispatchEmailMessage({ ...input, purpose: 'transactional' });
 }
 
 function generateSixDigitOtp(): string {
@@ -162,21 +261,6 @@ function pruneExpiredChallenges(nowMs: number = Date.now()): void {
       }
     }
   }
-}
-
-export function getEmailOtpProviderMode(): EmailOtpProviderMode {
-  if (process.env.RESEND_API_KEY?.trim()) return 'resend';
-  if (
-    process.env.SMTP_HOST?.trim() &&
-    process.env.SMTP_USER?.trim() &&
-    process.env.SMTP_PASS?.trim()
-  ) {
-    return 'smtp';
-  }
-  if (process.env.NODE_ENV !== 'production' && process.env.OTP_EMAIL_REQUIRED !== 'true') {
-    return 'preview';
-  }
-  return 'unconfigured';
 }
 
 function buildOtpEmailContent(fullName: string, otp: string): { subject: string; text: string; html: string } {
@@ -229,80 +313,18 @@ export async function dispatchOtpEmail(
   otp: string
 ): Promise<{ deliveryMode: 'email' | 'preview'; previewOtp?: string; error?: string }> {
   const mode = getEmailOtpProviderMode();
-  const from =
-    process.env.EMAIL_FROM?.trim() ||
-    process.env.SMTP_USER?.trim() ||
-    'Online Doorstep Supermarket <no-reply@doorstep.co.ke>';
-
-  if (mode === 'unconfigured') {
-    return {
-      deliveryMode: 'email',
-      error: 'Email verification service is not configured yet. Please configure RESEND_API_KEY or SMTP credentials.',
-    };
-  }
-
   if (mode === 'preview') {
     return { deliveryMode: 'preview', previewOtp: otp };
   }
 
   const content = buildOtpEmailContent(fullName, otp);
-
-  if (mode === 'resend') {
-    try {
-      const apiKey = process.env.RESEND_API_KEY!.trim();
-      const resp = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from,
-          to: [toEmail],
-          subject: content.subject,
-          html: content.html,
-          text: content.text,
-        }),
-      });
-      if (!resp.ok) {
-        console.error(`Resend email delivery failed with status ${resp.status}`);
-        return { deliveryMode: 'email', error: 'Could not send verification email right now. Please try again.' };
-      }
-      return { deliveryMode: 'email' };
-    } catch {
-      console.error('Resend email delivery encountered a network error');
-      return { deliveryMode: 'email', error: 'Could not reach the email delivery service. Please try again.' };
-    }
-  }
-
-  // SMTP delivery via nodemailer
-  try {
-    const port = Number(process.env.SMTP_PORT) || 587;
-    const secure = process.env.SMTP_SECURE === 'true' || port === 465;
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST!.trim(),
-      port,
-      secure,
-      auth: {
-        user: process.env.SMTP_USER!.trim(),
-        pass: process.env.SMTP_PASS!.trim(),
-      },
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 12_000,
-    });
-    await transporter.sendMail({
-      from,
-      to: toEmail,
-      subject: content.subject,
-      text: content.text,
-      html: content.html,
-    });
-    return { deliveryMode: 'email' };
-  } catch {
-    console.error('SMTP email delivery failed');
-    return { deliveryMode: 'email', error: 'Could not send verification email via SMTP. Please check email settings or try again.' };
-  }
+  return dispatchEmailMessage({
+    to: toEmail,
+    subject: content.subject,
+    text: content.text,
+    html: content.html,
+    purpose: 'otp',
+  });
 }
 
 export async function createOrReplaceSignupChallenge(input: {

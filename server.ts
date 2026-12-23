@@ -22,6 +22,8 @@ import {
 import {
   createOrReplaceSignupChallenge,
   getEmailOtpProviderMode,
+  getEmailStatusSummary,
+  getPublicSignupMode,
   resendSignupChallengeOtp,
   verifyAndConsumeSignupOtp,
 } from './server/emailOtp';
@@ -193,15 +195,92 @@ app.get('/api/payments/mpesa/status', (_req, res) => {
 });
 
 // ---------- AUTH ----------
-// Legacy unverified registration route locked behind email OTP verification
-app.post('/api/auth/register', (_req, res) => {
-  res.status(400).json({
-    code: 'OTP_VERIFICATION_REQUIRED',
-    error: 'Email OTP verification is required to create a new customer account. Request a verification code first.',
+app.get('/api/auth/signup-mode', (_req, res) => {
+  res.json(getPublicSignupMode());
+});
+
+// Direct registration is allowed ONLY when production has no email provider configured yet
+// and OTP_EMAIL_REQUIRED is not set. Accounts created this way are strictly marked verified: false.
+app.post('/api/auth/register', authRateLimit, (req, res) => {
+  const { signupMode } = getPublicSignupMode();
+  if (signupMode !== 'direct') {
+    res.status(400).json({
+      code: 'OTP_VERIFICATION_REQUIRED',
+      error: 'Email OTP verification is required to create a new customer account. Request a verification code first.',
+    });
+    return;
+  }
+
+  const checked = validateCustomerSignupInput({
+    fullName: String(req.body?.fullName ?? ''),
+    email: String(req.body?.email ?? ''),
+    phone: String(req.body?.phone ?? ''),
+    password: String(req.body?.password ?? ''),
+    confirmPassword: req.body?.confirmPassword !== undefined ? String(req.body.confirmPassword) : undefined,
+  });
+  if (!checked.ok) {
+    res.status(400).json({ error: checked.error });
+    return;
+  }
+
+  const store = getStore();
+  if (
+    store.customers.some((c) => c.email.toLowerCase() === checked.email) ||
+    store.staff.some((s) => s.email.toLowerCase() === checked.email)
+  ) {
+    res.status(409).json({ error: 'An account with this email already exists. Please sign in.' });
+    return;
+  }
+
+  const nowIso = new Date().toISOString();
+  const customer = {
+    id: `cust-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`,
+    fullName: checked.fullName,
+    email: checked.email,
+    phone: checked.phone,
+    role: 'customer' as const,
+    passwordHash: hashPassword(String(req.body.password)),
+    addresses: [],
+    wishlistIds: [],
+    marketingOptIn: false,
+    smsOptIn: true,
+    loyaltyPoints: 50,
+    verified: false,
+    createdAt: nowIso,
+  };
+  store.customers.push(customer);
+  addAuditLog(
+    customer.fullName,
+    'customer',
+    'CUSTOMER_REGISTER_UNVERIFIED',
+    customer.id,
+    `Registered ${customer.email} (email verification pending mail provider setup)`
+  );
+  persistStore();
+
+  const token = signSessionToken({
+    userId: customer.id,
+    email: customer.email,
+    fullName: customer.fullName,
+    kind: 'customer',
+    role: 'customer',
+  });
+  res.status(201).json({
+    token,
+    user: sanitizeCustomer(customer),
+    emailVerificationPending: true,
   });
 });
 
 app.post('/api/auth/register/request-otp', otpRequestRateLimit, async (req, res) => {
+  const { signupMode } = getPublicSignupMode();
+  if (signupMode === 'direct') {
+    res.status(409).json({
+      code: 'EMAIL_OTP_UNAVAILABLE_USE_DIRECT',
+      error: 'Email verification is not active yet. Submit again to create your account directly.',
+    });
+    return;
+  }
   const checked = validateCustomerSignupInput({
     fullName: String(req.body?.fullName ?? ''),
     email: String(req.body?.email ?? ''),
@@ -1741,6 +1820,7 @@ app.get('/api/admin/bootstrap', (_req, res) => {
     auditLogs: store.auditLogs,
     mpesaConfigured: getMpesaStatusSummary().configured,
     mpesaStatus: getMpesaStatusSummary(),
+    emailStatus: getEmailStatusSummary(),
   });
 });
 

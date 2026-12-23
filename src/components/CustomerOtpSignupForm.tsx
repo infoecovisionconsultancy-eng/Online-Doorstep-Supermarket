@@ -16,6 +16,7 @@ interface CustomerOtpSignupFormProps {
 
 export function CustomerOtpSignupForm({ onSuccess, onNotify }: CustomerOtpSignupFormProps) {
   const [step, setStep] = useState<'details' | 'otp'>('details');
+  const [signupMode, setSignupMode] = useState<'otp' | 'preview' | 'direct' | 'blocked'>('otp');
 
   // Step 1 fields
   const [fullName, setFullName] = useState('');
@@ -37,6 +38,21 @@ export function CustomerOtpSignupForm({ onSuccess, onNotify }: CustomerOtpSignup
   const [resending, setResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .getSignupMode()
+      .then((res) => {
+        if (active) setSignupMode(res.signupMode);
+      })
+      .catch(() => {
+        // Keep default OTP mode if mode lookup temporarily fails.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -65,6 +81,19 @@ export function CustomerOtpSignupForm({ onSuccess, onNotify }: CustomerOtpSignup
 
     setSubmitting(true);
     try {
+      if (signupMode === 'direct') {
+        const res = await api.register({
+          fullName: validated.fullName,
+          email: validated.email,
+          phone: validated.phone,
+          password,
+          confirmPassword,
+        });
+        onNotify?.('Account created! Welcome to Online Doorstep Supermarket (+50 loyalty points).');
+        onSuccess(res.user, res.token);
+        return;
+      }
+
       const res = await api.requestRegisterOtp({
         fullName: validated.fullName,
         email: validated.email,
@@ -85,7 +114,11 @@ export function CustomerOtpSignupForm({ onSuccess, onNotify }: CustomerOtpSignup
           : `We sent a 6-digit verification code to ${maskEmail(validated.email)}.`
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not send verification code.');
+      const msg = err instanceof Error ? err.message : 'Could not send verification code.';
+      if (/not active yet/i.test(msg)) {
+        setSignupMode('direct');
+      }
+      setError(msg);
     } finally {
       setSubmitting(false);
     }
@@ -260,7 +293,11 @@ export function CustomerOtpSignupForm({ onSuccess, onNotify }: CustomerOtpSignup
           type="email"
           required
           autoComplete="email"
-          placeholder="Email address (OTP will be sent here)"
+          placeholder={
+            signupMode === 'direct'
+              ? 'Email address'
+              : 'Email address (OTP will be sent here)'
+          }
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="w-full h-11 px-3.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#059669]"
@@ -327,15 +364,27 @@ export function CustomerOtpSignupForm({ onSuccess, onNotify }: CustomerOtpSignup
 
       <p className="text-[11px] text-[#475569] flex items-center gap-1.5">
         <ShieldCheck className="w-3.5 h-3.5 text-[#047857] shrink-0" />
-        <span>We verify every new account with a 6-digit email OTP before activation.</span>
+        <span>
+          {signupMode === 'direct'
+            ? 'Your account activates immediately. Email verification will turn on once store mail delivery is connected.'
+            : signupMode === 'blocked'
+              ? 'Email verification is temporarily unavailable. Call or WhatsApp +254701313210 for assistance.'
+              : 'We verify every new account with a 6-digit email OTP before activation.'}
+        </span>
       </p>
 
       <button
         type="submit"
-        disabled={submitting}
+        disabled={submitting || signupMode === 'blocked'}
         className="w-full h-11 rounded-lg bg-[#14452F] text-white text-sm font-bold hover:opacity-95 disabled:opacity-60 cursor-pointer"
       >
-        {submitting ? 'Sending verification code…' : 'Send verification code'}
+        {submitting
+          ? signupMode === 'direct'
+            ? 'Creating account…'
+            : 'Sending verification code…'
+          : signupMode === 'direct'
+            ? 'Create customer account'
+            : 'Send verification code'}
       </button>
 
       {error && (

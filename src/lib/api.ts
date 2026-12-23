@@ -196,6 +196,10 @@ export const api = {
       { method: 'PUT', body: JSON.stringify(coords) }
     ),
   getMyOrders: () => request<{ orders: Order[] }>('/api/orders/my'),
+  getSignupMode: () =>
+    request<{ signupMode: 'otp' | 'preview' | 'direct' | 'blocked'; emailRequired: boolean }>(
+      '/api/auth/signup-mode'
+    ),
   requestRegisterOtp: (body: {
     fullName: string;
     email: string;
@@ -231,11 +235,20 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
-  register: (body: { fullName: string; email: string; phone: string; password: string }) =>
-    request<{ token: string; user: CustomerProfile }>('/api/auth/register', {
-      method: 'POST',
-      body: JSON.stringify(body),
-    }),
+  register: (body: {
+    fullName: string;
+    email: string;
+    phone: string;
+    password: string;
+    confirmPassword?: string;
+  }) =>
+    request<{ token: string; user: CustomerProfile; emailVerificationPending?: boolean }>(
+      '/api/auth/register',
+      {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }
+    ),
   login: (body: { email: string; password: string }) =>
     request<{ token: string; kind: 'customer' | 'staff'; user: CustomerProfile | StaffMember }>(
       '/api/auth/login',
