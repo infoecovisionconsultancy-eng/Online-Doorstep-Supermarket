@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Download,
@@ -33,6 +33,8 @@ interface AdminCatalogueDashboardProps {
   onRefresh: () => void;
   onStorefrontChanged: () => void;
   onNotify: (msg: string) => void;
+  autoOpenCreateTick?: number;
+  initialMode?: CatalogueMode;
 }
 
 type CatalogueMode = 'table' | 'spreadsheet' | 'categories' | 'csv';
@@ -85,9 +87,17 @@ export function AdminCatalogueDashboard(props: AdminCatalogueDashboardProps) {
     onRefresh,
     onStorefrontChanged,
     onNotify,
+    autoOpenCreateTick = 0,
+    initialMode = 'table',
   } = props;
 
-  const [mode, setMode] = useState<CatalogueMode>('table');
+  const [mode, setMode] = useState<CatalogueMode>(initialMode);
+
+  useEffect(() => {
+    if (autoOpenCreateTick > 0) {
+      setMode('table');
+    }
+  }, [autoOpenCreateTick]);
 
   // KPI metrics
   const kpis = useMemo(() => {
@@ -489,6 +499,7 @@ export function AdminCatalogueDashboard(props: AdminCatalogueDashboardProps) {
           onRefresh={onRefresh}
           onStorefrontChanged={onStorefrontChanged}
           onNotify={onNotify}
+          autoOpenCreateTick={autoOpenCreateTick}
         />
       )}
 

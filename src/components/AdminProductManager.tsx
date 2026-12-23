@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
   Check,
@@ -31,6 +31,7 @@ interface AdminProductManagerProps {
   onRefresh: () => void;
   onStorefrontChanged: () => void;
   onNotify: (msg: string) => void;
+  autoOpenCreateTick?: number;
 }
 
 type AvailabilityStatus = 'active' | 'out_of_stock' | 'draft';
@@ -74,6 +75,7 @@ export function AdminProductManager({
   onRefresh,
   onStorefrontChanged,
   onNotify,
+  autoOpenCreateTick = 0,
 }: AdminProductManagerProps) {
   const defaultCatId = categories[0]?.id || 'cat-produce';
   const defaultBranchId = branches[0]?.id || 'br-nbo-kil';
@@ -160,6 +162,17 @@ export function AdminProductManager({
     resetForm();
     setFormOpen(true);
   };
+
+  useEffect(() => {
+    if (autoOpenCreateTick > 0) {
+      resetForm();
+      setFormOpen(true);
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoOpenCreateTick]);
 
   const openEditForm = (p: AdminProduct) => {
     setEditingId(p.id);
@@ -1044,9 +1057,10 @@ export function AdminProductManager({
                           onClick={() => openEditForm(p)}
                           title="Edit product details & price"
                           aria-label={`Edit ${p.name}`}
-                          className="p-1.5 rounded-md border border-[#E0E7E2] text-[#14452F] hover:bg-[#F2F7F4] cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-[#168447]/40 bg-[#E6F3EC] text-[#116A39] text-[11px] font-semibold hover:bg-[#D4EBDD] cursor-pointer"
                         >
-                          <Edit3 className="w-3.5 h-3.5" />
+                          <Edit3 className="w-3 h-3" />
+                          <span>Edit</span>
                         </button>
                         <button
                           type="button"
@@ -1065,9 +1079,10 @@ export function AdminProductManager({
                           }}
                           title="Delete product (Admin only)"
                           aria-label={`Delete ${p.name}`}
-                          className="p-1.5 rounded-md border border-rose-200 text-rose-700 hover:bg-rose-50 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-rose-200 bg-rose-50/70 text-rose-700 text-[11px] font-semibold hover:bg-rose-100 cursor-pointer"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-3 h-3" />
+                          <span>Delete</span>
                         </button>
                       </div>
                     )}

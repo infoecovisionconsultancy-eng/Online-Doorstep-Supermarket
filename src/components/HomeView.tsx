@@ -4,6 +4,7 @@ import type { Category, DeliveryZone, PublicProduct } from '../shared/types';
 import type { AppRoute } from './Header';
 import { ProductCard } from './ProductCard';
 import { FestiveSeasonShowcase } from './FestiveSeason';
+import { KenyaEcosystemShowcase } from './KenyaEcosystemShowcase';
 import { pickHomeHighlights } from '../utils/reporting';
 
 const HERO_IMG = '/src/assets/images/hero_grocery_banner_1797751074989.jpg';
@@ -667,6 +668,9 @@ export function HomeView({
           ))}
         </div>
       </section>
+
+      {/* Kenya Digital Commerce Ecosystem & Supermarket Benchmarks */}
+      <KenyaEcosystemShowcase />
 
       {/* Unified Store + Gmail Digest & Operations Section */}
       <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-[#E0E7E2]">

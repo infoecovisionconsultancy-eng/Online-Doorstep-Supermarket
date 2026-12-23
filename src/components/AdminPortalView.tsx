@@ -69,6 +69,7 @@ import { LocationDirectoryTab } from './LocationDirectoryTab';
 import { RiderGpsControlPanel } from './RiderGpsControlPanel';
 import { SecurityCenterTab } from './SecurityCenterTab';
 import { AdminHirePurchaseTab } from './AdminHirePurchaseTab';
+import { KenyaEcosystemShowcase } from './KenyaEcosystemShowcase';
 import { summarizeMarketTiers } from '../utils/marketTiers';
 import {
   buildSalesReportCsv,
@@ -223,6 +224,7 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
 
   // Barcode + Photo scanner modal
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [createProductTick, setCreateProductTick] = useState(0);
 
   // Bank Account form
   const [bkBankName, setBkBankName] = useState('');
@@ -550,6 +552,25 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => {
+              setTab('products');
+              setCreateProductTick((n) => n + 1);
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-[#14452F] text-xs font-bold hover:bg-[#E6F3EC] cursor-pointer shadow-xs"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add New Item</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('products')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 border border-white/25 text-xs font-semibold text-white hover:bg-white/25 cursor-pointer"
+          >
+            <Package className="w-3.5 h-3.5" />
+            <span>Edit / Delete Catalogue</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setScannerOpen(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F3A712] text-[#202A24] text-xs font-bold hover:bg-[#DD940B] cursor-pointer"
           >
@@ -684,17 +705,37 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
                   {
                     label: 'Products',
                     value: overview.counts.totalProducts.toLocaleString('en-KE'),
-                    sub: `${overview.counts.lowStockCount} low-stock alert(s)`,
+                    sub: `${overview.counts.lowStockCount} low-stock · Click to edit`,
                     bar: 'bg-[#202A24]',
                     well: 'bg-[#F1F5F3]',
                     iconColor: 'text-[#202A24]',
                     valueColor: 'text-[#202A24]',
                     icon: Package,
+                    onClick: () => setTab('products'),
                   },
                 ].map((kpi) => {
                   const Icon = kpi.icon;
+                  const interactive = Boolean('onClick' in kpi && kpi.onClick);
                   return (
-                    <div key={kpi.label} className="bg-white border border-[#DDE7E0] rounded-xl overflow-hidden shadow-xs">
+                    <div
+                      key={kpi.label}
+                      onClick={interactive ? (kpi as { onClick: () => void }).onClick : undefined}
+                      role={interactive ? 'button' : undefined}
+                      tabIndex={interactive ? 0 : undefined}
+                      onKeyDown={
+                        interactive
+                          ? (e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                (kpi as { onClick: () => void }).onClick();
+                              }
+                            }
+                          : undefined
+                      }
+                      className={`bg-white border border-[#DDE7E0] rounded-xl overflow-hidden shadow-xs ${
+                        interactive ? 'cursor-pointer hover:border-[#168447] hover:shadow-sm transition-all' : ''
+                      }`}
+                    >
                       <div className={`h-1 ${kpi.bar}`} />
                       <div className="p-5">
                         <div className="flex items-start justify-between gap-2">
@@ -1182,6 +1223,7 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
               onRefresh={refresh}
               onStorefrontChanged={onStorefrontChanged}
               onNotify={onNotify}
+              autoOpenCreateTick={createProductTick}
             />
           )}
 
@@ -1819,23 +1861,28 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
           )}
 
           {tab === 'roadmap' && (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                { n: '01', title: 'Customer website & branding', status: 'Live', desc: 'Fresh green #168447 & gold #F3A712 identity, packed trolley logo, 20 aisles, best sellers, offers, new arrivals & festive 2027 showcase.' },
-                { n: '02', title: 'Accounts & backend store', status: 'Live (JSON store)', desc: 'Email OTP signup, wishlist, orders, and server-side store active. Supabase/PostgreSQL migration remains an external next phase.' },
-                { n: '03', title: 'Orders, Lipa Mdogo Mdogo & M-Pesa', status: 'Sandbox ready', desc: 'Checkout, 4/5-month Lipa Mdogo Mdogo quotes/receipts, bank & COD live. Production Safaricom Daraja callback pending Cloud Run deployment.' },
-                { n: '04', title: 'Pro Barcode, Inventory & POS', status: 'Live', desc: 'Multi-format ZXing barcode scanner, stock movements, low-stock alerts, demand tiers & Sales Dashboard counter POS.' },
-                { n: '05', title: 'Delivery management', status: 'Live', desc: '24 zones across 10 Kenyan counties, distance transport fees, rider assignment, GPS tracking & PIN confirmation.' },
-                { n: '06', title: 'Admin KPIs & Sales Reports', status: 'Live', desc: '11-role RBAC, Daily/Weekly/Monthly reports, formula-safe CSV export, 4-user ecosystem view & P&L analytics.' },
-                { n: '07', title: 'Android mobile experience', status: 'PWA + Bottom Nav', desc: 'Persistent mobile bottom nav (Home/Shop/Cart/Orders/Account), manifest & service worker ready. Native Capacitor APK pending build.' },
-                { n: '08', title: 'Testing & Security Hardening', status: 'Verified', desc: 'Automated unit tests, TypeScript check, audit logs, protected admin APIs & production Vite bundle.' },
-              ].map((phase) => (
-                <div key={phase.n} className="bg-white border border-[#DDE7E0] rounded-xl p-5">
-                  <p className="font-mono text-xs text-[#168447] font-semibold">{phase.n} · {phase.status}</p>
-                  <h3 className="mt-1 font-display text-base font-bold text-[#202A24]">{phase.title}</h3>
-                  <p className="mt-1.5 text-xs text-[#526158] leading-relaxed">{phase.desc}</p>
-                </div>
-              ))}
+            <div className="space-y-8">
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                  { n: '01', title: 'Customer website & branding', status: 'Live', desc: 'Fresh green #168447 & gold #F3A712 identity, packed trolley logo, 20 aisles, best sellers, offers, new arrivals & festive 2027 showcase.' },
+                  { n: '02', title: 'Accounts & backend store', status: 'Live (JSON store)', desc: 'Email OTP signup, wishlist, orders, and server-side store active. Supabase/PostgreSQL migration remains an external next phase.' },
+                  { n: '03', title: 'Orders, Lipa Mdogo Mdogo & M-Pesa', status: 'Sandbox ready', desc: 'Checkout, 4/5-month Lipa Mdogo Mdogo quotes/receipts, bank & COD live. Production Safaricom Daraja callback pending Cloud Run deployment.' },
+                  { n: '04', title: 'Pro Barcode, Inventory & POS', status: 'Live', desc: 'Multi-format ZXing barcode scanner, stock movements, low-stock alerts, demand tiers & Sales Dashboard counter POS.' },
+                  { n: '05', title: 'Delivery management', status: 'Live', desc: '24 zones across 10 Kenyan counties, distance transport fees, rider assignment, GPS tracking & PIN confirmation.' },
+                  { n: '06', title: 'Admin KPIs & Sales Reports', status: 'Live', desc: '11-role RBAC, Daily/Weekly/Monthly reports, formula-safe CSV export, 4-user ecosystem view & P&L analytics.' },
+                  { n: '07', title: 'Android mobile experience', status: 'PWA + Bottom Nav', desc: 'Persistent mobile bottom nav (Home/Shop/Cart/Orders/Account), manifest & service worker ready. Native Capacitor APK pending build.' },
+                  { n: '08', title: 'Testing & Security Hardening', status: 'Verified', desc: 'Automated unit tests, TypeScript check, audit logs, protected admin APIs & production Vite bundle.' },
+                ].map((phase) => (
+                  <div key={phase.n} className="bg-white border border-[#DDE7E0] rounded-xl p-5">
+                    <p className="font-mono text-xs text-[#168447] font-semibold">{phase.n} · {phase.status}</p>
+                    <h3 className="mt-1 font-display text-base font-bold text-[#202A24]">{phase.title}</h3>
+                    <p className="mt-1.5 text-xs text-[#526158] leading-relaxed">{phase.desc}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="bg-white border border-[#DDE7E0] rounded-2xl p-6">
+                <KenyaEcosystemShowcase compact />
+              </div>
             </div>
           )}
         </div>
