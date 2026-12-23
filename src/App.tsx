@@ -23,6 +23,7 @@ import { DashboardsHubView, type DashboardRole } from './components/DashboardsHu
 import { HirePurchaseView } from './components/HirePurchaseView';
 import { FestiveSparklesOverlay, FestiveTopStrip } from './components/FestiveSeason';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { Footer } from './components/Footer';
 
 export default function App() {
   const [route, setRoute] = useState<AppRoute>('home');
@@ -304,9 +305,10 @@ export default function App() {
 
   const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
   const selectedZone = zones.find((z) => z.id === selectedZoneId && z.active) ?? null;
+  const activeCountyCount = new Set(zones.filter((z) => z.active).map((z) => z.county)).size;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAF8]">
+    <div className={`min-h-screen flex flex-col bg-[#F8FAF8] ${isCustomerView ? '' : 'pb-16 md:pb-0'}`}>
       {mapsQuotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
           <span>
@@ -355,7 +357,7 @@ export default function App() {
         onOpenCart={() => setCartOpen(true)}
       />
 
-      <main className="flex-1 pb-20 md:pb-0">
+      <main className="flex-1">
         {loadingStore && route === 'home' ? (
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6">
             <div className="h-96 rounded-2xl bg-white border border-[#E0E7E2] animate-pulse" />
@@ -503,6 +505,16 @@ export default function App() {
           </>
         )}
       </main>
+
+      {isCustomerView && (
+        <Footer
+          branches={branches}
+          activeCountyCount={activeCountyCount}
+          productCount={products.length}
+          categoryCount={categories.length}
+          onNavigate={navigate}
+        />
+      )}
 
       <CartDrawer
         open={cartOpen}

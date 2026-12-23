@@ -25,6 +25,13 @@ import {
   resendSignupChallengeOtp,
   verifyAndConsumeSignupOtp,
 } from './server/emailOtp';
+import {
+  getMpesaStatusSummary,
+  initiateDarajaStkPush,
+  isAmountMatched,
+  parseMpesaCallbackBody,
+  verifyCallbackToken,
+} from './server/mpesa';
 import { isValidOtpFormat, validateCustomerSignupInput } from './src/utils/otp';
 import { GoogleGenAI } from '@google/genai';
 import {
@@ -164,12 +171,24 @@ function sanitizeStaff(s: ReturnType<typeof getStore>['staff'][number]) {
 // ---------- HEALTH & CONFIG ----------
 app.get('/api/health', (_req, res) => {
   const store = getStore();
+  const mpesa = getMpesaStatusSummary();
   res.json({
     ok: true,
     products: store.products.length,
     categories: store.categories.length,
-    mpesaConfigured: Boolean(process.env.MPESA_CONSUMER_KEY && process.env.MPESA_CONSUMER_SECRET),
-    mpesaEnvironment: process.env.MPESA_ENV === 'production' ? 'production' : 'sandbox',
+    mpesaConfigured: mpesa.configured,
+    mpesaLiveReady: mpesa.liveReady,
+    mpesaEnvironment: mpesa.environment,
+  });
+});
+
+app.get('/api/payments/mpesa/status', (_req, res) => {
+  const mpesa = getMpesaStatusSummary();
+  res.json({
+    configured: mpesa.configured,
+    liveReady: mpesa.liveReady,
+    environment: mpesa.environment,
+    transactionType: mpesa.transactionType,
   });
 });
 
@@ -724,7 +743,7 @@ const createOrderSchema = z.object({
   items: z.array(z.object({ productId: z.string(), variationId: z.string().optional(), quantity: z.number().int().positive() })).min(1),
 });
 
-app.post('/api/orders', (req, res) => {
+app.post('/api/orders', async (req, res) => {
   const parsed = createOrderSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Please complete all required checkout fields.' });
@@ -859,12 +878,29 @@ app.post('/api/orders', (req, res) => {
         null
       : null;
 
+  const mpesaStatus = getMpesaStatusSummary();
+  let stkResult: Awaited<ReturnType<typeof initiateDarajaStkPush>> | null = null;
+  if (data.paymentMethod === 'mpesa') {
+    stkResult = await initiateDarajaStkPush({
+      phone: data.mpesaPhone || normalizedPhone,
+      amount: totals.totalAmount,
+      accountReference: orderNumber,
+      transactionDesc: `Order ${orderNumber}`,
+    });
+    if (!stkResult.ok) {
+      res.status(502).json({
+        error: stkResult.error || 'Unable to send M-Pesa STK Push right now. Please try again or choose another method.',
+      });
+      return;
+    }
+  }
+
   const cleanBankRef = data.bankReference ? data.bankReference.trim().toUpperCase().replace(/[^A-Z0-9\-_/ ]/g, '') : '';
   const paymentRef =
     data.paymentMethod === 'bank_transfer'
       ? cleanBankRef || `BANK-PENDING-${nextNum}`
       : data.paymentMethod === 'mpesa'
-        ? `SBX-MPESA-${crypto.randomBytes(3).toString('hex').toUpperCase()}`
+        ? stkResult?.checkoutRequestId || `SBX-MPESA-${crypto.randomBytes(3).toString('hex').toUpperCase()}`
         : data.paymentMethod === 'cod'
           ? `COD-DUE-${nextNum}`
           : `CARD-PENDING-${nextNum}`;
@@ -924,7 +960,9 @@ app.post('/api/orders', (req, res) => {
         status: data.paymentMethod === 'mpesa' ? 'Payment processing' : 'Pending',
         note:
           data.paymentMethod === 'mpesa'
-            ? 'M-Pesa STK Push sandbox request queued (configure Safaricom Daraja credentials for live payments).'
+            ? stkResult?.mode === 'live'
+              ? `Safaricom M-Pesa STK Push sent to ${data.mpesaPhone || normalizedPhone} (Ref: ${paymentRef}). Awaiting PIN confirmation.`
+              : 'M-Pesa STK Push sandbox request queued (configure Safaricom Daraja credentials for live payments).'
             : data.paymentMethod === 'bank_transfer'
               ? `Bank transfer${selectedBank ? ` to ${selectedBank.bankName} (${selectedBank.accountNumber})` : ''} — reference ${paymentRef} logged for verification.`
               : 'Order placed — Cash on Delivery selected.',
@@ -951,7 +989,9 @@ app.post('/api/orders', (req, res) => {
     bankAccountNumber: selectedBank?.accountNumber ?? null,
     channelNote:
       data.paymentMethod === 'mpesa'
-        ? 'Daraja API Sandbox Request (not a live charge)'
+        ? stkResult?.mode === 'live'
+          ? `Safaricom Daraja STK Push (${mpesaStatus.environment})`
+          : 'Daraja API Sandbox Request (not a live charge)'
         : data.paymentMethod === 'bank_transfer'
           ? selectedBank
             ? `Bank Transfer · ${selectedBank.bankName} (${selectedBank.accountNumber}) — Awaiting Finance Verification`
@@ -973,7 +1013,9 @@ app.post('/api/orders', (req, res) => {
     order,
     paymentNotice:
       data.paymentMethod === 'mpesa'
-        ? 'Sandbox mode: Configure MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_SHORTCODE, and MPESA_PASSKEY for live Safaricom Daraja STK Push.'
+        ? stkResult?.mode === 'live'
+          ? stkResult.customerMessage || 'M-Pesa prompt sent to your phone. Enter your M-Pesa PIN to complete payment.'
+          : 'Sandbox mode: Add your Safaricom Daraja server secrets (MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_SHORTCODE, MPESA_PASSKEY, MPESA_CALLBACK_URL) and publish to receive live M-Pesa payments.'
         : data.paymentMethod === 'bank_transfer'
           ? selectedBank
             ? `Transfer KSh ${order.totalAmount.toLocaleString('en-KE')} to ${selectedBank.bankName} (${selectedBank.accountNumber}) using reference ${order.orderNumber}. Finance will verify and confirm your order.`
@@ -1697,7 +1739,8 @@ app.get('/api/admin/bootstrap', (_req, res) => {
     expenses: store.expenses,
     bankAccounts: store.bankAccounts,
     auditLogs: store.auditLogs,
-    mpesaConfigured: Boolean(process.env.MPESA_CONSUMER_KEY && process.env.MPESA_CONSUMER_SECRET),
+    mpesaConfigured: getMpesaStatusSummary().configured,
+    mpesaStatus: getMpesaStatusSummary(),
   });
 });
 
@@ -2997,37 +3040,175 @@ app.post('/api/admin/demo/clear', (_req, res) => {
 const hpQuoteRateLimit = createRateLimiter('hp-quote', 20, 15 * 60_000);
 registerHirePurchaseRoutes(app, { getActor, rateLimit: hpQuoteRateLimit });
 
-// ---------- M-PESA DARAJA CALLBACK FRAMEWORK ----------
-app.post('/api/payments/mpesa/callback', (req, res) => {
-  // Real Daraja integration validates callback signature/source and CheckoutRequestID
-  const ref = req.body?.Body?.stkCallback?.CheckoutRequestID || req.body?.reference;
-  const resultCode = req.body?.Body?.stkCallback?.ResultCode;
-  if (!ref) {
-    res.status(400).json({ error: 'Missing callback reference.' });
+// ---------- M-PESA DARAJA LIVE STK PUSH & CALLBACK ----------
+app.get('/api/admin/mpesa/status', (_req, res) => {
+  res.json(getMpesaStatusSummary());
+});
+
+const mpesaRetryLimiter = createRateLimiter('mpesa-stk-retry', 8, 10 * 60_000);
+app.post('/api/payments/mpesa/stk-push', mpesaRetryLimiter, async (req, res) => {
+  const schema = z.object({
+    orderNumber: z.string().trim().min(3).max(40),
+    phone: z.string().trim().min(9).max(20),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Provide a valid order number and Kenyan M-Pesa phone number.' });
     return;
   }
   const store = getStore();
-  const pay = store.payments.find((p) => p.reference === ref);
+  const order = store.orders.find(
+    (o) => o.orderNumber.toUpperCase() === parsed.data.orderNumber.toUpperCase()
+  );
+  if (!order) {
+    res.status(404).json({ error: 'Order not found.' });
+    return;
+  }
+  if (order.paymentStatus === 'Successful' || order.orderStatus === 'Paid' || order.orderStatus === 'Delivered') {
+    res.status(409).json({ error: 'This order has already been paid.' });
+    return;
+  }
+  if (order.orderStatus === 'Cancelled' || order.orderStatus === 'Refunded') {
+    res.status(400).json({ error: 'Cannot initiate payment for a cancelled or refunded order.' });
+    return;
+  }
+
+  const stk = await initiateDarajaStkPush({
+    phone: parsed.data.phone,
+    amount: order.totalAmount,
+    accountReference: order.orderNumber,
+    transactionDesc: `Order ${order.orderNumber}`,
+  });
+  if (!stk.ok) {
+    res.status(502).json({ error: stk.error || 'Unable to send M-Pesa prompt.' });
+    return;
+  }
+
+  const nowIso = new Date().toISOString();
+  order.paymentMethod = 'mpesa';
+  order.paymentStatus = 'Processing';
+  order.paymentReference = stk.checkoutRequestId;
+  order.orderStatus = 'Payment processing';
+  order.activity.push({
+    at: nowIso,
+    status: 'Payment processing',
+    note:
+      stk.mode === 'live'
+        ? `M-Pesa STK Push re-sent to ${parsed.data.phone} (Ref: ${stk.checkoutRequestId}).`
+        : `M-Pesa sandbox STK Push simulated (Ref: ${stk.checkoutRequestId}).`,
+    actor: order.customerName,
+  });
+
+  const existingPay = store.payments.find((p) => p.orderId === order.id && p.method === 'mpesa');
+  if (existingPay && existingPay.status !== 'Successful') {
+    existingPay.reference = stk.checkoutRequestId;
+    existingPay.status = 'Processing';
+    existingPay.phoneNumber = parsed.data.phone;
+  } else {
+    store.payments.unshift({
+      id: `pay-${Date.now()}`,
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      customerName: order.customerName,
+      method: 'mpesa',
+      amount: order.totalAmount,
+      status: 'Processing',
+      reference: stk.checkoutRequestId,
+      phoneNumber: parsed.data.phone,
+      channelNote: stk.mode === 'live' ? 'Safaricom Daraja STK Push Retry' : 'Daraja API Sandbox Retry',
+      createdAt: nowIso,
+      isDemoData: false,
+    });
+  }
+  persistStore();
+  res.json({
+    ok: true,
+    mode: stk.mode,
+    reference: stk.checkoutRequestId,
+    message: stk.customerMessage || 'M-Pesa prompt sent to your phone.',
+  });
+});
+
+app.post('/api/payments/mpesa/callback', (req, res) => {
+  const expectedToken = (process.env.MPESA_CALLBACK_TOKEN || '').trim();
+  const providedToken =
+    typeof req.query.token === 'string'
+      ? req.query.token
+      : typeof req.headers['x-callback-token'] === 'string'
+        ? req.headers['x-callback-token']
+        : undefined;
+  if (!verifyCallbackToken(expectedToken, providedToken)) {
+    res.status(403).json({ error: 'Invalid callback token.' });
+    return;
+  }
+
+  const parsed = parseMpesaCallbackBody(req.body);
+  if (!parsed) {
+    res.status(400).json({ error: 'Invalid or missing M-Pesa callback payload.' });
+    return;
+  }
+
+  const store = getStore();
+  const pay = store.payments.find((p) => p.reference === parsed.checkoutRequestId);
   if (!pay) {
     res.status(404).json({ error: 'Payment reference not found.' });
     return;
   }
-  // Idempotent guard against duplicate callbacks
+
+  // Idempotent guard against duplicate Safaricom callbacks
   if (pay.status === 'Successful' || pay.status === 'Refunded') {
-    res.json({ ok: true, idempotent: true });
+    res.json({ ResultCode: 0, ResultDesc: 'Accepted (already processed)', ok: true, idempotent: true });
     return;
   }
-  if (resultCode === 0) {
+
+  const order = store.orders.find((o) => o.id === pay.orderId);
+  const nowIso = new Date().toISOString();
+
+  if (parsed.resultCode === 0) {
+    if (!isAmountMatched(pay.amount, parsed.amount)) {
+      addAuditLog('M-Pesa Daraja', 'system', 'MPESA_AMOUNT_MISMATCH', pay.orderNumber, `Expected KSh ${pay.amount}, received KSh ${parsed.amount}`);
+      pay.channelNote = `Amount mismatch flagged: expected KSh ${pay.amount}, received KSh ${parsed.amount}. Needs Finance review.`;
+      persistStore();
+      res.json({ ResultCode: 0, ResultDesc: 'Accepted for review', ok: true, reviewRequired: true });
+      return;
+    }
+
     pay.status = 'Successful';
     pay.verifiedBy = 'M-Pesa Daraja Callback';
-    const order = store.orders.find((o) => o.id === pay.orderId);
+    if (parsed.receiptNumber) {
+      pay.channelNote = `Confirmed via Daraja · Receipt ${parsed.receiptNumber}`;
+    }
     if (order) {
       order.paymentStatus = 'Successful';
       order.orderStatus = 'Paid';
+      if (parsed.receiptNumber) {
+        order.paymentReference = parsed.receiptNumber;
+      }
+      order.activity.push({
+        at: nowIso,
+        status: 'Paid',
+        note: `M-Pesa payment confirmed${parsed.receiptNumber ? ` (Receipt: ${parsed.receiptNumber})` : ''}.`,
+        actor: 'M-Pesa Daraja',
+      });
+    }
+    addAuditLog('M-Pesa Daraja', 'system', 'MPESA_PAID', pay.orderNumber, `KSh ${pay.amount}${parsed.receiptNumber ? ` · ${parsed.receiptNumber}` : ''}`);
+    persistStore();
+  } else {
+    pay.status = 'Failed';
+    pay.channelNote = `M-Pesa cancelled/failed (${parsed.resultCode}): ${parsed.resultDesc}`;
+    if (order && order.paymentStatus === 'Processing') {
+      order.paymentStatus = 'Failed';
+      order.activity.push({
+        at: nowIso,
+        status: order.orderStatus,
+        note: `M-Pesa prompt not completed: ${parsed.resultDesc}. Customer can retry payment.`,
+        actor: 'M-Pesa Daraja',
+      });
     }
     persistStore();
   }
-  res.json({ ok: true });
+
+  res.json({ ResultCode: 0, ResultDesc: 'Accepted', ok: true });
 });
 
 async function startServer() {

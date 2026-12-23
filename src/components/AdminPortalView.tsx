@@ -160,6 +160,16 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
     bankAccounts: BankAccount[];
     auditLogs: AuditLog[];
     mpesaConfigured: boolean;
+    mpesaStatus?: {
+      configured: boolean;
+      liveReady: boolean;
+      environment: 'sandbox' | 'production';
+      transactionType: 'CustomerPayBillOnline' | 'CustomerBuyGoodsOnline';
+      shortcodeConfigured: boolean;
+      callbackConfigured: boolean;
+      callbackTokenProtected: boolean;
+      missingEnvVars: string[];
+    };
   } | null>(null);
 
   // POS state
@@ -827,18 +837,24 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
 
                     {/* M-Pesa Daraja Readiness Callout */}
                     <div className={`rounded-xl border p-4 flex flex-wrap items-center justify-between gap-3 text-xs ${
-                      data.mpesaConfigured
+                      data.mpesaStatus?.liveReady
                         ? 'bg-[#E6F3EC] border-[#A7D7BA] text-[#116A39]'
-                        : 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]'
+                        : data.mpesaConfigured
+                          ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1E3A8A]'
+                          : 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]'
                     }`}>
-                      <div>
+                      <div className="space-y-1">
                         <p className="font-bold">
-                          {data.mpesaConfigured
-                            ? 'M-Pesa Daraja credentials configured on server'
-                            : 'M-Pesa Daraja running in sandbox mode (production callback pending Cloud Run)'}
+                          {data.mpesaStatus?.liveReady
+                            ? `M-Pesa Daraja LIVE (${data.mpesaStatus.transactionType === 'CustomerBuyGoodsOnline' ? 'Buy Goods Till' : 'Paybill'}) — ready to receive cash`
+                            : data.mpesaConfigured
+                              ? 'M-Pesa Daraja configured in SANDBOX — switch MPESA_ENV=production for live funds'
+                              : 'M-Pesa Daraja running in sandbox mode (live secrets not yet configured)'}
                         </p>
-                        <p className="mt-0.5 opacity-90">
-                          Daraja keys remain strictly server-side. Verify live Safaricom callbacks on your deployed HTTPS Cloud Run endpoint before enabling real customer charges.
+                        <p className="opacity-90">
+                          {data.mpesaStatus?.missingEnvVars && data.mpesaStatus.missingEnvVars.length > 0
+                            ? `Set server secrets to activate live STK Push: ${data.mpesaStatus.missingEnvVars.join(', ')}. Optional: MPESA_TRANSACTION_TYPE, MPESA_TILL_NUMBER, MPESA_CALLBACK_TOKEN.`
+                            : 'Daraja credentials stay strictly server-side. Real STK Push prompts and idempotent callback verification are active.'}
                         </p>
                       </div>
                       <button

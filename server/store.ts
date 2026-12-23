@@ -442,6 +442,14 @@ export function getStore(): DatabaseState {
             }
           }
         }
+        // Replace old placeholder branch contact numbers with official enquiries line
+        const oldPhones = new Set(['+254700111222', '+254700333444', '+254700555666']);
+        for (const br of parsed.branches ?? []) {
+          if (oldPhones.has(br.phone)) {
+            br.phone = '+254701313210';
+            migrated = true;
+          }
+        }
         cachedState = parsed;
         if (migrated) persistStore();
         return cachedState;

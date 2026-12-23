@@ -732,59 +732,6 @@ export function HomeView({
           </div>
         </div>
       </section>
-
-      {/* Clean Footer */}
-      <footer className="border-t border-[#E0E7E2] bg-white">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/assets/brand/doorstep-trolley-logo.png"
-                alt="Online Doorstep Supermarket logo"
-                className="w-10 h-10 rounded-full object-contain bg-white p-0.5 border border-[#E0E7E2] shrink-0"
-              />
-              <p className="font-display text-lg font-bold text-[#168447]">Online Doorstep</p>
-            </div>
-            <p className="mt-2 text-sm text-[#526158] leading-relaxed">
-              Your Needs, Our Priority — Delivered to Your Doorstep across Nairobi and nationwide Kenya.
-            </p>
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-[#17201B]">Shopping</p>
-            <ul className="mt-3 space-y-2 text-sm text-[#55635B]">
-              <li><button type="button" onClick={() => onNavigate('shop')} className="hover:text-[#14452F] cursor-pointer">All Products</button></li>
-              <li><button type="button" onClick={() => onNavigate('categories')} className="hover:text-[#14452F] cursor-pointer">Categories</button></li>
-              <li><button type="button" onClick={() => onNavigate('orders')} className="hover:text-[#14452F] cursor-pointer">Track an Order</button></li>
-              <li><button type="button" onClick={() => onNavigate('dashboards', { dashboardRole: 'customer' })} className="hover:text-[#14452F] cursor-pointer">Customer Dashboard</button></li>
-              <li><button type="button" onClick={() => onNavigate('dashboards', { dashboardRole: 'sales' })} className="hover:text-[#14452F] cursor-pointer">Sales Dashboard</button></li>
-              <li><button type="button" onClick={() => onNavigate('dashboards', { dashboardRole: 'admin' })} className="hover:text-[#14452F] cursor-pointer">Admin Dashboard</button></li>
-            </ul>
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-[#17201B]">Customer Care</p>
-            <ul className="mt-3 space-y-2 text-sm text-[#55635B]">
-              <li><button type="button" onClick={() => onNavigate('support')} className="hover:text-[#14452F] cursor-pointer">Support Centre & FAQs</button></li>
-              <li><button type="button" onClick={() => onNavigate('policy', { policyTab: 'delivery' })} className="hover:text-[#14452F] cursor-pointer">Delivery & Returns</button></li>
-              <li><button type="button" onClick={() => onNavigate('policy', { policyTab: 'privacy' })} className="hover:text-[#14452F] cursor-pointer">Privacy Policy</button></li>
-              <li><button type="button" onClick={() => onNavigate('policy', { policyTab: 'terms' })} className="hover:text-[#14452F] cursor-pointer">Terms & Conditions</button></li>
-            </ul>
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-[#17201B]">Nairobi Hubs</p>
-            <p className="mt-3 text-sm text-[#55635B] leading-relaxed">
-              Kilimani Flagship, Argwings Kodhek Rd<br />
-              Westlands Hub, Woodvale Grove<br />
-              Karen &amp; Lang’ata Hub, Karen Centre
-            </p>
-            <p className="mt-2 text-xs text-[#55635B]">
-              Sample catalogue data is labelled for preview. Payment integrations run in sandbox mode.
-            </p>
-          </div>
-        </div>
-        <div className="border-t border-[#E0E7E2] py-5 px-4 sm:px-6 lg:px-8 text-center text-xs text-[#55635B]">
-          © {new Date().getFullYear()} Online Doorstep Supermarket. All rights reserved.
-        </div>
-      </footer>
     </div>
   );
 }

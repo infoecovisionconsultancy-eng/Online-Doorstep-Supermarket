@@ -587,6 +587,26 @@ export function SupportView() {
         </form>
       </div>
       <div className="lg:col-span-5 space-y-4">
+        <div className="rounded-2xl bg-[#168447] text-white p-5 space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#FDE08D]">Direct Contact &amp; Enquiries</p>
+          <a
+            href="tel:+254701313210"
+            className="block font-display text-2xl font-bold tabular-nums hover:text-[#FDE08D] transition-colors"
+          >
+            +254701313210
+          </a>
+          <p className="text-xs text-[#E6F3EC]">
+            Call or message us for product enquiries, orders, Lipa Mdogo Mdogo quotes, and delivery updates.
+          </p>
+          <a
+            href="https://wa.me/254701313210?text=Hello%20Online%20Doorstep%20Supermarket%2C%20I%20would%20like%20to%20make%20an%20enquiry."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#F3A712] text-[#202A24] text-xs font-bold hover:bg-[#DD940B] transition-colors"
+          >
+            Chat on WhatsApp Enquiry →
+          </a>
+        </div>
         <h2 className="font-display text-xl font-bold text-[#17201B] flex items-center gap-2">
           <HelpCircle className="w-5 h-5 text-[#14452F]" />
           Frequently Asked Questions

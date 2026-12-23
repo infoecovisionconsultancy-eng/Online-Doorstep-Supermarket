@@ -7538,7 +7538,7 @@
       "county": "Nairobi",
       "town": "Nairobi",
       "address": "Argwings Kodhek Rd, Kilimani",
-      "phone": "+254700111222",
+      "phone": "+254701313210",
       "hours": "7:00 AM – 9:30 PM",
       "active": true
     },
@@ -7549,7 +7549,7 @@
       "county": "Nairobi",
       "town": "Nairobi",
       "address": "Woodvale Grove, Westlands",
-      "phone": "+254700333444",
+      "phone": "+254701313210",
       "hours": "7:00 AM – 9:30 PM",
       "active": true
     },
@@ -7560,7 +7560,7 @@
       "county": "Nairobi",
       "town": "Nairobi",
       "address": "Karen Shopping Centre, Lang’ata Rd",
-      "phone": "+254700555666",
+      "phone": "+254701313210",
       "hours": "7:30 AM – 9:00 PM",
       "active": true
     }
@@ -9770,7 +9770,7 @@
       "id": "bank-kcb-demo",
       "bankName": "KCB Bank Kenya",
       "accountName": "Online Doorstep Supermarket Ltd",
-      "accountNumber": "enc:v1:dPKmp2NskKKOnkbN:BbD+aKHu2lUwCK/0WaLoKQ==:bB2H1Hcp60yWimqQ",
+      "accountNumber": "enc:v1:W2Bes+IF55kGY0EQ:oxO6kCdHYrq57OuKw94lNQ==:rX/Ohh2NmmXEnQ1L",
       "branchName": "Kilimani Branch",
       "paybillOrTill": "522522",
       "swiftCode": "KCBLKENX",

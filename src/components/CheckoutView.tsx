@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -116,6 +116,22 @@ export function CheckoutView({
   const [confirmBankRef, setConfirmBankRef] = useState('');
   const [savingConfirmRef, setSavingConfirmRef] = useState(false);
   const [confirmRefMsg, setConfirmRefMsg] = useState<string | null>(null);
+  const [mpesaStatus, setMpesaStatus] = useState<{ configured: boolean; liveReady: boolean; environment: 'sandbox' | 'production' }>({
+    configured: false,
+    liveReady: false,
+    environment: 'sandbox',
+  });
+
+  useEffect(() => {
+    fetch('/api/payments/mpesa/status')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((st) => {
+        if (st && typeof st.configured === 'boolean') setMpesaStatus(st);
+      })
+      .catch(() => {
+        // Keep honest sandbox default if check fails
+      });
+  }, []);
 
   const activeBanks = bankAccounts.filter((b) => b.active);
   const defaultBank = activeBanks.find((b) => b.isDefault) ?? activeBanks[0] ?? null;
@@ -831,7 +847,20 @@ export function CheckoutView({
               <h2 className="font-display text-xl font-bold text-[#17201B]">5. Payment method</h2>
               <div className="space-y-2.5">
                 {[
-                  { id: 'mpesa', title: 'M-Pesa STK Push (Sandbox)', desc: 'Queues Daraja API STK Push in sandbox mode.', icon: Smartphone },
+                  {
+                    id: 'mpesa',
+                    title: mpesaStatus.liveReady
+                      ? 'M-Pesa STK Push (Live)'
+                      : mpesaStatus.configured
+                        ? 'M-Pesa STK Push (Daraja Sandbox)'
+                        : 'M-Pesa STK Push (Sandbox)',
+                    desc: mpesaStatus.liveReady
+                      ? 'Sends a live Safaricom M-Pesa PIN prompt straight to your phone.'
+                      : mpesaStatus.configured
+                        ? 'Sends a Safaricom Daraja sandbox STK Push test prompt.'
+                        : 'Queues Daraja API STK Push in sandbox mode until server credentials are configured.',
+                    icon: Smartphone,
+                  },
                   { id: 'cod', title: 'Cash on Delivery', desc: 'Pay cash or M-Pesa Till directly upon doorstep arrival.', icon: Wallet },
                   { id: 'bank_transfer', title: 'Bank Transfer', desc: chosenBank ? `${chosenBank.bankName} · ${chosenBank.accountName} · Acct ${chosenBank.accountNumber}.` : 'Transfer to store bank account configured by Admin.', icon: Landmark },
                   { id: 'card', title: 'Card Payment (Gateway setup required)', desc: 'No raw card numbers stored. Configure gateway keys for live capture.', icon: CreditCard },

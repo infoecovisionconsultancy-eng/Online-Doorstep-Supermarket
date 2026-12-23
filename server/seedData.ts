@@ -487,9 +487,9 @@ export function buildSeedState(hashFn: (pw: string) => string): DatabaseState {
     new Date(now - (days * 86400_000 + hours * 3600_000)).toISOString();
 
   const branches: Branch[] = [
-    { id: 'br-nbo-kil', name: 'Nairobi Kilimani Flagship', code: 'NBO-KIL', county: 'Nairobi', town: 'Nairobi', address: 'Argwings Kodhek Rd, Kilimani', phone: '+254700111222', hours: '7:00 AM – 9:30 PM', active: true },
-    { id: 'br-nbo-wst', name: 'Nairobi Westlands Hub', code: 'NBO-WST', county: 'Nairobi', town: 'Nairobi', address: 'Woodvale Grove, Westlands', phone: '+254700333444', hours: '7:00 AM – 9:30 PM', active: true },
-    { id: 'br-nbo-krn', name: 'Nairobi Karen & Lang’ata Hub', code: 'NBO-KRN', county: 'Nairobi', town: 'Nairobi', address: 'Karen Shopping Centre, Lang’ata Rd', phone: '+254700555666', hours: '7:30 AM – 9:00 PM', active: true },
+    { id: 'br-nbo-kil', name: 'Nairobi Kilimani Flagship', code: 'NBO-KIL', county: 'Nairobi', town: 'Nairobi', address: 'Argwings Kodhek Rd, Kilimani', phone: '+254701313210', hours: '7:00 AM – 9:30 PM', active: true },
+    { id: 'br-nbo-wst', name: 'Nairobi Westlands Hub', code: 'NBO-WST', county: 'Nairobi', town: 'Nairobi', address: 'Woodvale Grove, Westlands', phone: '+254701313210', hours: '7:00 AM – 9:30 PM', active: true },
+    { id: 'br-nbo-krn', name: 'Nairobi Karen & Lang’ata Hub', code: 'NBO-KRN', county: 'Nairobi', town: 'Nairobi', address: 'Karen Shopping Centre, Lang’ata Rd', phone: '+254701313210', hours: '7:30 AM – 9:00 PM', active: true },
   ];
 
   const zones: DeliveryZone[] = [...NAIROBI_15_ZONES, ...KENYA_EXTENDED_ZONES].map((z) => ({
