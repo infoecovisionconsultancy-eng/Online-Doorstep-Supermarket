@@ -63,7 +63,7 @@ import type {
 import { api, setAppSessionToken, type AdminSecurityStatus } from '../lib/api';
 import { formatKES } from '../utils/commerce';
 import { AdminAuthGate } from './AdminAuthGate';
-import { AdminProductManager } from './AdminProductManager';
+import { AdminCatalogueDashboard } from './AdminCatalogueDashboard';
 import { BarcodePhotoCatalogModal } from './BarcodePhotoCatalogModal';
 import { LocationDirectoryTab } from './LocationDirectoryTab';
 import { RiderGpsControlPanel } from './RiderGpsControlPanel';
@@ -320,7 +320,7 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
   const TABS: Array<{ id: AdminTab; label: string; icon: typeof BarChart3 }> = [
     { id: 'overview', label: 'Overview', icon: BarChart3 },
     { id: 'pos', label: 'POS & Barcode', icon: ScanBarcode },
-    { id: 'products', label: 'Products', icon: Package },
+    { id: 'products', label: 'Catalogue Editor', icon: Package },
     { id: 'inventory', label: 'Inventory', icon: Boxes },
     { id: 'orders', label: 'Orders', icon: ShoppingCart },
     { id: 'hire-purchase', label: 'Lipa Mdogo Mdogo', icon: CalendarClock },
@@ -370,7 +370,9 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
   const handleBulkCsv = async () => {
     try {
       const res = await api.bulkImportCsv(csvText);
-      onNotify(`Imported ${res.added} product(s) from CSV.`);
+      onNotify(
+        `CSV applied: ${res.updated ?? 0} updated, ${res.added} added, ${res.skipped ?? 0} skipped.`
+      );
       refresh();
       onStorefrontChanged();
     } catch (err) {
@@ -1168,7 +1170,7 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
           )}
 
           {tab === 'products' && data && (
-            <AdminProductManager
+            <AdminCatalogueDashboard
               products={data.products}
               categories={data.categories}
               branches={data.branches}

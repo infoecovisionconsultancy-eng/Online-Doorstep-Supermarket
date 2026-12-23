@@ -35,6 +35,7 @@ import {
   verifyCallbackToken,
 } from './server/mpesa';
 import { isValidOtpFormat, validateCustomerSignupInput } from './src/utils/otp';
+import { parseCatalogueCsv } from './src/utils/catalogueCsv';
 import { GoogleGenAI } from '@google/genai';
 import {
   calculateCartTotals,
@@ -2189,6 +2190,8 @@ app.put('/api/admin/products/:id', (req, res) => {
 
   if (typeof req.body.featured === 'boolean') p.featured = req.body.featured;
   if (typeof req.body.bestSeller === 'boolean') p.bestSeller = req.body.bestSeller;
+  if (typeof req.body.newArrival === 'boolean') p.newArrival = req.body.newArrival;
+  if (typeof req.body.trending === 'boolean') p.trending = req.body.trending;
   addAuditLog(actor.name, actor.role, 'PRODUCT_UPDATE', p.sku, `Updated ${p.name} (${p.status})`);
   persistStore();
   res.json({ product: p });
@@ -2224,6 +2227,102 @@ app.delete('/api/admin/products/:id', (req, res) => {
   res.json({ deletedId: removed.id, sku: removed.sku, name: removed.name });
 });
 
+app.post('/api/admin/products/bulk-update', (req, res) => {
+  const actor = getActor(req);
+  if (!hasPermission(actor.role, 'admin.all')) {
+    res.status(403).json({ error: 'Only administrators can perform bulk catalogue edits.' });
+    return;
+  }
+  const ids = Array.isArray(req.body?.ids)
+    ? req.body.ids.filter((x: unknown): x is string => typeof x === 'string' && x.trim().length > 0)
+    : [];
+  const action = String(req.body?.action || '');
+  if (ids.length === 0) {
+    res.status(400).json({ error: 'Select at least one product to update.' });
+    return;
+  }
+  const store = getStore();
+  const idSet = new Set(ids);
+  let affected = 0;
+
+  if (action === 'delete') {
+    const before = store.products.length;
+    const removedIds = new Set(store.products.filter((p) => idSet.has(p.id)).map((p) => p.id));
+    store.products = store.products.filter((p) => !idSet.has(p.id));
+    for (const c of store.customers) {
+      if (Array.isArray(c.wishlistIds)) {
+        c.wishlistIds = c.wishlistIds.filter((wid) => !removedIds.has(wid));
+      }
+    }
+    affected = before - store.products.length;
+  } else if (action === 'set_status') {
+    const nextStatus = req.body?.status;
+    if (nextStatus !== 'active' && nextStatus !== 'draft' && nextStatus !== 'out_of_stock') {
+      res.status(400).json({ error: 'Invalid status value.' });
+      return;
+    }
+    for (const p of store.products) {
+      if (!idSet.has(p.id)) continue;
+      p.status = nextStatus === 'active' && p.availableQuantity === 0 ? 'out_of_stock' : nextStatus;
+      affected++;
+    }
+  } else if (action === 'set_category') {
+    const cat = store.categories.find((c) => c.id === req.body?.categoryId);
+    if (!cat) {
+      res.status(400).json({ error: 'Select a valid category.' });
+      return;
+    }
+    for (const p of store.products) {
+      if (!idSet.has(p.id)) continue;
+      p.categoryId = cat.id;
+      p.categoryName = cat.name;
+      p.categorySlug = cat.slug;
+      affected++;
+    }
+  } else if (action === 'adjust_price_percent') {
+    const pct = Number(req.body?.percent);
+    if (!Number.isFinite(pct) || pct < -80 || pct > 200 || pct === 0) {
+      res.status(400).json({ error: 'Percentage adjustment must be between -80% and +200%.' });
+      return;
+    }
+    const factor = 1 + pct / 100;
+    for (const p of store.products) {
+      if (!idSet.has(p.id)) continue;
+      p.sellingPrice = Math.max(1, Math.round(p.sellingPrice * factor));
+      if (p.discountedPrice !== null) {
+        const nextDisc = Math.round(p.discountedPrice * factor);
+        p.discountedPrice = nextDisc > 0 && nextDisc < p.sellingPrice ? nextDisc : null;
+      }
+      affected++;
+    }
+  } else if (action === 'set_flag') {
+    const rawFlag = req.body?.flag;
+    const enabled = Boolean(req.body?.enabled);
+    if (
+      rawFlag !== 'featured' &&
+      rawFlag !== 'bestSeller' &&
+      rawFlag !== 'newArrival' &&
+      rawFlag !== 'trending'
+    ) {
+      res.status(400).json({ error: 'Invalid merchandising flag.' });
+      return;
+    }
+    const flag: 'featured' | 'bestSeller' | 'newArrival' | 'trending' = rawFlag;
+    for (const p of store.products) {
+      if (!idSet.has(p.id)) continue;
+      p[flag] = enabled;
+      affected++;
+    }
+  } else {
+    res.status(400).json({ error: 'Unsupported bulk action.' });
+    return;
+  }
+
+  addAuditLog(actor.name, actor.role, 'BULK_CATALOGUE_UPDATE', `${action}`, `Updated ${affected} product(s) via ${action}`);
+  persistStore();
+  res.json({ affected, action });
+});
+
 app.post('/api/admin/products/bulk-csv', (req, res) => {
   const actor = getActor(req);
   if (!hasPermission(actor.role, 'admin.all')) {
@@ -2231,41 +2330,127 @@ app.post('/api/admin/products/bulk-csv', (req, res) => {
     return;
   }
   const csv = String(req.body.csv || '').trim();
-  const lines = csv.split(/\r?\n/).filter(Boolean);
-  if (lines.length < 2) {
-    res.status(400).json({ error: 'CSV must include header row and at least one product row.' });
+  const { rows } = parseCatalogueCsv(csv);
+  if (rows.length === 0) {
+    res.status(400).json({ error: 'CSV must include header row and at least one valid product row.' });
     return;
   }
   const store = getStore();
   let added = 0;
-  for (let i = 1; i < lines.length; i++) {
-    const [name, brand, sellingStr, buyingStr, stockStr, unit] = lines[i].split(',').map((s) => s.trim());
-    const sellingPrice = Number(sellingStr);
-    if (!name || !Number.isFinite(sellingPrice) || sellingPrice <= 0) continue;
-    const cat = store.categories[0];
-    const stock = Math.max(0, Math.floor(Number(stockStr) || 10));
+  let updated = 0;
+  let skipped = 0;
+  const defaultBranch = store.branches[0]?.id || 'br-nbo-kil';
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    // Upsert match order: SKU -> Barcode -> exact Name (case-insensitive)
+    const existing =
+      (row.sku ? store.products.find((p) => p.sku.toLowerCase() === row.sku!.toLowerCase()) : undefined) ||
+      (row.barcode ? store.products.find((p) => p.barcode.toLowerCase() === row.barcode!.toLowerCase()) : undefined) ||
+      (row.name ? store.products.find((p) => p.name.toLowerCase() === row.name!.toLowerCase()) : undefined);
+
+    if (existing) {
+      if (row.name) existing.name = row.name;
+      if (row.brand) existing.brand = row.brand;
+      if (row.unit) existing.unit = row.unit;
+      if (row.weight) existing.weight = row.weight;
+      if (row.description) existing.description = row.description;
+      if (row.imageUrl && isValidImageUrlOrDataUrl(row.imageUrl)) existing.imageUrl = row.imageUrl;
+      if (row.category) {
+        const matchedCat = store.categories.find(
+          (c) =>
+            c.id.toLowerCase() === row.category!.toLowerCase() ||
+            c.name.toLowerCase() === row.category!.toLowerCase() ||
+            c.slug.toLowerCase() === row.category!.toLowerCase()
+        );
+        if (matchedCat) {
+          existing.categoryId = matchedCat.id;
+          existing.categoryName = matchedCat.name;
+          existing.categorySlug = matchedCat.slug;
+        }
+      }
+      if (row.sellingPrice !== undefined && row.sellingPrice > 0) {
+        existing.sellingPrice = Math.round(row.sellingPrice);
+      }
+      if (row.buyingPrice !== undefined && row.buyingPrice >= 0) {
+        existing.buyingPrice = Math.round(row.buyingPrice);
+      }
+      if (row.discountedPrice !== undefined) {
+        if (row.discountedPrice === null) {
+          existing.discountedPrice = null;
+        } else if (row.discountedPrice > 0 && row.discountedPrice < existing.sellingPrice) {
+          existing.discountedPrice = Math.round(row.discountedPrice);
+        }
+      } else if (existing.discountedPrice !== null && existing.discountedPrice >= existing.sellingPrice) {
+        existing.discountedPrice = null;
+      }
+      if (row.stock !== undefined && row.stock >= 0) {
+        const nextQty = Math.floor(row.stock);
+        const target = existing.branchId || defaultBranch;
+        const delta = nextQty - existing.availableQuantity;
+        existing.availableQuantity = nextQty;
+        existing.branchStock[target] = Math.max(0, (existing.branchStock[target] ?? 0) + delta);
+      }
+      if (row.status) {
+        existing.status = row.status === 'active' && existing.availableQuantity === 0 ? 'out_of_stock' : row.status;
+      }
+      updated++;
+      continue;
+    }
+
+    const sellingPrice = row.sellingPrice;
+    if (!row.name || sellingPrice === undefined || sellingPrice <= 0) {
+      skipped++;
+      continue;
+    }
+    const matchedCat =
+      (row.category
+        ? store.categories.find(
+            (c) =>
+              c.id.toLowerCase() === row.category!.toLowerCase() ||
+              c.name.toLowerCase() === row.category!.toLowerCase() ||
+              c.slug.toLowerCase() === row.category!.toLowerCase()
+          )
+        : undefined) || store.categories[0];
+    const stock = Math.max(0, Math.floor(row.stock ?? 10));
+    const roundedSell = Math.round(sellingPrice);
+    const roundedDisc =
+      row.discountedPrice && row.discountedPrice > 0 && row.discountedPrice < roundedSell
+        ? Math.round(row.discountedPrice)
+        : null;
+    const requestedSku = row.sku?.trim().toUpperCase();
+    const sku =
+      requestedSku && !store.products.some((p) => p.sku.toUpperCase() === requestedSku)
+        ? requestedSku
+        : generateSku(matchedCat.slug, store.products.length + 1);
+    const requestedBarcode = row.barcode ? normalizeBarcode(row.barcode) : null;
+    const barcode =
+      requestedBarcode && !store.products.some((p) => p.barcode.toUpperCase() === requestedBarcode.toUpperCase())
+        ? requestedBarcode
+        : `6161199${String(Date.now() + i).slice(-6)}`;
+
     store.products.unshift({
       id: `prod-csv-${Date.now()}-${i}`,
-      sku: generateSku(cat.slug, store.products.length + 1),
-      barcode: `6161199${String(Date.now() + i).slice(-6)}`,
-      name,
-      slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-      description: 'Imported via bulk CSV catalogue upload.',
-      imageUrl: IMG_PANTRY,
-      categoryId: cat.id,
-      categoryName: cat.name,
-      categorySlug: cat.slug,
-      subcategory: 'Imported',
-      brand: brand || 'General',
-      buyingPrice: Number(buyingStr) || Math.round(sellingPrice * 0.72),
-      sellingPrice,
-      discountedPrice: null,
+      sku,
+      barcode,
+      name: row.name,
+      slug: row.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      description: row.description || 'Imported via bulk CSV catalogue upload.',
+      imageUrl: row.imageUrl && isValidImageUrlOrDataUrl(row.imageUrl) ? row.imageUrl : IMG_PANTRY,
+      categoryId: matchedCat.id,
+      categoryName: matchedCat.name,
+      categorySlug: matchedCat.slug,
+      subcategory: row.subcategory || 'Imported',
+      brand: row.brand || 'General',
+      buyingPrice: row.buyingPrice !== undefined && row.buyingPrice >= 0 ? Math.round(row.buyingPrice) : Math.round(roundedSell * 0.72),
+      sellingPrice: roundedSell,
+      discountedPrice: roundedDisc,
       availableQuantity: stock,
       minStockLevel: 10,
-      unit: unit || '1 Unit',
-      weight: unit || '500g',
+      unit: row.unit || '1 Unit',
+      weight: row.weight || row.unit || '500g',
       expiryDate: null,
-      status: stock === 0 ? 'out_of_stock' : 'active',
+      status: row.status ? (row.status === 'active' && stock === 0 ? 'out_of_stock' : row.status) : stock === 0 ? 'out_of_stock' : 'active',
       featured: false,
       bestSeller: false,
       newArrival: true,
@@ -2278,9 +2463,119 @@ app.post('/api/admin/products/bulk-csv', (req, res) => {
     });
     added++;
   }
-  addAuditLog(actor.name, actor.role, 'BULK_CSV_IMPORT', 'Products', `Imported ${added} products from CSV`);
+  addAuditLog(
+    actor.name,
+    actor.role,
+    'BULK_CSV_IMPORT',
+    'Products',
+    `CSV upsert complete: ${added} added, ${updated} updated, ${skipped} skipped`
+  );
   persistStore();
-  res.json({ added });
+  res.json({ added, updated, skipped });
+});
+
+app.post('/api/admin/categories', (req, res) => {
+  const actor = getActor(req);
+  if (!hasPermission(actor.role, 'admin.all')) {
+    res.status(403).json({ error: 'Only administrators can add categories.' });
+    return;
+  }
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  const description = typeof req.body?.description === 'string' ? req.body.description.trim() : '';
+  const imageUrl = typeof req.body?.imageUrl === 'string' ? req.body.imageUrl.trim() : '';
+  const iconKey = typeof req.body?.iconKey === 'string' ? req.body.iconKey.trim() : 'grid';
+  if (!name) {
+    res.status(400).json({ error: 'Category name is required.' });
+    return;
+  }
+  const store = getStore();
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `aisle-${Date.now()}`;
+  if (store.categories.some((c) => c.slug === slug || c.name.toLowerCase() === name.toLowerCase())) {
+    res.status(409).json({ error: `Aisle "${name}" already exists.` });
+    return;
+  }
+  const nextSort = store.categories.reduce((max, c) => Math.max(max, c.sortOrder || 0), 0) + 1;
+  const cat = {
+    id: `cat-${slug}-${crypto.randomBytes(2).toString('hex')}`,
+    slug,
+    name,
+    description: description || `Curated ${name.toLowerCase()} essentials delivered to your doorstep.`,
+    imageUrl: imageUrl && isValidImageUrlOrDataUrl(imageUrl) ? imageUrl : IMG_PANTRY,
+    iconKey,
+    sortOrder: Number.isFinite(Number(req.body?.sortOrder)) ? Math.floor(Number(req.body.sortOrder)) : nextSort,
+  };
+  store.categories.push(cat);
+  addAuditLog(actor.name, actor.role, 'CATEGORY_CREATE', cat.id, `Created aisle "${cat.name}"`);
+  persistStore();
+  res.status(201).json({ category: cat });
+});
+
+app.put('/api/admin/categories/:id', (req, res) => {
+  const actor = getActor(req);
+  if (!hasPermission(actor.role, 'admin.all')) {
+    res.status(403).json({ error: 'Only administrators can edit categories.' });
+    return;
+  }
+  const store = getStore();
+  const cat = store.categories.find((c) => c.id === req.params.id);
+  if (!cat) {
+    res.status(404).json({ error: 'Category not found.' });
+    return;
+  }
+  if (typeof req.body?.name === 'string' && req.body.name.trim()) {
+    const nextName = req.body.name.trim();
+    const nextSlug = nextName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || cat.slug;
+    if (
+      store.categories.some(
+        (c) => c.id !== cat.id && (c.name.toLowerCase() === nextName.toLowerCase() || c.slug === nextSlug)
+      )
+    ) {
+      res.status(409).json({ error: `Another aisle already uses "${nextName}".` });
+      return;
+    }
+    cat.name = nextName;
+    cat.slug = nextSlug;
+    for (const p of store.products) {
+      if (p.categoryId === cat.id) {
+        p.categoryName = cat.name;
+        p.categorySlug = cat.slug;
+      }
+    }
+  }
+  if (typeof req.body?.description === 'string') cat.description = req.body.description.trim();
+  if (typeof req.body?.imageUrl === 'string' && req.body.imageUrl.trim() && isValidImageUrlOrDataUrl(req.body.imageUrl.trim())) {
+    cat.imageUrl = req.body.imageUrl.trim();
+  }
+  if (typeof req.body?.sortOrder === 'number' && Number.isFinite(req.body.sortOrder)) {
+    cat.sortOrder = Math.max(0, Math.floor(req.body.sortOrder));
+  }
+  addAuditLog(actor.name, actor.role, 'CATEGORY_UPDATE', cat.id, `Updated aisle "${cat.name}"`);
+  persistStore();
+  res.json({ category: cat });
+});
+
+app.delete('/api/admin/categories/:id', (req, res) => {
+  const actor = getActor(req);
+  if (!hasPermission(actor.role, 'admin.all')) {
+    res.status(403).json({ error: 'Only administrators can delete categories.' });
+    return;
+  }
+  const store = getStore();
+  const idx = store.categories.findIndex((c) => c.id === req.params.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Category not found.' });
+    return;
+  }
+  const cat = store.categories[idx];
+  const count = store.products.filter((p) => p.categoryId === cat.id).length;
+  if (count > 0) {
+    res.status(400).json({ error: `Move the ${count} product(s) out of "${cat.name}" before deleting it.` });
+    return;
+  }
+  store.categories.splice(idx, 1);
+  addAuditLog(actor.name, actor.role, 'CATEGORY_DELETE', cat.id, `Deleted empty aisle "${cat.name}"`);
+  persistStore();
+  res.json({ deletedId: cat.id });
 });
 
 app.post('/api/admin/inventory/adjust', (req, res) => {

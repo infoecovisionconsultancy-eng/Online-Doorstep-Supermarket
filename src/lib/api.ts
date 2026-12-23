@@ -418,10 +418,40 @@ export const api = {
     request<{ deletedId: string; sku: string; name: string }>(`/api/admin/products/${id}`, {
       method: 'DELETE',
     }),
+  bulkUpdateProducts: (body: {
+    ids: string[];
+    action: 'set_status' | 'set_category' | 'adjust_price_percent' | 'set_flag' | 'delete';
+    status?: 'active' | 'draft' | 'out_of_stock';
+    categoryId?: string;
+    percent?: number;
+    flag?: 'featured' | 'bestSeller' | 'newArrival' | 'trending';
+    enabled?: boolean;
+  }) =>
+    request<{ affected: number; action: string }>('/api/admin/products/bulk-update', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   bulkImportCsv: (csv: string) =>
-    request<{ added: number }>('/api/admin/products/bulk-csv', {
+    request<{ added: number; updated?: number; skipped?: number }>('/api/admin/products/bulk-csv', {
       method: 'POST',
       body: JSON.stringify({ csv }),
+    }),
+  createCategory: (body: { name: string; description?: string; imageUrl?: string; sortOrder?: number }) =>
+    request<{ category: Category }>('/api/admin/categories', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  updateCategory: (
+    id: string,
+    body: { name?: string; description?: string; imageUrl?: string; sortOrder?: number }
+  ) =>
+    request<{ category: Category }>(`/api/admin/categories/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+  deleteCategory: (id: string) =>
+    request<{ deletedId: string }>(`/api/admin/categories/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
     }),
   adjustInventory: (body: {
     productId: string;
