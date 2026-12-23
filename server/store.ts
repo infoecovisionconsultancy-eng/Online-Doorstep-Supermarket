@@ -450,6 +450,40 @@ export function getStore(): DatabaseState {
             migrated = true;
           }
         }
+        const naivasPriceUpdates: Array<{
+          name: string;
+          oldSell: number;
+          buy: number;
+          sell: number;
+          disc: number | null;
+        }> = [
+          { name: 'Apple Mangoes (Ngowe)', oldSell: 195, buy: 65, sell: 99, disc: null },
+          { name: 'Vine Ripened Red Tomatoes', oldSell: 150, buy: 55, sell: 99, disc: 79 },
+          { name: 'Red Bulb Onions', oldSell: 160, buy: 70, sell: 129, disc: 99 },
+          { name: 'Organic Baby Carrots', oldSell: 110, buy: 42, sell: 70, disc: null },
+          { name: 'Free-Range Whole Chicken', oldSell: 760, buy: 540, sell: 755, disc: null },
+          { name: 'Brookside Fresh Whole Milk', oldSell: 65, buy: 60, sell: 85, disc: null },
+          { name: 'Farm Fresh Kienyeji Eggs', oldSell: 560, buy: 410, sell: 519, disc: null },
+          { name: 'Festive White Sliced Bread', oldSell: 68, buy: 48, sell: 65, disc: 62 },
+          { name: 'Mwea Pishori Aromatic Rice', oldSell: 490, buy: 380, sell: 590, disc: 490 },
+          { name: 'Jogoo Fortified Maize Meal', oldSell: 165, buy: 128, sell: 170, disc: null },
+          { name: 'Pembe All-Purpose Wheat Flour', oldSell: 182, buy: 138, sell: 189, disc: 183 },
+          { name: 'Cold-Pressed Passion & Mango Juice', oldSell: 265, buy: 175, sell: 249, disc: null },
+          { name: 'Colgate Total Clean Toothpaste', oldSell: 225, buy: 168, sell: 250, disc: 239 },
+          { name: '250L Double-Door Inverter Fridge', oldSell: 49500, buy: 36500, sell: 48995, disc: null },
+          { name: 'Hot, Cold & Normal Water Dispenser', oldSell: 14500, buy: 7800, sell: 13995, disc: 9995 },
+        ];
+        const updateByName = new Map(naivasPriceUpdates.map((u) => [u.name, u]));
+        for (const p of parsed.products ?? []) {
+          const u = updateByName.get(p.name);
+          if (u && p.sellingPrice === u.oldSell) {
+            p.buyingPrice = u.buy;
+            p.sellingPrice = u.sell;
+            p.discountedPrice = u.disc;
+            p.platformSource = 'Naivas Online Reference Rate';
+            migrated = true;
+          }
+        }
         cachedState = parsed;
         if (migrated) persistStore();
         return cachedState;

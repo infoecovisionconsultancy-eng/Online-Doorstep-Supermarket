@@ -260,9 +260,9 @@
       "categorySlug": "fruits-and-vegetables",
       "subcategory": "Mangoes",
       "brand": "Tana Farms",
-      "buyingPrice": 120,
-      "sellingPrice": 195,
-      "discountedPrice": 175,
+      "buyingPrice": 65,
+      "sellingPrice": 99,
+      "discountedPrice": null,
       "availableQuantity": 48,
       "minStockLevel": 12,
       "unit": "1 kg",
@@ -308,7 +308,7 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate",
+      "platformSource": "Naivas Online Reference Rate",
       "marketTier": "value"
     },
     {
@@ -580,9 +580,9 @@
       "categorySlug": "fruits-and-vegetables",
       "subcategory": "Tomatoes",
       "brand": "Kajiado Harvest",
-      "buyingPrice": 90,
-      "sellingPrice": 150,
-      "discountedPrice": 130,
+      "buyingPrice": 55,
+      "sellingPrice": 99,
+      "discountedPrice": 79,
       "availableQuantity": 74,
       "minStockLevel": 20,
       "unit": "1 kg",
@@ -628,7 +628,7 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate",
+      "platformSource": "Naivas Online Reference Rate",
       "marketTier": "value"
     },
     {
@@ -644,9 +644,9 @@
       "categorySlug": "fruits-and-vegetables",
       "subcategory": "Onions",
       "brand": "Oloitokitok Farms",
-      "buyingPrice": 95,
-      "sellingPrice": 160,
-      "discountedPrice": 145,
+      "buyingPrice": 70,
+      "sellingPrice": 129,
+      "discountedPrice": 99,
       "availableQuantity": 95,
       "minStockLevel": 20,
       "unit": "1 kg Net",
@@ -692,7 +692,7 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate",
+      "platformSource": "Naivas Online Reference Rate",
       "marketTier": "value"
     },
     {
@@ -708,9 +708,9 @@
       "categorySlug": "fruits-and-vegetables",
       "subcategory": "Root Veg",
       "brand": "Kinangop Growers",
-      "buyingPrice": 60,
-      "sellingPrice": 110,
-      "discountedPrice": 100,
+      "buyingPrice": 42,
+      "sellingPrice": 70,
+      "discountedPrice": null,
       "availableQuantity": 45,
       "minStockLevel": 12,
       "unit": "500g Pack",
@@ -756,7 +756,7 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate",
+      "platformSource": "Naivas Online Reference Rate",
       "marketTier": "value"
     },
     {
@@ -964,9 +964,9 @@
       "categorySlug": "meat-poultry-and-fish",
       "subcategory": "Poultry",
       "brand": "Kenchic Select",
-      "buyingPrice": 560,
-      "sellingPrice": 760,
-      "discountedPrice": 685,
+      "buyingPrice": 540,
+      "sellingPrice": 755,
+      "discountedPrice": null,
       "availableQuantity": 22,
       "minStockLevel": 8,
       "unit": "1.4 kg",
@@ -1012,7 +1012,7 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate",
+      "platformSource": "Naivas Online Reference Rate",
       "marketTier": "premium"
     },
     {
@@ -1284,9 +1284,9 @@
       "categorySlug": "dairy-and-eggs",
       "subcategory": "Fresh Milk",
       "brand": "Brookside",
-      "buyingPrice": 48,
-      "sellingPrice": 65,
-      "discountedPrice": 60,
+      "buyingPrice": 60,
+      "sellingPrice": 85,
+      "discountedPrice": null,
       "availableQuantity": 140,
       "minStockLevel": 30,
       "unit": "500ml Pouch",
@@ -1332,7 +1332,7 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate",
+      "platformSource": "Naivas Online Reference Rate",
       "marketTier": "value"
     },
     {
@@ -1412,9 +1412,9 @@
       "categorySlug": "dairy-and-eggs",
       "subcategory": "Eggs",
       "brand": "Kiambu Poultry",
-      "buyingPrice": 440,
-      "sellingPrice": 560,
-      "discountedPrice": 520,
+      "buyingPrice": 410,
+      "sellingPrice": 519,
+      "discountedPrice": null,
       "availableQuantity": 34,
       "minStockLevel": 10,
       "unit": "Tray of 30",
@@ -1460,7 +1460,7 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate",
+      "platformSource": "Naivas Online Reference Rate",
       "marketTier": "standard"
     },
     {
@@ -1604,9 +1604,9 @@
       "categorySlug": "bakery-products",
       "subcategory": "Sliced Bread",
       "brand": "Festive",
-      "buyingPrice": 52,
-      "sellingPrice": 68,
-      "discountedPrice": 60,
+      "buyingPrice": 48,
+      "sellingPrice": 65,
+      "discountedPrice": 62,
       "availableQuantity": 75,
       "minStockLevel": 20,
       "unit": "400g Loaf",
@@ -1652,7 +1652,7 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate",
+      "platformSource": "Naivas Online Reference Rate",
       "marketTier": "value"
     },
     {
@@ -1980,9 +1980,9 @@
       "categorySlug": "beverages",
       "subcategory": "Juices",
       "brand": "Del Monte Select",
-      "buyingPrice": 180,
-      "sellingPrice": 265,
-      "discountedPrice": 240,
+      "buyingPrice": 175,
+      "sellingPrice": 249,
+      "discountedPrice": null,
       "availableQuantity": 44,
       "minStockLevel": 12,
       "unit": "1 Litre Bottle",
@@ -2024,7 +2024,7 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate",
+      "platformSource": "Naivas Online Reference Rate",
       "marketTier": "standard"
     },
     {
@@ -2280,9 +2280,9 @@
       "categorySlug": "cereals-and-dry-foods",
       "subcategory": "Rice",
       "brand": "Mwea Heritage",
-      "buyingPrice": 360,
-      "sellingPrice": 490,
-      "discountedPrice": 450,
+      "buyingPrice": 380,
+      "sellingPrice": 590,
+      "discountedPrice": 490,
       "availableQuantity": 72,
       "minStockLevel": 18,
       "unit": "2 kg Pack",
@@ -2328,7 +2328,7 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate",
+      "platformSource": "Naivas Online Reference Rate",
       "marketTier": "standard"
     },
     {
@@ -2344,9 +2344,9 @@
       "categorySlug": "cereals-and-dry-foods",
       "subcategory": "Maize Flour",
       "brand": "Unga Ltd",
-      "buyingPrice": 120,
-      "sellingPrice": 165,
-      "discountedPrice": 150,
+      "buyingPrice": 128,
+      "sellingPrice": 170,
+      "discountedPrice": null,
       "availableQuantity": 120,
       "minStockLevel": 30,
       "unit": "2 kg Pack",
@@ -2392,7 +2392,7 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate",
+      "platformSource": "Naivas Online Reference Rate",
       "marketTier": "value"
     },
     {
@@ -2408,9 +2408,9 @@
       "categorySlug": "cereals-and-dry-foods",
       "subcategory": "Wheat Flour",
       "brand": "Pembe",
-      "buyingPrice": 135,
-      "sellingPrice": 182,
-      "discountedPrice": 165,
+      "buyingPrice": 138,
+      "sellingPrice": 189,
+      "discountedPrice": 183,
       "availableQuantity": 88,
       "minStockLevel": 25,
       "unit": "2 kg Pack",
@@ -2456,7 +2456,7 @@
         "Precious Blood Riruta",
         "Small Businesses (SMEs)"
       ],
-      "platformSource": "Kenya Verified Market Rate",
+      "platformSource": "Naivas Online Reference Rate",
       "marketTier": "value"
     },
     {
@@ -3028,9 +3028,9 @@
       "categorySlug": "beauty-and-personal-care",
       "subcategory": "Oral Care",
       "brand": "Colgate",
-      "buyingPrice": 160,
-      "sellingPrice": 225,
-      "discountedPrice": 205,
+      "buyingPrice": 168,
+      "sellingPrice": 250,
+      "discountedPrice": 239,
       "availableQuantity": 74,
       "minStockLevel": 15,
       "unit": "100ml Tube",
@@ -3072,7 +3072,7 @@
         "Everyday Households",
         "University Students"
       ],
-      "platformSource": "Kenya Verified Market Rate",
+      "platformSource": "Naivas Online Reference Rate",
       "marketTier": "value"
     },
     {
@@ -4056,8 +4056,8 @@
       "subcategory": "Major Appliances",
       "brand": "Von Kenya",
       "buyingPrice": 36500,
-      "sellingPrice": 49500,
-      "discountedPrice": 44550,
+      "sellingPrice": 48995,
+      "discountedPrice": null,
       "availableQuantity": 7,
       "minStockLevel": 2,
       "unit": "1 Unit",
@@ -4100,7 +4100,7 @@
         "Small Businesses (SMEs)",
         "Office & Remote Workers"
       ],
-      "platformSource": "Kenya Verified Market Rate",
+      "platformSource": "Naivas Online Reference Rate",
       "marketTier": "premium"
     },
     {
@@ -7206,9 +7206,9 @@
       "categorySlug": "electronics",
       "subcategory": "Home Appliances",
       "brand": "Mika KE",
-      "buyingPrice": 9200,
-      "sellingPrice": 14500,
-      "discountedPrice": 12900,
+      "buyingPrice": 7800,
+      "sellingPrice": 13995,
+      "discountedPrice": 9995,
       "availableQuantity": 16,
       "minStockLevel": 4,
       "unit": "1 Unit",
@@ -7250,7 +7250,7 @@
         "Small Businesses (SMEs)",
         "Office & Remote Workers"
       ],
-      "platformSource": "Kenya Verified Market Rate",
+      "platformSource": "Naivas Online Reference Rate",
       "marketTier": "standard",
       "isDemoData": true
     },
@@ -9770,7 +9770,7 @@
       "id": "bank-kcb-demo",
       "bankName": "KCB Bank Kenya",
       "accountName": "Online Doorstep Supermarket Ltd",
-      "accountNumber": "enc:v1:W2Bes+IF55kGY0EQ:oxO6kCdHYrq57OuKw94lNQ==:rX/Ohh2NmmXEnQ1L",
+      "accountNumber": "enc:v1:WevSQ98Km2E7pY8d:JK08HSKpIpqnkN5kfRVsuw==:JRXtDmN/jAe6btOK",
       "branchName": "Kilimani Branch",
       "paybillOrTill": "522522",
       "swiftCode": "KCBLKENX",

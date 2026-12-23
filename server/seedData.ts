@@ -218,42 +218,42 @@ type ProductTuple = [
 const PRODUCT_SPECS: ProductTuple[] = [
   // Fruits and vegetables (10)
   ['Muranga Hass Avocados', 'cat-produce', 'Fruits', 'Highland Fresh', 'Pack of 4', '800g', 110, 180, 150, 64, 15, IMG_PRODUCE, { f: true, b: true }, 'Creamy, buttery Hass avocados harvested from smallholder farms in Murang’a. Ideal for salads, toast, and guacamole.'],
-  ['Apple Mangoes (Ngowe)', 'cat-produce', 'Fruits', 'Tana Farms', '1 kg', '1kg', 120, 195, null, 48, 12, IMG_PRODUCE, { f: true, t: true }, 'Sweet, fiber-free Kenyan Ngowe mangoes picked at peak ripeness from the Tana basin.'],
+  ['Apple Mangoes (Ngowe)', 'cat-produce', 'Fruits', 'Tana Farms', '1 kg', '1kg', 65, 99, null, 48, 12, IMG_PRODUCE, { f: true, t: true }, 'Sweet, fiber-free Kenyan Ngowe mangoes picked at peak ripeness from the Tana basin.'],
   ['Sweet Kisii Bananas', 'cat-produce', 'Fruits', 'Kisii Orchards', 'Bunch (~1.2 kg)', '1.2kg', 85, 140, null, 82, 20, IMG_PRODUCE, { b: true }, 'Naturally sweet ripe bananas sourced directly from Kisii highland growers.'],
   ['Fresh Valencia Oranges', 'cat-produce', 'Citrus Fruits', 'Rift Valley Citrus', '1 kg Net', '1kg', 130, 210, 185, 36, 10, IMG_PRODUCE, { n: true }, 'Juicy thin-skinned oranges packed with Vitamin C for fresh morning juice.'],
   ['Red Globe Seeded Grapes', 'cat-produce', 'Fruits', 'Fresh Choice', '500g Punnet', '500g', 240, 360, null, 11, 12, IMG_PRODUCE, { t: true }, 'Crisp, sweet chilled grapes washed and sealed in a ventilated punnet.'],
   ['Farm Fresh Sukuma Wiki', 'cat-produce', 'Leafy Greens', 'Limuru Greens', 'Bundle', '400g', 25, 50, null, 110, 25, IMG_PRODUCE, { b: true }, 'Tender young kale leaves harvested every morning in Limuru for everyday Kenyan meals.'],
-  ['Vine Ripened Red Tomatoes', 'cat-produce', 'Vegetables', 'Kajiado Harvest', '1 kg', '1kg', 90, 150, 130, 74, 20, IMG_PRODUCE, { f: true, b: true }, 'Plump, aromatic red tomatoes selected firm and juicy for stews and kachumbari.'],
-  ['Red Bulb Onions', 'cat-produce', 'Vegetables', 'Oloitokitok Farms', '1 kg Net', '1kg', 95, 160, null, 95, 20, IMG_PRODUCE, { b: true }, 'Dry-cured sharp red onions with long pantry shelf life.'],
-  ['Organic Baby Carrots', 'cat-produce', 'Root Vegetables', 'Kinangop Growers', '500g Pack', '500g', 60, 110, null, 45, 12, IMG_PRODUCE, { n: true }, 'Sweet crunchy carrots washed and ready for roasting, stir-fries, or snacking.'],
+  ['Vine Ripened Red Tomatoes', 'cat-produce', 'Vegetables', 'Kajiado Harvest', '1 kg', '1kg', 55, 99, 79, 74, 20, IMG_PRODUCE, { f: true, b: true }, 'Plump, aromatic red tomatoes selected firm and juicy for stews and kachumbari.'],
+  ['Red Bulb Onions', 'cat-produce', 'Vegetables', 'Oloitokitok Farms', '1 kg Net', '1kg', 70, 129, 99, 95, 20, IMG_PRODUCE, { b: true }, 'Dry-cured sharp red onions with long pantry shelf life.'],
+  ['Organic Baby Carrots', 'cat-produce', 'Root Vegetables', 'Kinangop Growers', '500g Pack', '500g', 42, 70, null, 45, 12, IMG_PRODUCE, { n: true }, 'Sweet crunchy carrots washed and ready for roasting, stir-fries, or snacking.'],
   ['Fresh Coriander (Dhania)', 'cat-produce', 'Herbs', 'Limuru Greens', '2 Bunches', '120g', 20, 45, null, 90, 20, IMG_PRODUCE, {}, 'Fragrant green coriander bunches to brighten curries, stews, and salads.'],
 
   // Meat, poultry and fish (7)
   ['Beef Steak (Boneless Sirloin)', 'cat-meat-fish', 'Beef', 'Highland Butchery', '500g', '500g', 360, 495, 450, 28, 10, IMG_MEAT_BEV, { f: true }, 'Lean, aged boneless sirloin steak trimmed cleanly by our in-house butcher.'],
   ['Molo Lamb Chops', 'cat-meat-fish', 'Lamb', 'Rift Butchery', '500g', '500g', 440, 620, null, 16, 8, IMG_MEAT_BEV, { t: true }, 'Pasture-raised tender lamb chops cut thick for grilling or pan searing.'],
-  ['Free-Range Whole Chicken', 'cat-meat-fish', 'Poultry', 'Kenchic Select', '1.4 kg', '1.4kg', 560, 760, null, 22, 8, IMG_MEAT_BEV, { b: true }, 'Fresh chilled kienyeji-style whole chicken, cleaned and ready to roast or stew.'],
+  ['Free-Range Whole Chicken', 'cat-meat-fish', 'Poultry', 'Kenchic Select', '1.4 kg', '1.4kg', 540, 755, null, 22, 8, IMG_MEAT_BEV, { b: true }, 'Fresh chilled kienyeji-style whole chicken, cleaned and ready to roast or stew.'],
   ['Farmers Choice Beef Sausages', 'cat-meat-fish', 'Sausages', 'Farmers Choice', '500g Pack', '500g', 260, 355, 325, 42, 10, IMG_MEAT_BEV, { b: true }, 'Classic seasoned Kenyan beef sausages for quick family breakfasts.'],
   ['Fresh Lake Victoria Tilapia Fillet', 'cat-meat-fish', 'Fish', 'Homa Bay Catch', '500g', '500g', 340, 480, null, 18, 8, IMG_MEAT_BEV, { f: true, n: true }, 'Skinless, boneless white tilapia fillets brought chilled from Lake Victoria.'],
   ['Nile Perch Steak Cuts', 'cat-meat-fish', 'Fish', 'Kisumu Fisheries', '500g', '500g', 320, 440, null, 8, 10, IMG_MEAT_BEV, {}, 'Meaty, mild Nile perch steaks perfect for wet fry, coconut curry, or grilling.'],
   ['Cleaned Tiger Prawns', 'cat-meat-fish', 'Seafood', 'Kilifi Coast', '400g Pack', '400g', 680, 920, null, 0, 5, IMG_MEAT_BEV, { t: true }, 'Wild-caught coastal tiger prawns, deveined and flash-chilled for freshness.'],
 
   // Dairy and eggs (5)
-  ['Brookside Fresh Whole Milk', 'cat-dairy-eggs', 'Fresh Milk', 'Brookside', '500ml Pouch', '500ml', 48, 65, null, 140, 30, IMG_DAIRY_BAKERY, { b: true }, 'Daily pasteurised fresh Kenyan whole milk, rich and creamy.'],
+  ['Brookside Fresh Whole Milk', 'cat-dairy-eggs', 'Fresh Milk', 'Brookside', '500ml Pouch', '500ml', 60, 85, null, 140, 30, IMG_DAIRY_BAKERY, { b: true }, 'Daily pasteurised fresh Kenyan whole milk, rich and creamy.'],
   ['KCC Gold Crown Long Life Milk', 'cat-dairy-eggs', 'UHT Milk', 'New KCC', '1 Litre', '1L', 105, 138, 125, 96, 24, IMG_DAIRY_BAKERY, { f: true, b: true }, 'Homogenised UHT milk for pantry convenience and smooth tea or coffee.'],
-  ['Farm Fresh Kienyeji Eggs', 'cat-dairy-eggs', 'Eggs', 'Kiambu Poultry', 'Tray of 30', '1.8kg', 440, 560, 520, 34, 10, IMG_DAIRY_BAKERY, { f: true, b: true }, 'Deep-yolk free-range eggs carefully packed in a sturdy recycled pulp tray.'],
+  ['Farm Fresh Kienyeji Eggs', 'cat-dairy-eggs', 'Eggs', 'Kiambu Poultry', 'Tray of 30', '1.8kg', 410, 519, null, 34, 10, IMG_DAIRY_BAKERY, { f: true, b: true }, 'Deep-yolk free-range eggs carefully packed in a sturdy recycled pulp tray.'],
   ['Artisan Natural Plain Yoghurt', 'cat-dairy-eggs', 'Yoghurt', 'Bio Food Products', '450ml Tub', '450ml', 145, 205, null, 29, 10, IMG_DAIRY_BAKERY, { n: true }, 'Thick unsweetened probiotic yoghurt crafted from fresh Rift Valley milk.'],
   ['KCC Salted Creamery Butter', 'cat-dairy-eggs', 'Butter & Spreads', 'New KCC', '250g Block', '250g', 280, 370, null, 24, 8, IMG_DAIRY_BAKERY, {}, 'Rich golden butter churned from Kenyan farm cream for baking and spreading.'],
 
   // Bakery products (4)
-  ['Festive White Sliced Bread', 'cat-bakery', 'Sliced Bread', 'Festive', '400g Loaf', '400g', 52, 68, null, 75, 20, IMG_DAIRY_BAKERY, { b: true }, 'Soft, fresh daily-baked white bread slices fortified with essential vitamins.'],
+  ['Festive White Sliced Bread', 'cat-bakery', 'Sliced Bread', 'Festive', '400g Loaf', '400g', 48, 65, 62, 75, 20, IMG_DAIRY_BAKERY, { b: true }, 'Soft, fresh daily-baked white bread slices fortified with essential vitamins.'],
   ['Broadways Wholemeal Brown Bread', 'cat-bakery', 'Brown Bread', 'Broadways', '400g Loaf', '400g', 54, 72, null, 68, 20, IMG_DAIRY_BAKERY, {}, 'Wholesome high-fibre brown bread baked fresh every morning.'],
   ['Country Sourdough Boule', 'cat-bakery', 'Artisan Bread', 'Doorstep Bakery', '650g Loaf', '650g', 190, 310, 275, 14, 6, IMG_DAIRY_BAKERY, { f: true, n: true }, 'Slow-fermented crusty sourdough loaf with a chewy open crumb.'],
   ['All-Butter French Croissants', 'cat-bakery', 'Pastries', 'Doorstep Bakery', 'Pack of 4', '280g', 180, 290, null, 20, 8, IMG_DAIRY_BAKERY, { t: true }, 'Flaky laminated golden croissants baked fresh for weekend mornings.'],
 
   // Cereals and dry foods (7)
-  ['Mwea Pishori Aromatic Rice', 'cat-cereals-dry', 'Rice', 'Mwea Heritage', '2 kg Pack', '2kg', 360, 490, 450, 72, 18, IMG_PANTRY, { f: true, b: true }, 'Authentic long-grain aromatic Pishori rice grown in the Mwea irrigation plains.'],
-  ['Jogoo Fortified Maize Meal', 'cat-cereals-dry', 'Maize Flour', 'Unga Ltd', '2 kg Pack', '2kg', 120, 165, null, 120, 30, IMG_PANTRY, { b: true }, 'Smooth sifted white maize meal enriched with iron, zinc, and vitamins for ugali.'],
-  ['Pembe All-Purpose Wheat Flour', 'cat-cereals-dry', 'Wheat Flour', 'Pembe', '2 kg Pack', '2kg', 135, 182, null, 88, 25, IMG_PANTRY, { b: true }, 'Refined bakers wheat flour perfect for chapatis, mandazi, and home baking.'],
+  ['Mwea Pishori Aromatic Rice', 'cat-cereals-dry', 'Rice', 'Mwea Heritage', '2 kg Pack', '2kg', 380, 590, 490, 72, 18, IMG_PANTRY, { f: true, b: true }, 'Authentic long-grain aromatic Pishori rice grown in the Mwea irrigation plains.'],
+  ['Jogoo Fortified Maize Meal', 'cat-cereals-dry', 'Maize Flour', 'Unga Ltd', '2 kg Pack', '2kg', 128, 170, null, 120, 30, IMG_PANTRY, { b: true }, 'Smooth sifted white maize meal enriched with iron, zinc, and vitamins for ugali.'],
+  ['Pembe All-Purpose Wheat Flour', 'cat-cereals-dry', 'Wheat Flour', 'Pembe', '2 kg Pack', '2kg', 138, 189, 183, 88, 25, IMG_PANTRY, { b: true }, 'Refined bakers wheat flour perfect for chapatis, mandazi, and home baking.'],
   ['Red Kidney Beans (Wairimu)', 'cat-cereals-dry', 'Beans & Legumes', 'Rift Harvest', '1 kg Pack', '1kg', 140, 210, null, 54, 15, IMG_PANTRY, {}, 'Clean, sorted fast-cooking dry Kenyan beans packed with plant protein.'],
   ['Wholegrain Rolled Oats', 'cat-cereals-dry', 'Breakfast Cereals', 'Quaker Style', '500g Bag', '500g', 165, 240, null, 41, 10, IMG_PANTRY, { n: true }, 'Hearty whole rolled oats ready in five minutes for warm porridge or overnight oats.'],
   ['Elianto Pure Corn Cooking Oil', 'cat-cereals-dry', 'Cooking Oils', 'Elianto', '2 Litre Bottle', '2L', 510, 665, 620, 46, 12, IMG_PANTRY, { b: true }, 'Light, zero-cholesterol refined corn oil great for frying and sautéing.'],
@@ -262,7 +262,7 @@ const PRODUCT_SPECS: ProductTuple[] = [
   // Beverages (4)
   ['Ketepa Pride Kenyan Tea Bags', 'cat-bev', 'Tea', 'Ketepa', '100 Bags (200g)', '200g', 185, 260, null, 62, 15, IMG_MEAT_BEV, { b: true }, 'Classic brisk Kericho black tea bags delivering a rich amber brew.'],
   ['Dormans Safari Pure Ground Coffee', 'cat-bev', 'Coffee', 'Dormans', '250g Pack', '250g', 340, 480, 440, 31, 10, IMG_MEAT_BEV, { f: true }, 'Medium-roast single-origin AA Kenyan Arabica beans ground for plunger or filter.'],
-  ['Cold-Pressed Passion & Mango Juice', 'cat-bev', 'Juices', 'Del Monte Select', '1 Litre Bottle', '1L', 180, 265, null, 44, 12, IMG_MEAT_BEV, { t: true, n: true }, '100% pure fruit juice blend with no added sugar or preservatives.'],
+  ['Cold-Pressed Passion & Mango Juice', 'cat-bev', 'Juices', 'Del Monte Select', '1 Litre Bottle', '1L', 175, 249, null, 44, 12, IMG_MEAT_BEV, { t: true, n: true }, '100% pure fruit juice blend with no added sugar or preservatives.'],
   ['Keringet Sparkling Mineral Water', 'cat-bev', 'Water', 'Keringet', '1 Litre Glass', '1L', 110, 165, null, 58, 15, IMG_MEAT_BEV, {}, 'Crisp naturally filtered highland spring water lightly carbonated.'],
 
   // Snacks and confectionery (3)
@@ -279,7 +279,7 @@ const PRODUCT_SPECS: ProductTuple[] = [
 
   // Beauty and personal care (3)
   ['Amber Botanical Liquid Hand Wash', 'cat-beauty', 'Hand Care', 'GreenHome KE', '300ml Pump', '300ml', 190, 295, null, 33, 10, IMG_HOUSEHOLD, { f: true }, 'Moisturising olive and aloe hand soap in a refillable frosted amber bottle.'],
-  ['Colgate Total Clean Toothpaste', 'cat-beauty', 'Oral Care', 'Colgate', '100ml Tube', '100ml', 160, 225, null, 74, 15, IMG_HOUSEHOLD, { b: true }, '12-hour whole-mouth protection toothpaste with refreshing mint flavour.'],
+  ['Colgate Total Clean Toothpaste', 'cat-beauty', 'Oral Care', 'Colgate', '100ml Tube', '100ml', 168, 250, 239, 74, 15, IMG_HOUSEHOLD, { b: true }, '12-hour whole-mouth protection toothpaste with refreshing mint flavour.'],
   ['Shea & Avocado Body Lotion', 'cat-beauty', 'Skincare', 'Savanna Glow', '400ml Bottle', '400ml', 320, 480, 430, 26, 8, IMG_HOUSEHOLD, { n: true }, 'Fast-absorbing daily body lotion blended with East African shea and avocado oil.'],
 
   // Baby products (2)
@@ -305,7 +305,7 @@ const PRODUCT_SPECS: ProductTuple[] = [
 
   // Electronics (7) — Nationwide Kenya courier & freight delivery
   ['55" 4K UHD Smart LED TV', 'cat-electronics', 'Televisions', 'VisionPlus KE', '1 Unit', '14kg', 33000, 44900, 41500, 12, 3, IMG_ELECTRONICS, { f: true, b: true }, 'Frameless 55-inch 4K HDR smart television with built-in Wi-Fi, YouTube, Netflix, and Dolby Audio. 2-year warranty.'],
-  ['250L Double-Door Inverter Fridge', 'cat-electronics', 'Major Appliances', 'Von Kenya', '1 Unit', '46kg', 36500, 49500, null, 7, 2, IMG_ELECTRONICS, { f: true, n: true }, 'Energy-saving frost-free double-door refrigerator with rapid cooling and stabilizer-free inverter compressor.'],
+  ['250L Double-Door Inverter Fridge', 'cat-electronics', 'Major Appliances', 'Von Kenya', '1 Unit', '46kg', 36500, 48995, null, 7, 2, IMG_ELECTRONICS, { f: true, n: true }, 'Energy-saving frost-free double-door refrigerator with rapid cooling and stabilizer-free inverter compressor.'],
   ['23L Digital Microwave Oven', 'cat-electronics', 'Kitchen Appliances', 'Ramtons', '1 Unit', '12kg', 8600, 12400, 11200, 18, 4, IMG_ELECTRONICS, { b: true }, '800W stainless-trim digital microwave with defrost presets, child lock, and quick-reheat buttons.'],
   ['Heavy-Duty Countertop Blender (1200W)', 'cat-electronics', 'Kitchen Appliances', 'NutriBlend KE', '1 Unit', '3.8kg', 4200, 6800, 5950, 24, 5, IMG_ELECTRONICS, { t: true }, 'Commercial-grade stainless steel blades with 2L BPA-free jar for smoothies, nut butters, and crushing ice.'],
   ['14" Core i5 Business Laptop (16GB / 512GB)', 'cat-electronics', 'Computers', 'ThinkLine', '1 Unit', '1.6kg', 48000, 64900, 59900, 10, 2, IMG_ELECTRONICS, { f: true, t: true }, 'Slim FHD anti-glare laptop powered by 12th Gen Intel Core i5, 16GB RAM, and 512GB NVMe SSD. Ships insured nationwide.'],
@@ -368,7 +368,7 @@ const PRODUCT_SPECS: ProductTuple[] = [
   ['Everyday Fortified Maize Flour Economy Pack', 'cat-cereals-dry', 'Maize Flour', 'Unga Ltd', '500g Pack', '500g', 32, 48, 45, 160, 40, IMG_PANTRY, { b: true }, 'Single-meal budget fortified white maize flour pack tailored for students and everyday affordable households.'],
   ['Economy Pure Vegetable Cooking Oil (500ml)', 'cat-cereals-dry', 'Cooking Oils', 'FreshFri', '500ml Pouch', '500ml', 110, 155, 140, 125, 30, IMG_PANTRY, { b: true }, 'Convenient pocket-friendly 500ml vegetable cooking oil pouch for daily Kenyan cooking needs.'],
   ['Digital Rapid-Air Fryer (4.5L Family Size)', 'cat-electronics', 'Small Appliances', 'Nunix Pro', '1 Unit', '4.8kg', 4800, 7900, 6950, 22, 6, IMG_ELECTRONICS, { t: true, b: true }, 'Oil-free crisp frying with digital touchscreen presets, dishwasher-safe basket, and 1-year warranty.'],
-  ['Hot, Cold & Normal Water Dispenser', 'cat-electronics', 'Home Appliances', 'Mika KE', '1 Unit', '14kg', 9200, 14500, 12900, 16, 4, IMG_ELECTRONICS, { f: true }, 'Freestanding top-loading stainless tank water dispenser ideal for middle-class homes, offices, and schools.'],
+  ['Hot, Cold & Normal Water Dispenser', 'cat-electronics', 'Home Appliances', 'Mika KE', '1 Unit', '14kg', 7800, 13995, 9995, 16, 4, IMG_ELECTRONICS, { f: true }, 'Freestanding top-loading stainless tank water dispenser ideal for middle-class homes, offices, and schools.'],
   ['Executive Orthopaedic King Mattress (6x6)', 'cat-furniture', 'Bedroom', 'Savanna Living', '1 Mattress', '28kg', 21500, 34900, 30900, 10, 3, IMG_FURNITURE, { f: true }, 'High-density pocket-spring orthopaedic king mattress engineered for luxury comfort and spinal support.'],
   ['Barista Pro Espresso & Cappuccino Maker', 'cat-home', 'Coffee Makers', 'BrewMaster KE', '1 Unit', '6.2kg', 16800, 26500, 23900, 9, 2, IMG_HOUSEHOLD, { n: true, t: true }, '15-bar stainless steel espresso machine with milk frother wand for executive kitchens and boardrooms.'],
   ['Flagship 65-Inch 4K OLED Smart TV', 'cat-electronics', 'Televisions', 'LG / Sony Class', '1 Unit', '24kg', 79000, 118000, 105900, 6, 2, IMG_ELECTRONICS, { f: true, t: true }, 'Cinema-grade 65-inch 4K OLED ultra-thin television with Dolby Atmos audio, voice remote, and 2-year warranty.'],
