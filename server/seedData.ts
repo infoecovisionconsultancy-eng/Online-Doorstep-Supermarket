@@ -73,6 +73,8 @@ export interface AdminSecurityState {
   failedLoginAttempts: number;
   lockedUntil: string | null;
   updatedAt: string | null;
+  /** Two-step sign-in, per staff member. The secret is encrypted and recovery codes are hashed. */
+  totp?: Record<string, { secret: string; enabled: boolean; recovery: string[]; lastStep: number }>;
 }
 
 export function defaultSecurityState(): AdminSecurityState {

@@ -74,6 +74,10 @@ import {
 import { findBarcodeReferencePreset } from './server/barcodeCatalog';
 import { registerHirePurchaseRoutes, runHirePurchaseDueAlerts } from './server/hirePurchaseRoutes';
 import { registerMarketingRoutes } from './server/marketing';
+import { createRateLimiter } from './server/rateLimit';
+import { checkSecondFactor, registerSecurityRoutes } from './server/twoFactor';
+import { registerStudioRoutes } from './server/studio';
+import { flushStore, initStore } from './server/store';
 import {
   escapeCsvCell,
   evaluatePasswordStrength,
@@ -95,44 +99,14 @@ app.set('trust proxy', 1);
 app.use(express.json({ limit: '6mb' }));
 
 // Security headers (iframe-compatible: intentionally omits X-Frame-Options)
-app.use((_req, res, next) => {
+app.use((req, res, next) => {
+  if (req.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(self), geolocation=(self), microphone=()');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   next();
 });
-
-// Lightweight in-memory rate limiter for auth and sensitive routes
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
-function createRateLimiter(bucketPrefix: string, maxRequests: number, windowMs: number) {
-  return (req: Request, res: Response, next: NextFunction) => {
-    const ip = req.ip || req.socket.remoteAddress || 'unknown';
-    const key = `${bucketPrefix}:${ip}`;
-    const now = Date.now();
-    const current = rateBuckets.get(key);
-    if (!current || current.resetAt <= now) {
-      rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
-      if (rateBuckets.size > 5000) {
-        for (const [k, v] of rateBuckets) {
-          if (v.resetAt <= now) rateBuckets.delete(k);
-        }
-      }
-      next();
-      return;
-    }
-    if (current.count >= maxRequests) {
-      const retrySecs = Math.max(1, Math.ceil((current.resetAt - now) / 1000));
-      res.setHeader('Retry-After', String(retrySecs));
-      res.status(429).json({
-        error: `Too many requests. Please wait ${retrySecs}s and try again.`,
-      });
-      return;
-    }
-    current.count += 1;
-    next();
-  };
-}
 
 const authRateLimit = createRateLimiter('auth', 20, 15 * 60_000);
 const adminAuthRateLimit = createRateLimiter('admin-auth', 15, 15 * 60_000);
@@ -413,6 +387,10 @@ app.post('/api/auth/login', authRateLimit, (req, res) => {
     }
     if (!staffMatch.passwordHash || !verifyPassword(password, staffMatch.passwordHash)) {
       res.status(401).json({ error: 'Invalid email or password.' });
+      return;
+    }
+    if (checkSecondFactor(staffMatch.id, undefined) !== 'ok') {
+      res.status(401).json({ error: 'Two-step sign-in is on. Sign in through the Admin Dashboard.' });
       return;
     }
     staffMatch.lastActiveAt = new Date().toISOString();
@@ -1463,6 +1441,18 @@ function issueAdminToken(store: ReturnType<typeof getStore>, email: string, full
   );
 }
 
+/** Sends the refusal itself and returns false when the second step is missing or wrong. */
+function passSecondFactor(req: Request, res: Response, userId: string): boolean {
+  const result = checkSecondFactor(userId, req.body?.code);
+  if (result === 'ok') return true;
+  if (result === 'invalid') recordFailedAdminLogin(getStore(), userId);
+  res.status(401).json({
+    error: result === 'required' ? 'Enter the 6-digit code from your authenticator app.' : 'That code did not match.',
+    code: 'TOTP_REQUIRED',
+  });
+  return false;
+}
+
 app.get('/api/admin/security/status', (req, res) => {
   res.json(getAdminAuthStatus(req));
 });
@@ -1545,6 +1535,7 @@ app.post('/api/admin/security/login', adminAuthRateLimit, (req, res) => {
   // 1. Env override always takes precedence
   if (envPass) {
     if (verifyEnvSecret(password, envPass)) {
+      if (!passSecondFactor(req, res, primaryAdmin?.id || 'stf-admin')) return;
       store.security.failedLoginAttempts = 0;
       store.security.lockedUntil = null;
       const userId = primaryAdmin?.id || 'stf-admin';
@@ -1563,6 +1554,7 @@ app.post('/api/admin/security/login', adminAuthRateLimit, (req, res) => {
 
   // 2. Stored claimed Admin Dashboard password
   if (store.security.adminPasswordHash && verifyPassword(password, store.security.adminPasswordHash)) {
+    if (!passSecondFactor(req, res, primaryAdmin?.id || 'stf-admin')) return;
     store.security.failedLoginAttempts = 0;
     store.security.lockedUntil = null;
     const userId = primaryAdmin?.id || 'stf-admin';
@@ -1580,6 +1572,7 @@ app.post('/api/admin/security/login', adminAuthRateLimit, (req, res) => {
   if (emailInput) {
     const staff = store.staff.find((s) => s.email.toLowerCase() === emailInput && s.active && s.passwordHash);
     if (staff && verifyPassword(password, staff.passwordHash)) {
+      if (!passSecondFactor(req, res, staff.id)) return;
       store.security.failedLoginAttempts = 0;
       store.security.lockedUntil = null;
       staff.lastActiveAt = new Date().toISOString();
@@ -1635,6 +1628,14 @@ app.use('/api/admin', (req: Request, res: Response, next: NextFunction) => {
 });
 
 registerMarketingRoutes(app, createRateLimiter('sms', 10, 15 * 60_000));
+registerSecurityRoutes(app, {
+  issueToken: (s) => issueAdminToken(getStore(), s.email, s.fullName, s.userId, s.role as StaffRole),
+});
+registerStudioRoutes(app, {
+  ai,
+  rateLimit: createRateLimiter('studio', 30, 15 * 60_000),
+  canManage: (role) => hasPermission(role, 'products.manage'),
+});
 
 app.post('/api/admin/security/logout', (req, res) => {
   const actor = getActor(req);
@@ -3609,6 +3610,12 @@ async function startServer() {
       });
     }
   }
+
+  await initStore();
+  // Finish pending database writes before a redeploy stops the process
+  process.once('SIGTERM', () => {
+    Promise.race([flushStore(), new Promise((r) => setTimeout(r, 5000))]).finally(() => process.exit(0));
+  });
 
   app.listen(port, '0.0.0.0', () => {
     console.log(`Online Doorstep Supermarket server listening on http://localhost:${port}`);
