@@ -74,8 +74,7 @@ import {
 import { findBarcodeReferencePreset } from './server/barcodeCatalog';
 import { registerHirePurchaseRoutes, runHirePurchaseDueAlerts } from './server/hirePurchaseRoutes';
 import { registerMarketingRoutes } from './server/marketing';
-import { rateLimit } from 'express-rate-limit';
-import { countHit, recordBlocked } from './server/infra';
+import { createRateLimiter } from './server/rateLimit';
 import { checkSecondFactor, registerSecurityRoutes } from './server/twoFactor';
 import { registerStudioRoutes } from './server/studio';
 import { flushStore, initStore } from './server/store';
@@ -108,32 +107,6 @@ app.use((req, res, next) => {
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   next();
 });
-
-// Rate limiter for auth and sensitive routes, shared through Redis when configured
-function createRateLimiter(bucketPrefix: string, maxRequests: number, windowMs: number) {
-  return rateLimit({
-    windowMs,
-    limit: maxRequests,
-    legacyHeaders: false,
-    standardHeaders: 'draft-7',
-    store: {
-      increment: async (key) => {
-        const { count, ttlMs } = await countHit(`${bucketPrefix}:${key}`, windowMs);
-        return { totalHits: count, resetTime: new Date(Date.now() + ttlMs) };
-      },
-      // Only used when successful requests are skipped, which no limiter here does
-      decrement: () => {},
-      resetKey: () => {},
-    },
-    handler: (req, res) => {
-      const resetTime = (req as Request & { rateLimit?: { resetTime?: Date } }).rateLimit?.resetTime;
-      const retrySecs = Math.max(1, Math.ceil(((resetTime?.getTime() ?? 0) - Date.now()) / 1000));
-      recordBlocked({ at: new Date().toISOString(), ip: req.ip || 'unknown', area: bucketPrefix });
-      res.setHeader('Retry-After', String(retrySecs));
-      res.status(429).json({ error: `Too many requests. Please wait ${retrySecs}s and try again.` });
-    },
-  });
-}
 
 const authRateLimit = createRateLimiter('auth', 20, 15 * 60_000);
 const adminAuthRateLimit = createRateLimiter('admin-auth', 15, 15 * 60_000);
@@ -1656,7 +1629,6 @@ app.use('/api/admin', (req: Request, res: Response, next: NextFunction) => {
 
 registerMarketingRoutes(app, createRateLimiter('sms', 10, 15 * 60_000));
 registerSecurityRoutes(app, {
-  rateLimit: createRateLimiter('admin-2fa', 15, 15 * 60_000),
   issueToken: (s) => issueAdminToken(getStore(), s.email, s.fullName, s.userId, s.role as StaffRole),
 });
 registerStudioRoutes(app, {

@@ -1,7 +1,8 @@
 import { Buffer } from 'node:buffer';
 import crypto from 'node:crypto';
-import type { Express, Request, RequestHandler } from 'express';
+import type { Express, Request } from 'express';
 import { pool, recentBlocked, redis } from './infra';
+import { createRateLimiter } from './rateLimit';
 import {
   addAuditLog,
   decryptSensitiveField,
@@ -45,8 +46,10 @@ export function checkSecondFactor(userId: string, input: unknown): 'ok' | 'requi
 
 export function registerSecurityRoutes(
   app: Express,
-  opts: { rateLimit: RequestHandler; issueToken: (session: SessionPayload) => string }
+  opts: { issueToken: (session: SessionPayload) => string }
 ) {
+  const codeRateLimit = createRateLimiter('admin-2fa', 15, 15 * 60_000);
+
   /** Turning two-step sign-in on or off signs out every other session. */
   const rotate = (session: SessionPayload, action: string, details: string) => {
     getStore().security.tokenVersion += 1;
@@ -80,7 +83,7 @@ export function registerSecurityRoutes(
     });
   });
 
-  app.post('/api/admin/security/2fa/setup', opts.rateLimit, (req: Request, res) => {
+  app.post('/api/admin/security/2fa/setup', codeRateLimit, (req: Request, res) => {
     const session = req.session!;
     if (hasTwoFactor(session.userId)) {
       res.status(409).json({ error: 'Two-step sign-in is already on.' });
@@ -97,7 +100,7 @@ export function registerSecurityRoutes(
     res.json({ secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=Doorstep%20Supermarket` });
   });
 
-  app.post('/api/admin/security/2fa/enable', opts.rateLimit, (req: Request, res) => {
+  app.post('/api/admin/security/2fa/enable', codeRateLimit, (req: Request, res) => {
     const session = req.session!;
     const entry = getStore().security.totp?.[session.userId];
     const step = entry && !entry.enabled
@@ -113,7 +116,7 @@ export function registerSecurityRoutes(
     res.json({ token, recovery });
   });
 
-  app.post('/api/admin/security/2fa/disable', opts.rateLimit, (req: Request, res) => {
+  app.post('/api/admin/security/2fa/disable', codeRateLimit, (req: Request, res) => {
     const session = req.session!;
     if (!hasTwoFactor(session.userId) || checkSecondFactor(session.userId, req.body?.code) !== 'ok') {
       res.status(400).json({ error: 'Enter a current code or a recovery code.' });
