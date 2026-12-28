@@ -1,6 +1,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import process from 'node:process';
+import { Buffer } from 'node:buffer';
+import { pool } from './infra';
 import type { AdminProduct, PublicProduct, StaffRole } from '../src/shared/types';
 import {
   buildDemoHirePurchasePlans,
@@ -160,6 +163,78 @@ export function toPublicProduct(p: AdminProduct): PublicProduct {
 
 let cachedState: DatabaseState | null = null;
 
+// With Postgres, the record is read once at boot and written back after each change.
+let databaseReady = false;
+let bootDocument: string | null = null;
+let dirty = false;
+let writing: Promise<void> | null = null;
+
+export async function initStore(): Promise<void> {
+  if (!pool) {
+    getStore();
+    return;
+  }
+  await pool.query(
+    'create table if not exists app_state (id int primary key, document text not null, updated_at timestamptz not null default now())'
+  );
+  await pool.query(
+    'create table if not exists studio_images (id uuid primary key, prompt text not null, style text not null, mime text not null, bytes bytea not null, created_at timestamptz not null default now())'
+  );
+  const { rows } = await pool.query('select document from app_state where id = 1');
+  if (rows[0]) {
+    // Never fall back to seed data here: that would overwrite the real record.
+    const text = decryptSensitiveField(rows[0].document);
+    const parsed = text ? (JSON.parse(text) as DatabaseState) : null;
+    if (parsed?.version !== 1 || !Array.isArray(parsed.products)) {
+      throw new Error('Stored data could not be read. Check that DATA_ENCRYPTION_KEY has not changed.');
+    }
+    bootDocument = text;
+  }
+  databaseReady = true;
+  getStore();
+  persistStore();
+  await flushStore();
+}
+
+function queueDatabaseSave(): void {
+  dirty = true;
+  writing ??= (async () => {
+    while (dirty) {
+      dirty = false;
+      try {
+        await pool!.query(
+          'insert into app_state (id, document) values (1, $1) on conflict (id) do update set document = excluded.document, updated_at = now()',
+          [encryptSensitiveField(JSON.stringify(serializableState()))]
+        );
+      } catch (err) {
+        dirty = true;
+        console.error('Saving to Postgres failed, retrying:', err instanceof Error ? err.message : err);
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+    }
+  })().finally(() => {
+    writing = null;
+    if (dirty) queueDatabaseSave();
+  });
+}
+
+export async function flushStore(): Promise<void> {
+  while (writing) await writing;
+}
+
+// Encrypt sensitive bank account numbers at rest when DATA_ENCRYPTION_KEY is configured
+function serializableState(): DatabaseState {
+  const state = cachedState!;
+  if (!getDataEncryptionKey()) return state;
+  return {
+    ...state,
+    bankAccounts: state.bankAccounts.map((b) => ({
+      ...b,
+      accountNumber: b.accountNumber.startsWith('enc:v1:') ? b.accountNumber : encryptSensitiveField(b.accountNumber),
+    })),
+  };
+}
+
 function ensureSecurityState(state: Partial<DatabaseState>): boolean {
   if (!state.security || typeof state.security !== 'object') {
     state.security = defaultSecurityState();
@@ -188,9 +263,10 @@ function ensureSecurityState(state: Partial<DatabaseState>): boolean {
 
 export function getStore(): DatabaseState {
   if (cachedState) return cachedState;
+  if (pool && !databaseReady) throw new Error('getStore() called before initStore()');
   try {
-    if (fs.existsSync(DATA_FILE)) {
-      const raw = fs.readFileSync(DATA_FILE, 'utf8');
+    const raw = bootDocument ?? (fs.existsSync(DATA_FILE) ? fs.readFileSync(DATA_FILE, 'utf8') : null);
+    if (raw) {
       const parsed = JSON.parse(raw) as DatabaseState;
       if (parsed && parsed.version === 1 && Array.isArray(parsed.products)) {
         if (!Array.isArray(parsed.bankAccounts)) {
@@ -549,7 +625,8 @@ export function getStore(): DatabaseState {
         return cachedState;
       }
     }
-  } catch {
+  } catch (err) {
+    if (bootDocument) throw err;
     // Fall back to fresh seed
   }
   cachedState = buildSeedState(hashPassword);
@@ -560,6 +637,10 @@ export function getStore(): DatabaseState {
 
 export function persistStore(): void {
   if (!cachedState) return;
+  if (pool) {
+    queueDatabaseSave();
+    return;
+  }
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
@@ -569,18 +650,7 @@ export function persistStore(): void {
     } catch {
       // ignore chmod failures on restricted filesystems
     }
-    // Encrypt sensitive bank account numbers on disk when DATA_ENCRYPTION_KEY is configured
-    const serializable: DatabaseState = getDataEncryptionKey()
-      ? {
-          ...cachedState,
-          bankAccounts: cachedState.bankAccounts.map((b) => ({
-            ...b,
-            accountNumber: b.accountNumber.startsWith('enc:v1:')
-              ? b.accountNumber
-              : encryptSensitiveField(b.accountNumber),
-          })),
-        }
-      : cachedState;
+    const serializable = serializableState();
 
     const tmp = `${DATA_FILE}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(serializable, null, 2), { encoding: 'utf8', mode: 0o600 });

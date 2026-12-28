@@ -345,7 +345,7 @@ export function normalizeBarcode(raw: string): string {
 export function isValidImageUrlOrDataUrl(raw: string): boolean {
   const val = raw.trim();
   if (!val) return false;
-  if (val.startsWith('/src/') || val.startsWith('/assets/')) return true;
+  if (val.startsWith('/src/') || val.startsWith('/assets/') || val.startsWith('/api/media/')) return true;
   if (/^https?:\/\/[^\s]+$/i.test(val)) return true;
   if (/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(val)) {
     return val.length <= 4_500_000;
