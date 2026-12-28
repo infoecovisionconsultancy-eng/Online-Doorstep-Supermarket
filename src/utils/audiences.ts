@@ -124,6 +124,14 @@ export function getProductAudienceTags(product: Pick<PublicProduct, 'categoryId'
       return ['Everyday Households', 'Youth & Athletes', 'University Students', 'Small Businesses (SMEs)'];
     case 'cat-cyber-cafe':
       return ['Small Businesses (SMEs)', 'Office & Remote Workers', 'University of Nairobi', 'Kenyatta University', 'JKUAT', 'Technical University of Kenya'];
+    case 'cat-energy':
+      return ['Everyday Households', 'Small Businesses (SMEs)', 'Office & Remote Workers'];
+    case 'cat-fashion':
+      return ['Everyday Households', 'University Students', 'Office & Remote Workers', 'Youth & Athletes'];
+    case 'cat-auto-office':
+      return ['Small Businesses (SMEs)', 'Office & Remote Workers', 'Everyday Households'];
+    case 'cat-wellness':
+      return ['Everyday Households', 'Youth & Athletes', 'University Students', 'Office & Remote Workers'];
     case 'cat-cereals-dry':
     case 'cat-produce':
     case 'cat-dairy-eggs':

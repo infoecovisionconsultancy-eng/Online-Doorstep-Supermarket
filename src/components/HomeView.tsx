@@ -28,8 +28,13 @@ const IMG_BOOKS = '/src/assets/images/cat_books_textbooks_1798022525934.jpg';
 const IMG_SMART_TVS = '/src/assets/images/cat_smart_tvs_1798022781693.jpg';
 const IMG_WOOFERS = '/src/assets/images/cat_woofers_hoofers_1798022780372.jpg';
 const IMG_CYBER_CAFE = '/src/assets/images/cat_cyber_cafe_electronics_1798022781046.jpg';
+const IMG_ENERGY = '/src/assets/images/cat_energy_solar_1798443885638.jpg';
+const IMG_FASHION = '/src/assets/images/cat_fashion_lifestyle_1798443885745.jpg';
+const IMG_AUTO_OFFICE = '/src/assets/images/cat_auto_business_1798443885750.jpg';
+const IMG_WELLNESS = '/src/assets/images/cat_health_wellness_1798443886546.jpg';
 import { KENYA_AUDIENCE_DIRECTORY } from '../utils/audiences';
 import { MARKET_TIERS } from '../utils/marketTiers';
+import { JAN_2027_PRIORITY_COLLECTIONS } from '../utils/catalogue2027Insights';
 
 interface HomeViewProps {
   products: PublicProduct[];
@@ -499,6 +504,129 @@ export function HomeView({
                 </div>
               </button>
             ))}
+          </div>
+
+          {/* Kenya 2027 Expansion Aisles: Energy, Fashion, Auto/Business & Wellness */}
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                catId: 'cat-energy',
+                title: 'Energy & Solar Backup',
+                sub: 'Solar lamps, LED bulbs, rechargeable torches, surge strips & batteries',
+                img: IMG_ENERGY,
+              },
+              {
+                catId: 'cat-fashion',
+                title: 'Fashion & Lifestyle',
+                sub: 'Casual tees, hoodies, polos, sports socks, bags, belts & umbrellas',
+                img: IMG_FASHION,
+              },
+              {
+                catId: 'cat-auto-office',
+                title: 'Automotive & Business',
+                sub: 'Car chargers, mounts, wipes, receipt books, POS rolls & tape',
+                img: IMG_AUTO_OFFICE,
+              },
+              {
+                catId: 'cat-wellness',
+                title: 'Health & Wellness',
+                sub: 'Yoga mats, insulated bottles, resistance bands & first-aid kits',
+                img: IMG_WELLNESS,
+              },
+            ].map((item) => (
+              <button
+                key={item.catId}
+                type="button"
+                onClick={() => onNavigate('shop', { category: item.catId })}
+                className="group flex flex-col text-left bg-white border border-[#E0E7E2] rounded-2xl overflow-hidden transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-14px_rgba(20,69,47,0.28)] hover:border-[#14452F]/40 motion-reduce:transform-none cursor-pointer"
+              >
+                <div className="aspect-[4/3] bg-[#F4F7F5] overflow-hidden shrink-0">
+                  <img
+                    src={item.img}
+                    alt={item.title}
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05] motion-reduce:transform-none"
+                  />
+                </div>
+                <div className="p-4 flex-1 flex flex-col justify-between">
+                  <div>
+                    <p className="font-display text-base font-bold text-[#17201B] group-hover:text-[#14452F]">
+                      {item.title}
+                    </p>
+                    <p className="text-xs text-[#55635B] mt-1 leading-relaxed">{item.sub}</p>
+                  </div>
+                  <span className="mt-3 text-xs font-semibold text-[#14452F] inline-flex items-center gap-1">
+                    Explore aisle <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* January 2027 Priority Collections */}
+          <div className="mt-8 bg-[#F8FAF8] border border-[#E0E7E2] rounded-2xl p-5 sm:p-6">
+            <div className="flex flex-wrap items-end justify-between gap-2 mb-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#168447]">
+                  January 2027 Launch Focus
+                </p>
+                <h3 className="font-display text-xl font-bold text-[#17201B] mt-0.5">
+                  Priority Homepage Collections
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('shop')}
+                className="text-xs font-semibold text-[#14452F] inline-flex items-center gap-1 hover:underline cursor-pointer"
+              >
+                Browse full {categories.length}-aisle catalogue <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              {JAN_2027_PRIORITY_COLLECTIONS.map((col) => (
+                <button
+                  key={col.id}
+                  type="button"
+                  onClick={() => onNavigate('shop', { category: col.categoryId })}
+                  className="text-left rounded-xl p-4 border transition-all hover:-translate-y-0.5 hover:shadow-md cursor-pointer flex flex-col justify-between gap-3"
+                  style={{
+                    backgroundColor: col.accentBg,
+                    borderColor: col.accentBorder,
+                  }}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className="text-xs font-bold tabular-nums opacity-80"
+                        style={{ color: col.accentText }}
+                      >
+                        #{col.rank}
+                      </span>
+                      <span
+                        className="text-[10px] font-semibold leading-tight text-right"
+                        style={{ color: col.accentText }}
+                      >
+                        {col.badge}
+                      </span>
+                    </div>
+                    <p
+                      className="font-display text-sm font-bold mt-2 leading-snug"
+                      style={{ color: col.accentText }}
+                    >
+                      {col.title}
+                    </p>
+                    <p className="text-[11px] text-[#202A24]/80 mt-1 leading-relaxed">
+                      {col.subtitle}
+                    </p>
+                  </div>
+                  <span
+                    className="inline-flex items-center gap-1 text-[11px] font-bold"
+                    style={{ color: col.accentText }}
+                  >
+                    Shop now <ArrowRight className="w-3 h-3" />
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Shop by Demand Tier: Value, Middle Class & Premium */}

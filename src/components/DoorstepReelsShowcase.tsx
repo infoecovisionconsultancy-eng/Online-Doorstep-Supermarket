@@ -65,7 +65,7 @@ const DOORSTEP_REELS: ReelItem[] = [
   {
     id: 'quality-standards',
     tag: 'Quality Checked',
-    badge: '26 Curated Aisles',
+    badge: '30 Curated Aisles',
     title: 'High-Standard Commodities',
     headline: 'Fresh produce, chilled dairy, and inspected essentials packed with care.',
     caption:
@@ -138,7 +138,7 @@ const DOORSTEP_REELS: ReelItem[] = [
       'Reach across 24 delivery zones spanning 10 Kenyan counties',
       'Track prep, dispatch, rider assignment & delivery confirmation PIN online',
     ],
-    ctaLabel: 'Explore All 26 Aisles',
+    ctaLabel: 'Explore All 30 Aisles',
     ctaKind: 'route',
     route: 'categories',
   },

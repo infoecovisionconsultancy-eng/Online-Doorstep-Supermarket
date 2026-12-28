@@ -19,6 +19,12 @@ import {
 import { getProductAudienceTags } from '../src/utils/audiences';
 import { classifyMarketTier } from '../src/utils/marketTiers';
 import { buildExtendedSeedLocations, buildSeedLocations, KENYA_EXTENDED_ZONES, NAIROBI_15_ZONES } from './nairobiDirectory';
+import {
+  LEGACY_GENERIC_BABY_IMAGES,
+  LEGACY_GENERIC_GROCERY_IMAGES,
+  resolveGroceryImage,
+} from './groceryMedia';
+import { isLegacyLifestyleImage } from './lifestyleMedia';
 
 const DATA_DIR = path.resolve(process.cwd(), '.data');
 const DATA_FILE = path.join(DATA_DIR, 'doorstep_store.json');
@@ -484,7 +490,7 @@ export function getStore(): DatabaseState {
             migrated = true;
           }
         }
-        // Idempotently add new school & electronics departments to existing stores
+        // Idempotently add new school, electronics & Kenya 2027 departments + SKUs to existing stores
         const schoolDeptCatIds = new Set((parsed.categories ?? []).map((c) => c.id));
         const newDeptIds = new Set([
           'cat-uniforms',
@@ -493,6 +499,10 @@ export function getStore(): DatabaseState {
           'cat-smart-tvs',
           'cat-woofers',
           'cat-cyber-cafe',
+          'cat-energy',
+          'cat-fashion',
+          'cat-auto-office',
+          'cat-wellness',
         ]);
         for (const c of INITIAL_CATEGORIES) {
           if (newDeptIds.has(c.id) && !schoolDeptCatIds.has(c.id)) {
@@ -507,11 +517,31 @@ export function getStore(): DatabaseState {
             migrated = true;
           }
         }
-        const schoolDeptProductNames = new Set((parsed.products ?? []).map((p) => p.name.toLowerCase()));
+        const existingProductNames = new Set((parsed.products ?? []).map((p) => p.name.trim().toLowerCase()));
         for (const sp of buildSeedProducts()) {
-          if (newDeptIds.has(sp.categoryId) && !schoolDeptProductNames.has(sp.name.toLowerCase())) {
+          const key = sp.name.trim().toLowerCase();
+          if (!existingProductNames.has(key)) {
             parsed.products.push(sp);
+            existingProductNames.add(key);
             migrated = true;
+          }
+        }
+        // Idempotently upgrade legacy generic aisle photos to dedicated Kenyan product photography
+        for (const p of parsed.products ?? []) {
+          const isLegacyImage =
+            LEGACY_GENERIC_GROCERY_IMAGES.has(p.imageUrl) ||
+            (p.categoryId === 'cat-baby' && LEGACY_GENERIC_BABY_IMAGES.has(p.imageUrl)) ||
+            isLegacyLifestyleImage(p.categoryId, p.imageUrl);
+          if (isLegacyImage) {
+            const crispImg = resolveGroceryImage({
+              categoryId: p.categoryId,
+              subcategory: p.subcategory,
+              name: p.name,
+            });
+            if (crispImg && crispImg !== p.imageUrl) {
+              p.imageUrl = crispImg;
+              migrated = true;
+            }
           }
         }
         cachedState = parsed;

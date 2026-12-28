@@ -14,6 +14,7 @@ import {
   Trash2,
   TrendingUp,
 } from 'lucide-react';
+import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Branch, Order, OrderStatus, PaymentMethod, PublicProduct } from '../shared/types';
 import { api } from '../lib/api';
 import { formatKES } from '../utils/commerce';
@@ -568,6 +569,34 @@ export function SalesDashboardView({ onStorefrontChanged, onNotify }: SalesDashb
                 </div>
               </div>
             ))}
+          </div>
+          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
+            <p className="text-xs font-bold text-[#0F172A] mb-3">Collections by Payment Channel (KES)</p>
+            <div className="h-[180px] w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={[
+                    { name: 'M-Pesa', value: summary.byMethod.mpesa, color: '#059669' },
+                    { name: 'Cash / COD', value: summary.byMethod.cod, color: '#D97706' },
+                    { name: 'Bank Transfer', value: summary.byMethod.bank_transfer, color: '#2563EB' },
+                    { name: 'Card', value: summary.byMethod.card, color: '#7C3AED' },
+                  ]}
+                  margin={{ top: 4, right: 16, left: 0, bottom: 0 }}
+                >
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#334155', fontWeight: 600 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                  <Tooltip
+                    contentStyle={{ borderRadius: 10, border: '1px solid #E2E8F0', fontSize: 12 }}
+                    formatter={(value: unknown) => [formatKES(Number(value) || 0), 'Collected']}
+                  />
+                  <Bar dataKey="value" radius={[6, 6, 0, 0]} barSize={42}>
+                    {['#059669', '#D97706', '#2563EB', '#7C3AED'].map((c) => (
+                      <Cell key={c} fill={c} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto shadow-xs">
             <table className="w-full text-left text-xs">

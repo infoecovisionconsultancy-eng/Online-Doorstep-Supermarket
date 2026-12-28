@@ -24,6 +24,16 @@ import { getProductAudienceTags } from '../src/utils/audiences';
 import { classifyMarketTier } from '../src/utils/marketTiers';
 import { applyVerifiedTotalToSchedule, calculateHirePurchaseQuote } from '../src/utils/hirePurchase';
 import { buildSeedLocations, KENYA_EXTENDED_ZONES, NAIROBI_15_ZONES } from './nairobiDirectory';
+import {
+  CATALOGUE_2027_SPECS,
+  IMG_AUTO_OFFICE,
+  IMG_ENERGY,
+  IMG_FASHION,
+  IMG_WELLNESS,
+} from './catalogue2027';
+import { resolveGroceryImage } from './groceryMedia';
+
+export { IMG_ENERGY, IMG_FASHION, IMG_AUTO_OFFICE, IMG_WELLNESS };
 
 export const IMG_PRODUCE = '/src/assets/images/cat_fresh_produce_1797751074930.jpg';
 export const IMG_DAIRY_BAKERY = '/src/assets/images/cat_dairy_bakery_1797751075199.jpg';
@@ -151,6 +161,10 @@ export const INITIAL_CATEGORIES: Category[] = [
   { id: 'cat-smart-tvs', slug: 'smart-televisions', name: 'Smart Televisions', description: 'Frameless 32" to 65" HD, Full HD, 4K UHD & QLED Android/Google Smart TVs plus wall mounts delivered across Kenya.', imageUrl: IMG_SMART_TVS, iconKey: 'tv', sortOrder: 24 },
   { id: 'cat-woofers', slug: 'woofers-and-home-theatre', name: 'Woofers & Home Theatre', description: 'Powerful 2.1, 3.1 & 5.1 subwoofers (hoofers), Bluetooth tower speakers, soundbars & portable bass systems.', imageUrl: IMG_WOOFERS, iconKey: 'speaker', sortOrder: 25 },
   { id: 'cat-cyber-cafe', slug: 'cyber-cafe-electronics', name: 'Cyber Café Electronics', description: 'Desktop PC bundles, multifunction laser printers, laminators, spiral binders, document scanners, routers & UPS backups.', imageUrl: IMG_CYBER_CAFE, iconKey: 'printer', sortOrder: 26 },
+  { id: 'cat-energy', slug: 'energy-and-solar-backup', name: 'Energy & Solar Backup', description: 'Solar home lighting kits, LED bulbs, rechargeable torches, backup lamps, surge protectors & battery packs for Kenyan homes.', imageUrl: IMG_ENERGY, iconKey: 'zap', sortOrder: 27 },
+  { id: 'cat-fashion', slug: 'fashion-and-lifestyle', name: 'Fashion & Lifestyle', description: 'Affordable casual wear, hoodies, polos, sports socks, wallets, belts, handbags, rain jackets & everyday umbrellas.', imageUrl: IMG_FASHION, iconKey: 'shirt', sortOrder: 28 },
+  { id: 'cat-auto-office', slug: 'automotive-and-business-essentials', name: 'Automotive & Business Essentials', description: 'Car chargers, phone mounts, dash cleaners, microfiber cloths, receipt books, POS thermal rolls & parcel packing tapes.', imageUrl: IMG_AUTO_OFFICE, iconKey: 'briefcase', sortOrder: 29 },
+  { id: 'cat-wellness', slug: 'health-wellness-and-fitness', name: 'Health, Wellness & Fitness', description: 'Everyday wellness accessories, yoga mats, water bottles, resistance bands, thermometers & household first-aid kits.', imageUrl: IMG_WELLNESS, iconKey: 'heart-pulse', sortOrder: 30 },
 ];
 
 export const LEGACY_CATEGORY_MAP: Record<string, string> = {
@@ -205,6 +219,10 @@ export const CATEGORY_SUPPLIER_MAP: Record<string, { id: string; name: string }>
   'cat-smart-tvs': { id: 'sup-14', name: 'VisionPlus & SmartScreen Kenya' },
   'cat-woofers': { id: 'sup-15', name: 'BassKing Audio & Hoofers KE' },
   'cat-cyber-cafe': { id: 'sup-16', name: 'CyberTech Bureau & Print Supplies' },
+  'cat-energy': { id: 'sup-17', name: 'Helios Kenya Solar & Backup' },
+  'cat-fashion': { id: 'sup-18', name: 'Rift Apparel & Lifestyle Co.' },
+  'cat-auto-office': { id: 'sup-19', name: 'Mombasa Road Auto & Biz Supplies' },
+  'cat-wellness': { id: 'sup-20', name: 'VitalCare Wellness & First-Aid KE' },
 };
 
 export const EXTENDED_SUPPLIERS: Supplier[] = [
@@ -220,6 +238,10 @@ export const EXTENDED_SUPPLIERS: Supplier[] = [
   { id: 'sup-14', name: 'VisionPlus & SmartScreen Kenya', contactName: 'Kevin Mutiso', phone: '+254722959595', email: 'orders@smartscreen.co.ke', category: 'Smart Televisions', leadTimeDays: 2, balanceKES: 380000 },
   { id: 'sup-15', name: 'BassKing Audio & Hoofers KE', contactName: 'Mercy Achieng', phone: '+254722969696', email: 'sales@basskingaudio.co.ke', category: 'Woofers & Home Theatre', leadTimeDays: 2, balanceKES: 245000 },
   { id: 'sup-16', name: 'CyberTech Bureau & Print Supplies', contactName: 'Daniel Kiprop', phone: '+254722979797', email: 'orders@cybertechke.co.ke', category: 'Cyber Café Electronics', leadTimeDays: 2, balanceKES: 410000 },
+  { id: 'sup-17', name: 'Helios Kenya Solar & Backup', contactName: 'Esther Ndungu', phone: '+254722989898', email: 'supply@helioskenya.co.ke', category: 'Energy & Solar Backup', leadTimeDays: 3, balanceKES: 260000 },
+  { id: 'sup-18', name: 'Rift Apparel & Lifestyle Co.', contactName: 'Joseph Kamau', phone: '+254722990101', email: 'orders@riftapparel.co.ke', category: 'Fashion & Lifestyle', leadTimeDays: 4, balanceKES: 195000 },
+  { id: 'sup-19', name: 'Mombasa Road Auto & Biz Supplies', contactName: 'Beatrice Akinyi', phone: '+254722990202', email: 'sales@mombasaroadauto.co.ke', category: 'Automotive & Business Essentials', leadTimeDays: 2, balanceKES: 155000 },
+  { id: 'sup-20', name: 'VitalCare Wellness & First-Aid KE', contactName: 'Dr. Paul Muturi', phone: '+254722990303', email: 'orders@vitalcareke.co.ke', category: 'Health, Wellness & Fitness', leadTimeDays: 3, balanceKES: 140000 },
 ];
 
 type ProductTuple = [
@@ -464,12 +486,27 @@ const NON_PERISHABLE_CATEGORIES = new Set([
   'cat-smart-tvs',
   'cat-woofers',
   'cat-cyber-cafe',
+  'cat-energy',
+  'cat-fashion',
+  'cat-auto-office',
+  'cat-wellness',
 ]);
 const SHORT_EXPIRY_CATEGORIES = new Set(['cat-produce', 'cat-meat-fish', 'cat-bakery', 'cat-dairy-eggs']);
 
 export function buildSeedProducts(): AdminProduct[] {
   const categoryMap = new Map(INITIAL_CATEGORIES.map((c) => [c.id, c]));
-  return PRODUCT_SPECS.map((spec, idx) => {
+  const seenNames = new Set(PRODUCT_SPECS.map((s) => s[0].trim().toLowerCase()));
+  const baseCount = PRODUCT_SPECS.length;
+  const combinedSpecs: ProductTuple[] = [
+    ...PRODUCT_SPECS,
+    ...CATALOGUE_2027_SPECS.filter((spec) => {
+      const key = spec[0].trim().toLowerCase();
+      if (seenNames.has(key)) return false;
+      seenNames.add(key);
+      return true;
+    }),
+  ];
+  return combinedSpecs.map((spec, idx) => {
     const [
       name,
       catId,
@@ -517,7 +554,7 @@ export function buildSeedProducts(): AdminProduct[] {
       name,
       slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
       description,
-      imageUrl,
+      imageUrl: resolveGroceryImage({ categoryId: cat.id, subcategory, name }) ?? imageUrl,
       categoryId: cat.id,
       categoryName: cat.name,
       categorySlug: cat.slug,
@@ -551,7 +588,7 @@ export function buildSeedProducts(): AdminProduct[] {
       rating: Number((4.3 + ((idx * 7) % 7) * 0.1).toFixed(1)),
       reviewCount: 4 + ((idx * 11) % 32),
       audienceTags: getProductAudienceTags({ categoryId: cat.id }),
-      platformSource: 'Kenya Verified Market Rate',
+      platformSource: idx >= baseCount ? 'Indicative 2027 Market Estimate' : 'Kenya Verified Market Rate',
       marketTier: classifyMarketTier({ categoryId: cat.id, sellingPrice, discountedPrice: finalDiscountedPrice, name }),
       isDemoData: true,
     };

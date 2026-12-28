@@ -10,6 +10,7 @@ import {
   productMatchesAudience,
 } from '../utils/audiences';
 import { getEffectiveMarketTier, MARKET_TIER_MAP, MARKET_TIERS } from '../utils/marketTiers';
+import { isRegulatedHealthItem } from '../utils/catalogue2027Insights';
 import { ProductCard } from './ProductCard';
 import { PublicBarcodeLookupModal } from './PublicBarcodeLookupModal';
 
@@ -591,6 +592,22 @@ export function ProductDetailModal({
                 <div className="flex items-center justify-between gap-2 tabular-nums">
                   <span className="text-[#55635B]">Expiry / Best before</span>
                   <span className="font-medium text-[#17201B]">{product.expiryDate}</span>
+                </div>
+              )}
+              {product.categoryId === 'cat-wellness' && (
+                <div className="flex items-start justify-between gap-3 pt-1 border-t border-[#E0E7E2]">
+                  <span className="text-[#55635B] shrink-0">Classification</span>
+                  <span
+                    className={`text-right font-medium ${
+                      isRegulatedHealthItem({ categoryId: product.categoryId, name: product.name })
+                        ? 'text-[#9A3412]'
+                        : 'text-[#1F6E4A]'
+                    }`}
+                  >
+                    {isRegulatedHealthItem({ categoryId: product.categoryId, name: product.name })
+                      ? 'Regulated health item (verify packaging & PPB/KEBS label)'
+                      : 'Ordinary consumer wellness good'}
+                  </span>
                 </div>
               )}
             </div>

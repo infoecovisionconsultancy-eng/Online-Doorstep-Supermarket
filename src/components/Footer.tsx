@@ -117,7 +117,7 @@ export function Footer({
   const catalogLabel =
     productCount > 0 && categoryCount > 0
       ? `${productCount} items across ${categoryCount} aisles`
-      : '26 curated supermarket aisles';
+      : '30 curated supermarket aisles';
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -356,6 +356,10 @@ export function Footer({
               { label: 'Smart Televisions', action: () => onNavigate('shop', { category: 'cat-smart-tvs' }) },
               { label: 'Woofers & Hoofers', action: () => onNavigate('shop', { category: 'cat-woofers' }) },
               { label: 'Cyber Café Gear', action: () => onNavigate('shop', { category: 'cat-cyber-cafe' }) },
+              { label: 'Energy & Solar', action: () => onNavigate('shop', { category: 'cat-energy' }) },
+              { label: 'Fashion & Lifestyle', action: () => onNavigate('shop', { category: 'cat-fashion' }) },
+              { label: 'Auto & Business', action: () => onNavigate('shop', { category: 'cat-auto-office' }) },
+              { label: 'Health & Wellness', action: () => onNavigate('shop', { category: 'cat-wellness' }) },
               { label: 'Lipa Mdogo Mdogo', action: () => onNavigate('hire-purchase') },
             ].map((link) => (
               <li key={link.label}>

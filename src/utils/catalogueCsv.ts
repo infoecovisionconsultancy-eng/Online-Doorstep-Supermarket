@@ -1,4 +1,12 @@
 import { escapeCsvCell } from './reporting';
+import {
+  buildSeoKeywords,
+  calculateProductProfit,
+  classifyDemandLevel,
+  classifyProcurementMode,
+  isRegulatedHealthItem,
+} from './catalogue2027Insights';
+import { getProductAudienceTags } from './audiences';
 
 export interface ParsedCatalogueRow {
   sku?: string;
@@ -23,13 +31,28 @@ export const CATALOGUE_CSV_HEADERS = [
   'Barcode',
   'Name',
   'Category',
+  'Subcategory',
   'Brand',
   'Unit',
+  'Weight',
   'BuyingPrice',
   'SellingPrice',
   'DiscountedPrice',
+  'GrossProfitKES',
+  'GrossMarginPct',
+  'EstNetProfitKES',
+  'EstNetMarginPct',
   'Stock',
   'Status',
+  'CustomerGroup',
+  'DemandLevel',
+  'ProcurementMode',
+  'PriceBasis',
+  'ExpiryDate',
+  'RegulatedHealthFlag',
+  'SEOTitle',
+  'SEOKeywords',
+  'PromoMessage',
   'Description',
   'ImageUrl',
 ] as const;
@@ -178,37 +201,82 @@ export function buildCatalogueExportCsv(
     sku: string;
     barcode: string;
     name: string;
+    categoryId?: string;
     categoryName: string;
+    subcategory?: string;
     brand: string;
     unit: string;
+    weight?: string;
     buyingPrice: number;
     sellingPrice: number;
     discountedPrice: number | null;
     availableQuantity: number;
     status: string;
+    expiryDate?: string | null;
+    platformSource?: string;
+    bestSeller?: boolean;
+    trending?: boolean;
     description: string;
     imageUrl: string;
   }>
 ): string {
   const header = CATALOGUE_CSV_HEADERS.join(',');
-  const lines = products.map((p) =>
-    [
+  const lines = products.map((p) => {
+    const profit = calculateProductProfit(p.buyingPrice, p.sellingPrice, p.discountedPrice);
+    const catId = p.categoryId || '';
+    const demand = classifyDemandLevel({
+      categoryId: catId,
+      bestSeller: p.bestSeller,
+      trending: p.trending,
+      name: p.name,
+    });
+    const procurement = classifyProcurementMode(catId);
+    const regulated = isRegulatedHealthItem({ categoryId: catId, name: p.name });
+    const seoKeywords = buildSeoKeywords({
+      name: p.name,
+      categoryName: p.categoryName,
+      brand: p.brand,
+    });
+    const priceBasis = p.platformSource || 'Indicative 2027 Market Estimate';
+    const customerGroup = getProductAudienceTags({ categoryId: catId }).join(' | ');
+    const seoTitle = `${p.name} (${p.unit}) — ${p.categoryName} | Online Doorstep Supermarket Kenya`;
+    const promoMessage =
+      typeof p.discountedPrice === 'number' && p.discountedPrice > 0 && p.discountedPrice < p.sellingPrice
+        ? `Special offer: KSh ${p.discountedPrice} (was KSh ${p.sellingPrice}). Fast Kenya doorstep delivery.`
+        : `Everyday value at KSh ${p.sellingPrice}. Delivered to your doorstep across Kenya.`;
+
+    return [
       p.sku,
       p.barcode,
       p.name,
       p.categoryName,
+      p.subcategory || '',
       p.brand,
       p.unit,
+      p.weight || '',
       p.buyingPrice,
       p.sellingPrice,
       p.discountedPrice ?? '',
+      profit.grossProfit,
+      profit.grossMarginPct,
+      profit.estNetProfit,
+      profit.estNetMarginPct,
       p.availableQuantity,
       p.status,
+      customerGroup,
+      demand,
+      procurement,
+      priceBasis,
+      p.expiryDate || '',
+      regulated ? 'Regulated Health Item (Verify PPB/Standards)' : 'Ordinary Consumer Good',
+      seoTitle,
+      seoKeywords,
+      promoMessage,
       p.description,
       p.imageUrl.startsWith('data:') ? '' : p.imageUrl,
     ]
       .map(escapeCsvCell)
-      .join(',')
-  );
+      .join(',');
+  });
   return [header, ...lines].join('\n');
 }

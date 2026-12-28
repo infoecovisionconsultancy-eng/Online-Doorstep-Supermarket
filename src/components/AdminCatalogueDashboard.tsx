@@ -13,11 +13,25 @@ import {
   Search,
   Sparkles,
   Trash2,
+  TrendingUp,
   Upload,
 } from 'lucide-react';
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { AdminProduct, Branch, Category, Supplier } from '../shared/types';
 import { api } from '../lib/api';
 import { buildCatalogueExportCsv } from '../utils/catalogueCsv';
+import { buildWaveChartData } from '../utils/kenyaTrending2027';
+import {
+  calculateProductProfit,
+  classifyDemandLevel,
+  classifyProcurementMode,
+  isRegulatedHealthItem,
+  PROMOTIONAL_BUNDLES_2027,
+  Q1_2027_MARKETING_CALENDAR,
+  RETENTION_RECOMMENDATIONS_2027,
+  type DemandLevel,
+  type ProcurementMode,
+} from '../utils/catalogue2027Insights';
 import { formatKES } from '../utils/commerce';
 import { AdminProductManager } from './AdminProductManager';
 
@@ -37,7 +51,7 @@ interface AdminCatalogueDashboardProps {
   initialMode?: CatalogueMode;
 }
 
-type CatalogueMode = 'table' | 'spreadsheet' | 'categories' | 'csv';
+type CatalogueMode = 'table' | 'spreadsheet' | 'categories' | 'csv' | 'strategy2027';
 type ProductStatus = 'active' | 'out_of_stock' | 'draft';
 
 interface RowDraft {
@@ -99,13 +113,66 @@ export function AdminCatalogueDashboard(props: AdminCatalogueDashboardProps) {
     }
   }, [autoOpenCreateTick]);
 
-  // KPI metrics
+  // KPI metrics including live gross margin & indicative stock profit
   const kpis = useMemo(() => {
     const active = products.filter((p) => p.status === 'active').length;
     const draft = products.filter((p) => p.status === 'draft').length;
     const lowStock = products.filter((p) => p.availableQuantity <= p.minStockLevel).length;
     const onSale = products.filter((p) => p.discountedPrice && p.discountedPrice < p.sellingPrice).length;
-    return { total: products.length, active, draft, lowStock, onSale, aisles: categories.length };
+    let marginSum = 0;
+    let estStockProfit = 0;
+    const demandCounts: Record<DemandLevel, number> = {
+      'Very High': 0,
+      High: 0,
+      Medium: 0,
+      Seasonal: 0,
+    };
+    const procurementCounts: Record<ProcurementMode, number> = {
+      'Short Shelf Life': 0,
+      'Cold / Careful Storage': 0,
+      'Bulk Purchase': 0,
+      'Seasonal Priority': 0,
+      'Frequent Restock': 0,
+    };
+    let regulatedHealthCount = 0;
+    let naivasVerifiedCount = 0;
+    let indicative2027Count = 0;
+
+    for (const p of products) {
+      const pf = calculateProductProfit(p.buyingPrice, p.sellingPrice, p.discountedPrice);
+      marginSum += pf.grossMarginPct;
+      estStockProfit += Math.max(0, pf.grossProfit) * Math.max(0, p.availableQuantity);
+      demandCounts[
+        classifyDemandLevel({
+          categoryId: p.categoryId,
+          bestSeller: p.bestSeller,
+          trending: p.trending,
+          name: p.name,
+        })
+      ]++;
+      procurementCounts[classifyProcurementMode(p.categoryId)]++;
+      if (isRegulatedHealthItem({ categoryId: p.categoryId, name: p.name })) regulatedHealthCount++;
+      if (p.platformSource === 'Naivas Online Reference Rate') naivasVerifiedCount++;
+      if (p.platformSource === 'Indicative 2027 Market Estimate') indicative2027Count++;
+    }
+
+    const avgMarginPct = products.length > 0 ? Math.round((marginSum / products.length) * 10) / 10 : 0;
+
+    return {
+      total: products.length,
+      active,
+      draft,
+      lowStock,
+      onSale,
+      aisles: categories.length,
+      avgMarginPct,
+      estStockProfit,
+      demandCounts,
+      procurementCounts,
+      regulatedHealthCount,
+      naivasVerifiedCount,
+      indicative2027Count,
+    };
   }, [products, categories]);
 
   // --- Spreadsheet & Bulk Edit state ---
@@ -360,15 +427,15 @@ export function AdminCatalogueDashboard(props: AdminCatalogueDashboardProps) {
   };
 
   const handleExportCatalogueCsv = () => {
-    const csv = buildCatalogueExportCsv(products);
+    const csv = '\uFEFF' + buildCatalogueExportCsv(products);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `online-doorstep-catalogue-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `online-doorstep-2027-catalogue-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    onNotify(`Exported ${products.length} products to CSV.`);
+    onNotify(`Exported ${products.length} products to Excel-ready 2027 CSV.`);
   };
 
   const handleLoadCsvFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -419,23 +486,29 @@ export function AdminCatalogueDashboard(props: AdminCatalogueDashboardProps) {
     },
     { id: 'categories', label: 'Categories & Aisles', icon: FolderKanban },
     { id: 'csv', label: 'CSV Export & Upsert', icon: Layers },
+    { id: 'strategy2027', label: '2027 Strategy & Profit', icon: TrendingUp },
   ];
 
   return (
     <div className="space-y-5">
-      {/* Compact Catalogue KPI Summary */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      {/* Colour-Coded Catalogue KPI Summary */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
         {[
-          { label: 'Total Products', value: kpis.total, tone: 'text-[#202A24]' },
-          { label: 'Active Live', value: kpis.active, tone: 'text-[#168447]' },
-          { label: 'Draft / Hidden', value: kpis.draft, tone: 'text-slate-600' },
-          { label: 'Low Stock', value: kpis.lowStock, tone: kpis.lowStock > 0 ? 'text-amber-700' : 'text-[#168447]' },
-          { label: 'On Discount', value: kpis.onSale, tone: 'text-[#14452F]' },
-          { label: 'Total Aisles', value: kpis.aisles, tone: 'text-[#202A24]' },
+          { label: 'Total Products', value: kpis.total, tone: 'text-[#0F172A]', bar: 'bg-[#0F172A]' },
+          { label: 'Active Live', value: kpis.active, tone: 'text-[#065F46]', bar: 'bg-[#059669]' },
+          { label: 'Total Aisles', value: kpis.aisles, tone: 'text-[#1E3A8A]', bar: 'bg-[#2563EB]' },
+          { label: 'Avg Gross Margin', value: `${kpis.avgMarginPct}%`, tone: 'text-[#0F766E]', bar: 'bg-[#0D9488]' },
+          { label: 'Est. Stock Profit', value: formatKES(kpis.estStockProfit), tone: 'text-[#5B21B6]', bar: 'bg-[#7C3AED]' },
+          { label: 'Low Stock', value: kpis.lowStock, tone: kpis.lowStock > 0 ? 'text-[#92400E]' : 'text-[#065F46]', bar: kpis.lowStock > 0 ? 'bg-[#D97706]' : 'bg-[#059669]' },
+          { label: 'On Discount', value: kpis.onSale, tone: 'text-[#9F1239]', bar: 'bg-[#E11D48]' },
+          { label: 'Draft / Hidden', value: kpis.draft, tone: 'text-slate-600', bar: 'bg-slate-400' },
         ].map((card) => (
-          <div key={card.label} className="bg-white border border-[#E0E7E2] rounded-xl px-4 py-3">
-            <p className="text-[11px] font-medium text-[#55635B]">{card.label}</p>
-            <p className={`text-xl font-bold tabular-nums mt-0.5 ${card.tone}`}>{card.value}</p>
+          <div key={card.label} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+            <div className={`h-1 ${card.bar}`} />
+            <div className="px-3.5 py-3">
+              <p className="text-[11px] font-medium text-[#55635B] truncate">{card.label}</p>
+              <p className={`text-lg font-bold tabular-nums mt-0.5 truncate ${card.tone}`}>{card.value}</p>
+            </div>
           </div>
         ))}
       </div>
@@ -481,7 +554,7 @@ export function AdminCatalogueDashboard(props: AdminCatalogueDashboardProps) {
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#168447]/30 bg-[#E6F3EC] text-[#116A39] text-xs font-semibold hover:bg-[#D4EBDD] cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" />
-          <span>Export CSV ({products.length})</span>
+          <span>Export Import-Ready 2027 CSV ({products.length})</span>
         </button>
       </div>
 
@@ -739,6 +812,7 @@ export function AdminCatalogueDashboard(props: AdminCatalogueDashboardProps) {
                   <th className="p-2.5 font-medium w-24 text-right">Cost</th>
                   <th className="p-2.5 font-medium w-24 text-right">Sell (KSh)</th>
                   <th className="p-2.5 font-medium w-24 text-right">Sale (KSh)</th>
+                  <th className="p-2.5 font-medium w-20 text-right">Margin</th>
                   <th className="p-2.5 font-medium w-20 text-right">Stock</th>
                   <th className="p-2.5 font-medium w-28">Status</th>
                   <th className="p-2.5 font-medium w-40">Badges</th>
@@ -844,6 +918,26 @@ export function AdminCatalogueDashboard(props: AdminCatalogueDashboardProps) {
                           onChange={(e) => setField(p, 'discountedPrice', e.target.value)}
                           className="w-full h-8 px-2 rounded border border-[#E0E7E2] bg-white text-xs text-right tabular-nums"
                         />
+                      </td>
+                      <td className="p-2 text-right tabular-nums">
+                        {(() => {
+                          const pf = calculateProductProfit(
+                            Number(row.buyingPrice) || 0,
+                            Number(row.sellingPrice) || 0,
+                            row.discountedPrice.trim() ? Number(row.discountedPrice) : null
+                          );
+                          const tone =
+                            pf.grossMarginPct < 10
+                              ? 'text-rose-700'
+                              : pf.grossMarginPct >= 22
+                                ? 'text-[#168447]'
+                                : 'text-[#202A24]';
+                          return (
+                            <span className={`font-semibold ${tone}`} title={`Gross profit: ${formatKES(pf.grossProfit)}`}>
+                              {pf.grossMarginPct}%
+                            </span>
+                          );
+                        })()}
                       </td>
                       <td className="p-2">
                         <input
@@ -1170,6 +1264,176 @@ export function AdminCatalogueDashboard(props: AdminCatalogueDashboardProps) {
               <Download className="w-3.5 h-3.5" />
               Download Full Catalogue CSV
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* MODE 5: 2027 Strategy, Profitability, Marketing Calendar & Bundles */}
+      {mode === 'strategy2027' && (
+        <div className="space-y-5">
+          {/* Header & Export CTA */}
+          <div className="bg-gradient-to-r from-[#0B3B2C] via-[#047857] to-[#0E7490] text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#FDE68A]">
+                Kenya 2027 Catalogue Intelligence
+              </p>
+              <h3 className="font-display text-lg font-bold mt-0.5">
+                Profitability, Demand Mix, Q1 Calendar &amp; Promotional Bundles
+              </h3>
+              <p className="text-xs text-white/85 mt-1 max-w-2xl">
+                {kpis.naivasVerifiedCount} items carry verified <strong>Naivas Online Reference Rates</strong>;{' '}
+                {kpis.indicative2027Count} expansion items are labeled <strong>Indicative 2027 Market Estimate</strong> for
+                honest procurement planning until supplier quotes are confirmed.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleExportCatalogueCsv}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F59E0B] text-[#0F172A] text-xs font-bold hover:bg-[#FBBF24] cursor-pointer shrink-0"
+            >
+              <Download className="w-4 h-4" />
+              Export Import-Ready 2027 CSV
+            </button>
+          </div>
+
+          {/* Interactive 2027 Demand Waves Bar Chart */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+            <h4 className="text-sm font-bold text-[#0F172A]">2027 Demand Wave Coverage ({products.length} Live SKUs)</h4>
+            <p className="text-[11px] text-[#64748B] mt-0.5">
+              Total SKUs stacked beside trending &amp; best-seller counts across Kenya&apos;s 6 key January 2027 retail waves.
+            </p>
+            <div className="mt-4 h-[230px] w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={buildWaveChartData(products)} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#334155', fontWeight: 600 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <Tooltip
+                    contentStyle={{ borderRadius: 10, border: '1px solid #E2E8F0', fontSize: 12 }}
+                    formatter={(value: unknown, name: unknown) => [
+                      `${String(value)} SKUs`,
+                      name === 'totalSkus' ? 'Total in wave' : 'Trending / Best Seller',
+                    ]}
+                  />
+                  <Bar dataKey="totalSkus" radius={[6, 6, 0, 0]}>
+                    {buildWaveChartData(products).map((entry) => (
+                      <Cell key={entry.id} fill={entry.color} />
+                    ))}
+                  </Bar>
+                  <Bar dataKey="trendingSkus" fill="#0F172A" fillOpacity={0.26} radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Demand & Procurement Distributions */}
+          <div className="grid lg:grid-cols-2 gap-4">
+            <div className="bg-white border border-[#E0E7E2] rounded-xl p-5">
+              <h4 className="text-sm font-bold text-[#202A24]">Live Demand Distribution ({products.length} SKUs)</h4>
+              <p className="text-[11px] text-[#55635B] mt-0.5">
+                Classified across everyday Kenyan household staples, personal care, tech &amp; January school season.
+              </p>
+              <div className="mt-4 space-y-2.5">
+                {(['Very High', 'High', 'Medium', 'Seasonal'] as const).map((lvl) => {
+                  const cnt = kpis.demandCounts[lvl];
+                  const pct = products.length > 0 ? Math.round((cnt / products.length) * 100) : 0;
+                  const barColor =
+                    lvl === 'Very High'
+                      ? 'bg-[#168447]'
+                      : lvl === 'High'
+                        ? 'bg-[#0284C7]'
+                        : lvl === 'Seasonal'
+                          ? 'bg-[#F3A712]'
+                          : 'bg-[#64748B]';
+                  return (
+                    <div key={lvl}>
+                      <div className="flex items-center justify-between text-xs mb-1">
+                        <span className="font-semibold text-[#202A24]">{lvl} Demand</span>
+                        <span className="tabular-nums text-[#55635B]">
+                          {cnt} SKUs ({pct}%)
+                        </span>
+                      </div>
+                      <div className="h-2 rounded-full bg-[#EFF3F0] overflow-hidden">
+                        <div className={`h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="bg-white border border-[#E0E7E2] rounded-xl p-5">
+              <h4 className="text-sm font-bold text-[#202A24]">Procurement &amp; Health Compliance Guide</h4>
+              <p className="text-[11px] text-[#55635B] mt-0.5">
+                Flags stock rotation priority and separates regulated health gear from ordinary consumer goods.
+              </p>
+              <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {Object.entries(kpis.procurementCounts).map(([label, cnt]) => (
+                  <div key={label} className="rounded-lg bg-[#F8FAF8] border border-[#E0E7E2] p-3">
+                    <p className="text-[10px] font-medium text-[#55635B] leading-tight">{label}</p>
+                    <p className="text-base font-bold text-[#14452F] tabular-nums mt-1">{cnt}</p>
+                  </div>
+                ))}
+                <div className="rounded-lg bg-amber-50 border border-amber-200 p-3">
+                  <p className="text-[10px] font-medium text-amber-900 leading-tight">Regulated Health Flag</p>
+                  <p className="text-base font-bold text-amber-900 tabular-nums mt-1">{kpis.regulatedHealthCount}</p>
+                </div>
+              </div>
+              <p className="text-[11px] text-[#55635B] mt-3 leading-relaxed">
+                Items flagged as <strong>Regulated Health Items</strong> (thermometers, blood-pressure monitors, oximeters,
+                first-aid/antiseptics) require standard PPB / KEBS verification before retail dispatch.
+              </p>
+            </div>
+          </div>
+
+          {/* Q1 2027 Marketing Calendar */}
+          <div className="bg-white border border-[#E0E7E2] rounded-xl p-5">
+            <h4 className="text-sm font-bold text-[#202A24]">January – March 2027 Seasonal Marketing Calendar</h4>
+            <div className="mt-4 grid md:grid-cols-3 gap-4">
+              {Q1_2027_MARKETING_CALENDAR.map((m) => (
+                <div key={m.month} className="rounded-xl border border-[#E0E7E2] bg-[#F8FAF8] p-4 space-y-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#168447]">{m.month}</p>
+                  <p className="font-display text-sm font-bold text-[#17201B]">{m.theme}</p>
+                  <p className="text-[11px] font-medium text-[#202A24]">
+                    Focus: {m.priorityFocus.join(' · ')}
+                  </p>
+                  <p className="text-[11px] text-[#55635B] leading-relaxed">{m.recommendedAction}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 8 Promotional Bundles */}
+          <div className="bg-white border border-[#E0E7E2] rounded-xl p-5">
+            <h4 className="text-sm font-bold text-[#202A24]">8 Recommended Promotional Bundles (2027)</h4>
+            <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {PROMOTIONAL_BUNDLES_2027.map((b) => (
+                <div key={b.title} className="rounded-xl border border-[#E0E7E2] p-4 flex flex-col justify-between gap-2 bg-white">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-[#168447]">{b.audience}</p>
+                    <p className="font-display text-sm font-bold text-[#17201B] mt-1">{b.title}</p>
+                    <p className="text-[11px] text-[#55635B] mt-1.5 leading-relaxed">{b.contents}</p>
+                  </div>
+                  <div className="pt-2 border-t border-[#E0E7E2] mt-2">
+                    <p className="text-xs font-bold text-[#14452F] tabular-nums">{b.indicativeRangeKES}</p>
+                    <p className="text-[10px] text-amber-800 font-medium mt-0.5">{b.suggestedPromo}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Retention Recommendations */}
+          <div className="bg-white border border-[#E0E7E2] rounded-xl p-5">
+            <h4 className="text-sm font-bold text-[#202A24]">Customer Retention &amp; Repeat-Order Playbook</h4>
+            <ul className="mt-3 grid md:grid-cols-2 gap-2.5 text-xs text-[#202A24]">
+              {RETENTION_RECOMMENDATIONS_2027.map((tip) => (
+                <li key={tip} className="flex items-start gap-2 rounded-lg bg-[#F8FAF8] border border-[#E0E7E2] p-3">
+                  <Check className="w-3.5 h-3.5 text-[#168447] shrink-0 mt-0.5" />
+                  <span className="leading-relaxed">{tip}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       )}

@@ -27,7 +27,7 @@ import { Footer } from './components/Footer';
 
 export default function App() {
   const [route, setRoute] = useState<AppRoute>('home');
-  const [dashboardRole, setDashboardRole] = useState<DashboardRole>('customer');
+  const [dashboardRole, setDashboardRole] = useState<DashboardRole>('trending');
   const [shopCategory, setShopCategory] = useState<string>('all');
   const [shopAudience, setShopAudience] = useState<string>('all');
   const [shopTier, setShopTier] = useState<string>('all');
@@ -175,7 +175,7 @@ export default function App() {
           const isSales = staffUser.role === 'Cashier' || staffUser.role === 'Sales Attendant';
           setDashboardRole(isSales ? 'sales' : 'admin');
         } else {
-          setDashboardRole('customer');
+          setDashboardRole('trending');
         }
         setRoute('dashboards');
       } else {
@@ -476,6 +476,7 @@ export default function App() {
                 onSelectRole={setDashboardRole}
                 customer={customer}
                 products={products}
+                categories={categories}
                 zones={zones}
                 wishlistIds={wishlistIds}
                 onCustomerAuthSuccess={(c, token) => {
@@ -491,6 +492,12 @@ export default function App() {
                   notify('Signed out.');
                 }}
                 onAddCart={(p) => handleAddToCart(p)}
+                onOpenDetail={setDetailProduct}
+                onOpenCategory={(catId) => {
+                  setShopCategory(catId);
+                  setRoute('shop');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
                 onReorder={handleReorder}
                 onToggleWishlist={handleToggleWishlist}
                 onGoShop={() => navigate('shop')}
