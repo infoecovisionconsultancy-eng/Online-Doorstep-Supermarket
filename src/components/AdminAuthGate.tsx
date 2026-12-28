@@ -36,6 +36,8 @@ interface AdminAuthGateProps {
 export function AdminAuthGate({ status, onAuthenticated }: AdminAuthGateProps) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [needsCode, setNeedsCode] = useState(false);
+  const [code, setCode] = useState('');
   const [email, setEmail] = useState('admin@doorstep.co.ke');
   const [showStaffEmail, setShowStaffEmail] = useState(false);
   const [showPw, setShowPw] = useState(false);
@@ -119,11 +121,14 @@ export function AdminAuthGate({ status, onAuthenticated }: AdminAuthGateProps) {
       const res = await api.loginAdminDashboard({
         password,
         email: showStaffEmail ? email.trim() : undefined,
+        code: needsCode ? code.trim() : undefined,
       });
       setAppSessionToken(res.token);
+      setCode('');
       setPassword('');
       onAuthenticated(res.status);
     } catch (err) {
+      if ((err as { code?: string }).code === 'TOTP_REQUIRED') setNeedsCode(true);
       setError(err instanceof Error ? err.message : 'Invalid password.');
       // Re-check lockout status
       api.getAdminSecurityStatus().then((s) => setLockedUntil(s.lockedUntil)).catch(() => {});
@@ -363,6 +368,22 @@ export function AdminAuthGate({ status, onAuthenticated }: AdminAuthGateProps) {
                   </button>
                 </div>
               </div>
+
+              {needsCode && (
+                <div>
+                  <label htmlFor="admin-login-code" className="block text-xs font-semibold text-[#334155] mb-1">
+                    Authenticator code or recovery code
+                  </label>
+                  <input
+                    id="admin-login-code"
+                    autoFocus
+                    autoComplete="one-time-code"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm font-mono tracking-widest text-[#0F172A]"
+                  />
+                </div>
+              )}
 
               <button
                 type="submit"

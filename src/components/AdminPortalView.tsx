@@ -12,6 +12,7 @@ import {
   YAxis,
 } from 'recharts';
 import {
+  Sparkles,
   AlertTriangle,
   BarChart3,
   Boxes,
@@ -25,6 +26,7 @@ import {
   Lock,
   MapPin,
   Package,
+  Megaphone,
   Percent,
   Plus,
   RefreshCw,
@@ -69,6 +71,9 @@ import { LocationDirectoryTab } from './LocationDirectoryTab';
 import { RiderGpsControlPanel } from './RiderGpsControlPanel';
 import { SecurityCenterTab } from './SecurityCenterTab';
 import { AdminHirePurchaseTab } from './AdminHirePurchaseTab';
+import { AdminMarketingTab } from './AdminMarketingTab';
+import { AdminStudioTab } from './AdminStudioTab';
+import { SecurityDashboard } from './SecurityDashboard';
 import { KenyaEcosystemShowcase } from './KenyaEcosystemShowcase';
 import { summarizeMarketTiers } from '../utils/marketTiers';
 import {
@@ -92,6 +97,8 @@ type AdminTab =
   | 'locations'
   | 'finance'
   | 'promotions'
+  | 'marketing'
+  | 'studio'
   | 'staff'
   | 'support'
   | 'audit'
@@ -330,6 +337,8 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
     { id: 'locations', label: 'Location Directory', icon: MapPin },
     { id: 'finance', label: 'Payments & P&L', icon: Wallet },
     { id: 'promotions', label: 'Promotions', icon: Percent },
+    { id: 'marketing', label: 'Marketing', icon: Megaphone },
+    { id: 'studio', label: 'Image Studio', icon: Sparkles },
     { id: 'staff', label: 'Staff & Roles', icon: Users },
     { id: 'support', label: 'Support', icon: FileText },
     { id: 'audit', label: 'Audit Logs', icon: Shield },
@@ -1752,6 +1761,14 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
             </div>
           )}
 
+          {tab === 'studio' && data && (
+            <AdminStudioTab products={data.products} onProductImageChanged={refresh} />
+          )}
+
+          {tab === 'marketing' && data && (
+            <AdminMarketingTab promotions={data.promotions} onNotify={onNotify} />
+          )}
+
           {tab === 'staff' && data && (
             <div className="space-y-6">
               <form onSubmit={handleAddStaff} className="bg-white border border-[#E0E7E2] rounded-xl p-5 grid sm:grid-cols-4 gap-3 items-end">
@@ -1850,6 +1867,8 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
           {tab === 'hire-purchase' && <AdminHirePurchaseTab onNotify={onNotify} />}
 
           {tab === 'security' && data && securityStatus && (
+            <>
+            <SecurityDashboard />
             <SecurityCenterTab
               securityStatus={securityStatus}
               auditLogs={data.auditLogs}
@@ -1858,6 +1877,7 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
               onRefresh={refresh}
               onNotify={onNotify}
             />
+            </>
           )}
 
           {tab === 'roadmap' && (

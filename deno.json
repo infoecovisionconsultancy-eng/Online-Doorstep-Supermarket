@@ -1,0 +1,17 @@
+{
+  "unstable": ["sloppy-imports"],
+  "nodeModulesDir": true,
+  "lock": false,
+  "lint": {
+    "rules": {
+      "exclude": [
+        "no-node-globals",
+        "no-sloppy-imports",
+        "no-window",
+        "no-window-prefix",
+        "require-await",
+        "no-control-regex"
+      ]
+    }
+  }
+}

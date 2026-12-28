@@ -60,6 +60,28 @@ export interface AdminSecurityStatus {
   };
 }
 
+export interface SecurityOverview {
+  checks: { label: string; ok: boolean; fix: string }[];
+  twoFactor: boolean;
+  recoveryLeft: number;
+  blocked: { at: string; ip: string; area: string }[];
+}
+
+export interface StudioImage {
+  id: string;
+  prompt: string;
+  style: string;
+  createdAt: string;
+}
+
+export interface StudioRequest {
+  prompt: string;
+  style: '3d' | 'studio' | 'lifestyle' | 'poster';
+  aspectRatio: '1:1' | '4:5' | '16:9' | '9:16';
+  quality: 'standard' | 'pro';
+  referenceDataUrl?: string;
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -78,7 +100,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
         window.dispatchEvent(new CustomEvent('ods-admin-auth-required'));
       }
     }
-    throw new Error(data.error || `Request failed (${res.status})`);
+    throw Object.assign(new Error(data.error || `Request failed (${res.status})`), { code: data.code });
   }
   return data as T;
 }
@@ -95,6 +117,21 @@ export interface StorefrontPayload {
 }
 
 export const api = {
+  getSecurityOverview: () => request<SecurityOverview>('/api/admin/security/overview'),
+  setupTwoFactor: () =>
+    request<{ secret: string; uri: string }>('/api/admin/security/2fa/setup', { method: 'POST' }),
+  enableTwoFactor: (code: string) =>
+    request<{ token: string; recovery: string[] }>('/api/admin/security/2fa/enable', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    }),
+  disableTwoFactor: (code: string) =>
+    request<{ token: string }>('/api/admin/security/2fa/disable', { method: 'POST', body: JSON.stringify({ code }) }),
+  getStudio: () => request<{ configured: boolean; images: StudioImage[] }>('/api/admin/studio'),
+  generateStudioImage: (body: StudioRequest) =>
+    request<{ image: StudioImage }>('/api/admin/studio/generate', { method: 'POST', body: JSON.stringify(body) }),
+  useStudioImage: (id: string, productId: string) =>
+    request<{ ok: boolean }>(`/api/admin/studio/${id}/use`, { method: 'POST', body: JSON.stringify({ productId }) }),
   getStorefront: () => request<StorefrontPayload>('/api/storefront'),
   getProductDetail: (id: string) =>
     request<{ product: PublicProduct; reviews: ProductReview[] }>(`/api/products/${id}`),
@@ -308,7 +345,7 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
-  loginAdminDashboard: (body: { password: string; email?: string }) =>
+  loginAdminDashboard: (body: { password: string; email?: string; code?: string }) =>
     request<{ token: string; status: AdminSecurityStatus }>('/api/admin/security/login', {
       method: 'POST',
       body: JSON.stringify(body),
@@ -605,6 +642,13 @@ export const api = {
     request<{ ticket: SupportTicket }>(`/api/admin/support/${id}/reply`, {
       method: 'PUT',
       body: JSON.stringify({ reply, status }),
+    }),
+  getMarketing: () =>
+    request<{ missing: string[]; sandbox: boolean; recipients: number; optOut: string }>('/api/admin/marketing'),
+  sendSms: (message: string, testPhone?: string) =>
+    request<{ sent: number; total: number }>('/api/admin/marketing/sms', {
+      method: 'POST',
+      body: JSON.stringify({ message, testPhone }),
     }),
   resetDemoData: () => request<{ ok: boolean }>('/api/admin/demo/reset', { method: 'POST' }),
   clearDemoData: () => request<{ ok: boolean }>('/api/admin/demo/clear', { method: 'POST' }),
