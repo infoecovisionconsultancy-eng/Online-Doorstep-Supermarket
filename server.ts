@@ -74,6 +74,7 @@ import {
 import { findBarcodeReferencePreset } from './server/barcodeCatalog';
 import { registerHirePurchaseRoutes, runHirePurchaseDueAlerts } from './server/hirePurchaseRoutes';
 import { registerMarketingRoutes } from './server/marketing';
+import { rateLimit } from 'express-rate-limit';
 import { countHit, recordBlocked } from './server/infra';
 import { checkSecondFactor, registerSecurityRoutes } from './server/twoFactor';
 import { registerStudioRoutes } from './server/studio';
@@ -110,20 +111,28 @@ app.use((req, res, next) => {
 
 // Rate limiter for auth and sensitive routes, shared through Redis when configured
 function createRateLimiter(bucketPrefix: string, maxRequests: number, windowMs: number) {
-  return async (req: Request, res: Response, next: NextFunction) => {
-    const ip = req.ip || req.socket.remoteAddress || 'unknown';
-    const { count, ttlMs } = await countHit(`${bucketPrefix}:${ip}`, windowMs);
-    if (count > maxRequests) {
-      const retrySecs = Math.max(1, Math.ceil(ttlMs / 1000));
-      recordBlocked({ at: new Date().toISOString(), ip, area: bucketPrefix });
+  return rateLimit({
+    windowMs,
+    limit: maxRequests,
+    legacyHeaders: false,
+    standardHeaders: 'draft-7',
+    store: {
+      increment: async (key) => {
+        const { count, ttlMs } = await countHit(`${bucketPrefix}:${key}`, windowMs);
+        return { totalHits: count, resetTime: new Date(Date.now() + ttlMs) };
+      },
+      // Only used when successful requests are skipped, which no limiter here does
+      decrement: () => {},
+      resetKey: () => {},
+    },
+    handler: (req, res) => {
+      const resetTime = (req as Request & { rateLimit?: { resetTime?: Date } }).rateLimit?.resetTime;
+      const retrySecs = Math.max(1, Math.ceil(((resetTime?.getTime() ?? 0) - Date.now()) / 1000));
+      recordBlocked({ at: new Date().toISOString(), ip: req.ip || 'unknown', area: bucketPrefix });
       res.setHeader('Retry-After', String(retrySecs));
-      res.status(429).json({
-        error: `Too many requests. Please wait ${retrySecs}s and try again.`,
-      });
-      return;
-    }
-    next();
-  };
+      res.status(429).json({ error: `Too many requests. Please wait ${retrySecs}s and try again.` });
+    },
+  });
 }
 
 const authRateLimit = createRateLimiter('auth', 20, 15 * 60_000);

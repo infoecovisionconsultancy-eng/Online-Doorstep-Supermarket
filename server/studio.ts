@@ -53,12 +53,15 @@ async function listImages(): Promise<ImageMeta[]> {
 }
 
 async function loadImage(id: string): Promise<{ mime: string; bytes: Buffer } | null> {
-  if (!z.uuid().safeParse(id).success) return null;
   if (pool) {
+    if (!z.uuid().safeParse(id).success) return null;
     const { rows } = await pool.query('select mime, bytes from studio_images where id = $1', [id]);
     return rows[0] ?? null;
   }
-  const file = path.join(DIR, id);
+  // The file name comes from our own index, never from the request
+  const meta = readIndex().find((m) => m.id === id);
+  if (!meta) return null;
+  const file = path.join(DIR, meta.id);
   if (!fs.existsSync(file)) return null;
   const bytes = fs.readFileSync(file);
   return { mime: bytes[0] === 0x89 ? 'image/png' : 'image/jpeg', bytes };
