@@ -1,3 +1,5 @@
+import process from 'node:process';
+import { Buffer } from 'node:buffer';
 import crypto from 'node:crypto';
 import nodemailer from 'nodemailer';
 import {
