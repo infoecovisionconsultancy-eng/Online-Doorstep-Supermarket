@@ -606,6 +606,13 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify({ reply, status }),
     }),
+  getMarketing: () =>
+    request<{ missing: string[]; sandbox: boolean; recipients: number; optOut: string }>('/api/admin/marketing'),
+  sendSms: (message: string, testPhone?: string) =>
+    request<{ sent: number; total: number }>('/api/admin/marketing/sms', {
+      method: 'POST',
+      body: JSON.stringify({ message, testPhone }),
+    }),
   resetDemoData: () => request<{ ok: boolean }>('/api/admin/demo/reset', { method: 'POST' }),
   clearDemoData: () => request<{ ok: boolean }>('/api/admin/demo/clear', { method: 'POST' }),
 

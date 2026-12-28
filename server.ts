@@ -73,6 +73,7 @@ import {
 } from './src/utils/audiences';
 import { findBarcodeReferencePreset } from './server/barcodeCatalog';
 import { registerHirePurchaseRoutes, runHirePurchaseDueAlerts } from './server/hirePurchaseRoutes';
+import { registerMarketingRoutes } from './server/marketing';
 import {
   escapeCsvCell,
   evaluatePasswordStrength,
@@ -1632,6 +1633,8 @@ app.use('/api/admin', (req: Request, res: Response, next: NextFunction) => {
   }
   next();
 });
+
+registerMarketingRoutes(app, createRateLimiter('sms', 10, 15 * 60_000));
 
 app.post('/api/admin/security/logout', (req, res) => {
   const actor = getActor(req);

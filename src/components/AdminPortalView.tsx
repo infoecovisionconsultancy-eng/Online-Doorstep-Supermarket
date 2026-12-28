@@ -25,6 +25,7 @@ import {
   Lock,
   MapPin,
   Package,
+  Megaphone,
   Percent,
   Plus,
   RefreshCw,
@@ -69,6 +70,7 @@ import { LocationDirectoryTab } from './LocationDirectoryTab';
 import { RiderGpsControlPanel } from './RiderGpsControlPanel';
 import { SecurityCenterTab } from './SecurityCenterTab';
 import { AdminHirePurchaseTab } from './AdminHirePurchaseTab';
+import { AdminMarketingTab } from './AdminMarketingTab';
 import { KenyaEcosystemShowcase } from './KenyaEcosystemShowcase';
 import { summarizeMarketTiers } from '../utils/marketTiers';
 import {
@@ -92,6 +94,7 @@ type AdminTab =
   | 'locations'
   | 'finance'
   | 'promotions'
+  | 'marketing'
   | 'staff'
   | 'support'
   | 'audit'
@@ -330,6 +333,7 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
     { id: 'locations', label: 'Location Directory', icon: MapPin },
     { id: 'finance', label: 'Payments & P&L', icon: Wallet },
     { id: 'promotions', label: 'Promotions', icon: Percent },
+    { id: 'marketing', label: 'Marketing', icon: Megaphone },
     { id: 'staff', label: 'Staff & Roles', icon: Users },
     { id: 'support', label: 'Support', icon: FileText },
     { id: 'audit', label: 'Audit Logs', icon: Shield },
@@ -1750,6 +1754,10 @@ export function AdminPortalView({ onStorefrontChanged, onNotify }: AdminPortalVi
                 ))}
               </div>
             </div>
+          )}
+
+          {tab === 'marketing' && data && (
+            <AdminMarketingTab promotions={data.promotions} onNotify={onNotify} />
           )}
 
           {tab === 'staff' && data && (
